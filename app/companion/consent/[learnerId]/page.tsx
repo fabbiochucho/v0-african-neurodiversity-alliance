@@ -3,9 +3,10 @@ import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CONSENT_FIELDS, CONSENT_TEXT, CONSENT_VERSION, hasActiveConsent, NOT_SHARED } from "@/lib/companion"
+import { CONSENT_FIELDS, CONSENT_VERSION, hasActiveConsent } from "@/lib/companion"
+import { aiProvider } from "@/lib/ai"
 import { ConsentButtons } from "./consent-buttons"
-import { t } from "@/lib/i18n"
+import { t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
@@ -37,6 +38,8 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
   const active = hasActiveConsent(events ?? [])
   const latest = events?.[0]
   const lang = await getSiteLanguage()
+  // Same provider the consent wording in lib/companion.ts names.
+  const provider = aiProvider() ?? "cloudflare"
   const [recipientBefore, recipientAfter] = t("companion.consent.recipientWhen", {}, lang).split("{recipient}")
 
   return (
@@ -73,29 +76,32 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
               <CardTitle className="text-lg">{t("companion.consent.whatIsSent", {}, lang)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
-              <ul lang="en" className="list-disc pl-5 space-y-1">
-                {CONSENT_FIELDS.map((f) => (
-                  <li key={f}>{f}</li>
+              <ul className="list-disc pl-5 space-y-1">
+                {CONSENT_FIELDS.map((f, i) => (
+                  <li key={f}>{t(`companion.consent.sent.${i}` as MessageKey, {}, lang)}</li>
                 ))}
               </ul>
               <p>
-                <strong>{t("companion.consent.neverSent", {}, lang)}</strong> <span lang="en">{NOT_SHARED.join(", ")}.</span>
+                <strong>{t("companion.consent.neverSent", {}, lang)}</strong> {t("companion.consent.notSharedList", {}, lang)}
               </p>
               <p>
                 <strong>{t("companion.consent.whoReceives", {}, lang)}</strong> {recipientBefore}
-                <span lang="en">{CONSENT_TEXT.recipient}</span>
+                {t(`companion.consent.recipient.${provider}`, {}, lang)}
                 {recipientAfter}
               </p>
               <p>
-                <strong>{t("companion.consent.why", {}, lang)}</strong> <span lang="en">{CONSENT_TEXT.why}</span>
+                <strong>{t("companion.consent.why", {}, lang)}</strong> {t("companion.consent.whyText", {}, lang)}
               </p>
               <p>
-                <strong>{t("companion.consent.storage", {}, lang)}</strong> <span lang="en">{CONSENT_TEXT.storage}</span>
+                <strong>{t("companion.consent.storage", {}, lang)}</strong> {t(`companion.consent.storage.${provider}`, {}, lang)}
               </p>
               <p>
-                <strong>{t("companion.consent.withdrawing", {}, lang)}</strong> <span lang="en">{CONSENT_TEXT.withdraw}</span>
+                <strong>{t("companion.consent.withdrawing", {}, lang)}</strong> {t("companion.consent.withdrawText", {}, lang)}
               </p>
-              <p className="text-xs text-muted-foreground">{t("companion.consent.version", { version: CONSENT_VERSION }, lang)}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("companion.consent.version", { version: CONSENT_VERSION }, lang)}
+                {lang !== "en" && <> {t("companion.consent.translationNote", {}, lang)}</>}
+              </p>
             </CardContent>
           </Card>
 

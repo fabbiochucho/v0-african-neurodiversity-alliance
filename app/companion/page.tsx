@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
 import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { DISCLAIMER, hasActiveConsent } from "@/lib/companion"
+import { hasActiveConsent } from "@/lib/companion"
 import { buildNudges, matchResources, type NudgeGoal, type ResourceLike } from "@/lib/companion-nudges"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { CompanionChat } from "./companion-chat"
@@ -132,7 +132,7 @@ export default async function CompanionPage() {
               {t("companion.chatHeading", {}, lang)}
             </h2>
             <p role="note" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-              <span lang="en">{DISCLAIMER}</span> {t("companion.notSaved", {}, lang)} <span lang="en">Built with Llama.</span>
+              {t("companion.disclaimer", {}, lang)} {t("companion.notSaved", {}, lang)} <span lang="en">Built with Llama.</span>
             </p>
             <p className="text-sm">
               {groundingBefore}
