@@ -26,7 +26,7 @@ export function ContentBody({ body }: { body: string }) {
             <Linked text={b.text} />
           </h2>
         ) : b.type === "list" ? (
-          <ul key={i} className="list-disc pl-6 space-y-1">
+          <ul key={i} className="list-disc ps-6 space-y-1">
             {b.items.map((item, j) => (
               <li key={j}>
                 <Linked text={item} />

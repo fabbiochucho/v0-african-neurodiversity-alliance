@@ -103,7 +103,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <caption className="sr-only">Accounts</caption>
-              <thead className="bg-muted/50 text-left">
+              <thead className="bg-muted/50 text-start">
                 <tr>
                   <th scope="col" className="p-3"><span className="sr-only">Select</span></th>
                   <th scope="col" className="p-3">Name</th>

@@ -210,7 +210,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
         <div className="max-w-3xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
-              <Icons.ArrowLeft className="h-4 w-4" />
+              <Icons.ArrowLeft className="rtl:rotate-180 h-4 w-4" />
               {tr("iepapp.g.dashboard")}
             </Link>
             <h1 className="text-4xl font-bold text-balance mb-2">{tr("iepapp.g.title")}</h1>
@@ -342,7 +342,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                           type="button"
                           aria-pressed={selected}
                           onClick={() => setAreas(selected ? areas.filter((a) => a !== id) : [...areas, id])}
-                          className={`text-left p-4 border-2 rounded-lg transition-colors ${selected ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"}`}
+                          className={`text-start p-4 border-2 rounded-lg transition-colors ${selected ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"}`}
                         >
                           <span className="font-semibold block">{id}</span>
                           <span className="text-sm text-muted-foreground">{tr(`iepapp.g.hint.${id}`)}</span>
@@ -529,7 +529,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                     setDraftStep(0)
                   }}
                 >
-                  <Icons.Plus className="h-4 w-4 mr-2" />
+                  <Icons.Plus className="h-4 w-4 me-2" />
                   {goals.length === 0 ? tr("iepapp.g.addFirst") : tr("iepapp.g.addAnother")}
                 </Button>
               )}

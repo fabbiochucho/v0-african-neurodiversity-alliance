@@ -2055,5 +2055,20 @@
  "api.d1e19685": "Añada un breve resumen.",
  "api.55602fdc": "Elija quién lo dijo.",
  "api.1e8b5959": "Escriba lo que dijo.",
- "api.12116b0e": "Las preguntas no están disponibles ahora."
+ "api.12116b0e": "Las preguntas no están disponibles ahora.",
+ "api.b17b44f4": "Ese enlace ha caducado o ya se usó. En ANDA, abra Su cuenta y elija de nuevo \"Vincular Telegram\".",
+ "api.3263f02f": "Vinculado a su cuenta de ANDA. Las respuestas de los expertos también llegarán aquí.",
+ "api.56e895aa": "ANDA (African Neurodiversity Alliance) en Telegram.\n\nEscriba una pregunta, por ejemplo: ¿Cómo podemos hacer que la hora de dormir sea más tranquila?\nRecibirá respuestas que ANDA redactó a partir de las orientaciones de la OMS y de la investigación, y que se comprobaron con sus fuentes. Si ninguna responde a su pregunta, puede enviarla a ANDA.\n\n/mine sus preguntas para un experto\n/stop desvincular este chat de su cuenta de ANDA\n\nOrientación general, no un diagnóstico. Por favor, no envíe nombres ni historiales médicos.",
+ "api.3b59d84e": "Este chat no está vinculado a una cuenta de ANDA.",
+ "api.4fa6d8fc": "Desvinculado. ANDA no enviará nada más a este chat. Aún puede escribir preguntas para buscar en las respuestas revisadas.",
+ "api.55a203a3": "Para enviar una pregunta a un experto de ANDA, primero vincule este chat: inicie sesión en ANDA, abra Su cuenta, elija \"Vincular Telegram\" y siga el enlace.",
+ "api.102ede04": "En los últimos 90 días: {open} en espera de un experto, {answered} respondidas. Lea todas las respuestas en ANDA, en Hacer una pregunta → Sus preguntas.",
+ "api.85ede5a9": "¿No era lo que necesitaba?",
+ "api.b90679a5": "Todavía no hay una respuesta revisada sobre esto.",
+ "api.fa18b162": "Gracias.",
+ "api.ced4f0a7": "Primero escriba su pregunta y luego pulse el botón.",
+ "api.5fb10239": "Enviado. Un experto de ANDA responderá aquí, normalmente en unos pocos días hábiles.",
+ "api.14414f71": "Me ayudó",
+ "api.6c37373d": "No me ayudó",
+ "api.061b06d3": "Enviar a un experto de ANDA"
 }

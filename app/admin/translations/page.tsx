@@ -50,7 +50,7 @@ export default async function TranslationsPage(props: { searchParams: Promise<{ 
         </header>
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-left">
+            <thead className="bg-muted text-start">
               <tr>
                 <th className="p-2 font-medium">Key</th>
                 <th className="p-2 font-medium">English</th>

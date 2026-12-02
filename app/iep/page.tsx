@@ -34,7 +34,7 @@ export default async function IEPTrackerPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button size="lg" asChild className="text-lg px-8 py-6 bg-primary hover:bg-primary/90">
                 <Link href="/dashboard">
-                  {t("iep.goDashboard", {}, lang)} <Icons.ArrowRight className="ml-2 h-5 w-5" />
+                  {t("iep.goDashboard", {}, lang)} <Icons.ArrowRight className="rtl:rotate-180 ms-2 h-5 w-5" />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="text-lg px-8 py-6 bg-transparent">
@@ -70,7 +70,7 @@ export default async function IEPTrackerPage() {
               <CardContent>
                 <Button variant="ghost" asChild className="w-full justify-between">
                   <Link href="/iep/generate">
-                    {t("iep.builder.cta", {}, lang)} <Icons.ArrowRight className="h-4 w-4" />
+                    {t("iep.builder.cta", {}, lang)} <Icons.ArrowRight className="rtl:rotate-180 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>
@@ -90,7 +90,7 @@ export default async function IEPTrackerPage() {
               <CardContent>
                 <Button variant="ghost" asChild className="w-full justify-between">
                   <Link href="/dashboard">
-                    {t("iep.progress.cta", {}, lang)} <Icons.ArrowRight className="h-4 w-4" />
+                    {t("iep.progress.cta", {}, lang)} <Icons.ArrowRight className="rtl:rotate-180 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>
@@ -110,7 +110,7 @@ export default async function IEPTrackerPage() {
               <CardContent>
                 <Button variant="ghost" asChild className="w-full justify-between">
                   <Link href="/iep/reports">
-                    {t("iep.reports.cta", {}, lang)} <Icons.ArrowRight className="h-4 w-4" />
+                    {t("iep.reports.cta", {}, lang)} <Icons.ArrowRight className="rtl:rotate-180 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>

@@ -2055,5 +2055,20 @@
  "api.d1e19685": "Ongeza muhtasari mfupi.",
  "api.55602fdc": "Chagua nani alisema.",
  "api.1e8b5959": "Andika alichosema.",
- "api.12116b0e": "Maswali hayapatikani kwa sasa."
+ "api.12116b0e": "Maswali hayapatikani kwa sasa.",
+ "api.b17b44f4": "Kiungo hicho kimeisha muda wake au kimeshatumika. Kwenye ANDA, fungua Akaunti yako kisha uchague tena \"Unganisha Telegram\".",
+ "api.3263f02f": "Imeunganishwa na akaunti yako ya ANDA. Majibu ya wataalamu yatafika hapa pia.",
+ "api.56e895aa": "ANDA (African Neurodiversity Alliance) kwenye Telegram.\n\nAndika swali, kwa mfano: Tunawezaje kufanya wakati wa kulala uwe mtulivu zaidi?\nUtapata majibu ambayo ANDA iliandika kutokana na miongozo ya Shirika la Afya Duniani (WHO) na utafiti, na yaliyohakikiwa dhidi ya vyanzo vyake. Ikiwa hakuna jibu linalohusu swali lako, unaweza kulituma kwa ANDA.\n\n/mine maswali yako kwa mtaalamu\n/stop tenganisha gumzo hili na akaunti yako ya ANDA\n\nMwongozo wa jumla, si utambuzi wa kitaalamu (diagnosis). Tafadhali usitume majina wala rekodi za afya.",
+ "api.3b59d84e": "Gumzo hili halijaunganishwa na akaunti ya ANDA.",
+ "api.4fa6d8fc": "Imetenganishwa. ANDA haitatuma chochote zaidi kwenye gumzo hili. Bado unaweza kuandika maswali ili kutafuta katika majibu yaliyohakikiwa.",
+ "api.55a203a3": "Ili kutuma swali kwa mtaalamu wa ANDA, kwanza unganisha gumzo hili: ingia kwenye ANDA, fungua Akaunti yako, chagua \"Unganisha Telegram\" kisha ufuate kiungo.",
+ "api.102ede04": "Katika siku 90 zilizopita: {open} yanasubiri mtaalamu, {answered} yamejibiwa. Soma majibu yote kwenye ANDA chini ya Uliza swali → Maswali yako.",
+ "api.85ede5a9": "Si ulichohitaji?",
+ "api.b90679a5": "Bado hakuna jibu lililohakikiwa kuhusu hili.",
+ "api.fa18b162": "Asante.",
+ "api.ced4f0a7": "Andika swali lako kwanza, kisha ubonyeze kitufe.",
+ "api.5fb10239": "Limetumwa. Mtaalamu wa ANDA atajibu hapa, kwa kawaida ndani ya siku chache za kazi.",
+ "api.14414f71": "Imenisaidia",
+ "api.6c37373d": "Haikunisaidia",
+ "api.061b06d3": "Tuma kwa mtaalamu wa ANDA"
 }

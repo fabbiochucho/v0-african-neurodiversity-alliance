@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { API_TEXT, apiText } from "@/lib/i18n/api-text"
+import { EXPERT_BUTTON_LABEL, HELP, LINK_FIRST } from "@/lib/telegram"
 
 function routeFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? routeFiles(join(dir, e.name)) : e.name.endsWith(".ts") ? [join(dir, e.name)] : []))
@@ -13,13 +14,22 @@ describe("API error text in French and Portuguese", () => {
   it("every te(\"…\") sentence in the routes has an fr and a pt entry", () => {
     const used = new Set<string>()
     for (const f of [...routeFiles("app/api"), "lib/api-error.ts"]) {
-      for (const m of readFileSync(f, "utf8").matchAll(/(?<![\w.])te\(\s*(?:"([^"\n]+)"|'([^'\n]+)')/g)) used.add(m[1] ?? m[2])
+      for (const m of readFileSync(f, "utf8").matchAll(/(?<![\w.])(?:te|say)\(\s*(?:("(?:[^"\\\n]|\\.)+")|'([^'\n]+)')/g)) used.add(m[1] ? JSON.parse(m[1]) : m[2])
     }
     expect(used.size).toBeGreaterThan(50)
     for (const s of used) {
       expect(API_TEXT.fr[s], `fr: ${s}`).toBeTruthy()
       expect(API_TEXT.pt[s], `pt: ${s}`).toBeTruthy()
     }
+  })
+
+  it("covers the Telegram bot's own messages", () => {
+    for (const s of [HELP, LINK_FIRST, EXPERT_BUTTON_LABEL, "This helped", "It didn't help"]) {
+      expect(API_TEXT.fr[s], `fr: ${s}`).toBeTruthy()
+      expect(API_TEXT.pt[s], `pt: ${s}`).toBeTruthy()
+    }
+    // The commands must survive translation: people type them.
+    for (const lang of ["fr", "pt"] as const) expect(API_TEXT[lang][HELP]).toMatch(/\n\/mine [^]*\n\/stop /)
   })
 
   it("covers the validation sentences the routes pass on from lib/", () => {

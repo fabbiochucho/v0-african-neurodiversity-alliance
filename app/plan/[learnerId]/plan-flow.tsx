@@ -69,7 +69,7 @@ function SourceLabel({ source, status, edited }: { source: string; status: strin
 function SelectBox({ id, ctx }: { id: string; ctx: Ctx }) {
   const tr = useT()
   return (
-    <label className="ml-auto flex items-center gap-1">
+    <label className="ms-auto flex items-center gap-1">
       <input type="checkbox" checked={ctx.selected.has(id)} onChange={(e) => ctx.toggle(id, e.target.checked)} />
       {tr("planflow.select")}
     </label>
@@ -532,7 +532,7 @@ export function PlanFlow({
                 type="button"
                 onClick={() => setStep(s.key)}
                 aria-current={step === s.key ? "step" : undefined}
-                className={`w-full text-left rounded-md px-2 py-1 ${step === s.key ? "bg-primary/10 font-semibold" : "hover:bg-accent"}`}
+                className={`w-full text-start rounded-md px-2 py-1 ${step === s.key ? "bg-primary/10 font-semibold" : "hover:bg-accent"}`}
               >
                 {i + 1}. {tr(`planflow.step.${s.key}` as const)}
                 {stepIsKnown(s.key, facts) && <span className="text-muted-foreground"> · {tr("planflow.known")}</span>}
@@ -579,7 +579,7 @@ export function PlanFlow({
               {approvedGoals.length > 0 && (
                 <div className="text-sm">
                   <h3 className="font-medium">{tr("planflow.official.goals")}</h3>
-                  <ul className="list-disc pl-5">
+                  <ul className="list-disc ps-5">
                     {approvedGoals.map((g) => (
                       <li key={g.id}>{g.goal_text}</li>
                     ))}
@@ -589,7 +589,7 @@ export function PlanFlow({
               {PLAN_SECTIONS.filter((s) => approvedItems.some((i) => i.section === s.key)).map((s) => (
                 <div key={s.key} className="text-sm">
                   <h3 className="font-medium">{tr(`planflow.section.${s.key}` as const)}</h3>
-                  <ul className="list-disc pl-5">
+                  <ul className="list-disc ps-5">
                     {approvedItems
                       .filter((i) => i.section === s.key)
                       .map((i) => (

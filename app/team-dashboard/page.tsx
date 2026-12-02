@@ -95,23 +95,23 @@ export default async function TeamDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-muted-foreground border-b">
-                      <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.learner", {}, lang)}</th>
-                      <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.doing", {}, lang)}</th>
-                      <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.lastCheckIn", {}, lang)}</th>
+                    <tr className="text-start text-muted-foreground border-b">
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.learner", {}, lang)}</th>
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.doing", {}, lang)}</th>
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.lastCheckIn", {}, lang)}</th>
                       <th scope="col" className="py-2 font-medium">{t("teamdash.col.team", {}, lang)}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {people.map((p) => (
                       <tr key={p.learner.id} className="border-b last:border-0 align-top">
-                        <th scope="row" className="py-2 pr-4 text-left font-medium">
+                        <th scope="row" className="py-2 pe-4 text-start font-medium">
                           <Link href={`/journey/${p.learner.id}`} className="text-primary hover:underline">
                             {p.learner.name}
                           </Link>
                         </th>
-                        <td className="py-2 pr-4">{summarisePerson(p.input, { lang }).headline}</td>
-                        <td className="py-2 pr-4">{lastCheckIn(p) ?? t("teamdash.noneYet", {}, lang)}</td>
+                        <td className="py-2 pe-4">{summarisePerson(p.input, { lang }).headline}</td>
+                        <td className="py-2 pe-4">{lastCheckIn(p) ?? t("teamdash.noneYet", {}, lang)}</td>
                         <td className="py-2">{team.filter((m) => m.learner_id === p.learner.id && m.status === "active").length}</td>
                       </tr>
                     ))}
@@ -131,24 +131,24 @@ export default async function TeamDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-muted-foreground border-b">
-                    <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.person", {}, lang)}</th>
-                    <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.roles", {}, lang)}</th>
-                    <th scope="col" className="py-2 pr-4 font-medium">{t("teamdash.col.checkIns", {}, lang)}</th>
+                  <tr className="text-start text-muted-foreground border-b">
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.person", {}, lang)}</th>
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.roles", {}, lang)}</th>
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.checkIns", {}, lang)}</th>
                     <th scope="col" className="py-2 font-medium">{t("teamdash.col.manage", {}, lang)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b">
-                    <th scope="row" className="py-2 pr-4 text-left font-medium">{t("teamdash.you", { email: user.email ?? "" }, lang)}</th>
-                    <td className="py-2 pr-4">{t("teamdash.ownerOfAll", {}, lang)}</td>
-                    <td className="py-2 pr-4">{checkInsBy(user.id)}</td>
+                    <th scope="row" className="py-2 pe-4 text-start font-medium">{t("teamdash.you", { email: user.email ?? "" }, lang)}</th>
+                    <td className="py-2 pe-4">{t("teamdash.ownerOfAll", {}, lang)}</td>
+                    <td className="py-2 pe-4">{checkInsBy(user.id)}</td>
                     <td className="py-2" />
                   </tr>
                   {staff.map((s) => (
                     <tr key={s.email} className="border-b last:border-0 align-top">
-                      <th scope="row" className="py-2 pr-4 text-left font-medium">{s.email}</th>
-                      <td className="py-2 pr-4">
+                      <th scope="row" className="py-2 pe-4 text-start font-medium">{s.email}</th>
+                      <td className="py-2 pe-4">
                         <ul>
                           {s.memberships.map((m) => (
                             <li key={m.id}>
@@ -158,7 +158,7 @@ export default async function TeamDashboardPage() {
                           ))}
                         </ul>
                       </td>
-                      <td className="py-2 pr-4">{checkInsBy(s.memberships.find((m) => m.member_user_id)?.member_user_id ?? null)}</td>
+                      <td className="py-2 pe-4">{checkInsBy(s.memberships.find((m) => m.member_user_id)?.member_user_id ?? null)}</td>
                       <td className="py-2">
                         <StaffActions memberships={s.memberships} />
                       </td>

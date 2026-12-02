@@ -75,7 +75,7 @@ export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: stri
             <table className="w-full text-sm">
               <caption className="sr-only">{tr("journey.snap.caption")}</caption>
               <thead>
-                <tr className="text-left text-muted-foreground border-b">
+                <tr className="text-start text-muted-foreground border-b">
                   <th scope="col" className="py-2 font-medium">{tr("journey.snap.area")}</th>
                   <th scope="col" className="py-2 font-medium">{tr("journey.snap.then")}</th>
                   <th scope="col" className="py-2 font-medium">{tr("journey.snap.now")}</th>
@@ -85,7 +85,7 @@ export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: stri
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.domain} className="border-b last:border-0">
-                    <th scope="row" className="py-2 font-medium capitalize text-left">{r.domain}</th>
+                    <th scope="row" className="py-2 font-medium capitalize text-start">{r.domain}</th>
                     <td className="py-2">{r.before?.toFixed(1) ?? "-"}</td>
                     <td className="py-2">{r.after?.toFixed(1) ?? "-"}</td>
                     <td className="py-2">

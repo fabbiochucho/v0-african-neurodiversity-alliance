@@ -137,7 +137,7 @@ export function ReportsClient({
         <div className="max-w-4xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
-              <Icons.ArrowLeft className="h-4 w-4" />
+              <Icons.ArrowLeft className="rtl:rotate-180 h-4 w-4" />
               {tr("iepapp.backToDashboard")}
             </Link>
             <h1 className="text-4xl font-bold text-balance mb-2">{tr("iepapp.r.title")}</h1>
@@ -281,7 +281,7 @@ export function ReportsClient({
                         disabled={sendingReportId === report.id || !emailDrafts[report.id]}
                         onClick={() => handleSendEmail(report.id)}
                       >
-                        <Icons.Mail className="h-4 w-4 mr-2" />
+                        <Icons.Mail className="h-4 w-4 me-2" />
                         {sendingReportId === report.id ? tr("iepapp.r.sending") : tr("iepapp.r.sendEmail")}
                       </Button>
                     </div>

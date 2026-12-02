@@ -2055,5 +2055,20 @@
  "api.d1e19685": "Add short summary.",
  "api.55602fdc": "Choose who talk am.",
  "api.1e8b5959": "Write wetin dem talk.",
- "api.12116b0e": "Questions no dey available now."
+ "api.12116b0e": "Questions no dey available now.",
+ "api.b17b44f4": "Dat link don expire or dem don use am before. For ANDA, open Your account, come choose \"Link Telegram\" again.",
+ "api.3263f02f": "E don link to your ANDA account. Expert replies go come here too.",
+ "api.56e895aa": "ANDA (African Neurodiversity Alliance) for Telegram.\n\nType question, for example: How we fit make bedtime dey more calm?\nYou go get answers wey ANDA write from WHO guidance and research, wey dem check with dia sources. If none cover am, you fit send am go ANDA.\n\n/mine your questions for expert\n/stop comot dis chat from your ANDA account\n\nNa general guidance, no be diagnosis. Abeg no send names or health records.",
+ "api.3b59d84e": "Dis chat no link to any ANDA account.",
+ "api.4fa6d8fc": "E don unlink. ANDA no go send anytin again to dis chat. You fit still type questions to search di answers wey dem don review.",
+ "api.55a203a3": "To send question go ANDA expert, first link dis chat: sign in for ANDA, open Your account, choose \"Link Telegram\" come follow di link.",
+ "api.102ede04": "For di last 90 days: {open} dey wait for expert, {answered} don get answer. Read all di replies for ANDA under Ask a question → Your questions.",
+ "api.85ede5a9": "No be wetin you need?",
+ "api.b90679a5": "No reviewed answer don cover dis one yet.",
+ "api.fa18b162": "Thank you.",
+ "api.ced4f0a7": "Type your question first, den press di button.",
+ "api.5fb10239": "E don go. ANDA expert go reply for here, usually inside few working days.",
+ "api.14414f71": "Dis one help",
+ "api.6c37373d": "E no help",
+ "api.061b06d3": "Send am go ANDA expert"
 }

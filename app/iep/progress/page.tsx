@@ -103,7 +103,7 @@ export default async function IEPProgressPage() {
         <div className="max-w-5xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
-              <Icons.ArrowLeft className="h-4 w-4" />
+              <Icons.ArrowLeft className="rtl:rotate-180 h-4 w-4" />
               {tr("iepapp.backToDashboard")}
             </Link>
             <h1 className="text-4xl font-bold text-balance mb-2">{tr("iepapp.p.title")}</h1>
@@ -167,7 +167,7 @@ export default async function IEPProgressPage() {
                                 <p className="font-medium">{log.goalText}</p>
                                 {log.notes && <p className="text-muted-foreground text-xs">{log.notes}</p>}
                               </div>
-                              <div className="text-right">
+                              <div className="text-end">
                                 <Badge variant="outline">{log.rating}/5</Badge>
                                 <p className="text-xs text-muted-foreground mt-1">
                                   {new Date(log.logged_date).toLocaleDateString(dateLocale(lang))}

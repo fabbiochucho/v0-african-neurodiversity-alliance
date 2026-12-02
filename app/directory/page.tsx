@@ -380,12 +380,12 @@ export default function DirectoryPage() {
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               {/* Search Input */}
               <div className="md:col-span-2 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder={tr("dir.searchPlaceholder")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
+                  className="ps-10"
                 />
               </div>
 
@@ -443,7 +443,7 @@ export default function DirectoryPage() {
                 aria-controls="advanced-filters"
                 onClick={() => setShowAdvanced((v) => !v)}
               >
-                <Filter className="h-4 w-4 mr-2" aria-hidden="true" />
+                <Filter className="h-4 w-4 me-2" aria-hidden="true" />
                 {tr("dir.advanced")}{advancedCount > 0 && ` (${advancedCount})`}
               </Button>
             </div>
@@ -621,7 +621,7 @@ export default function DirectoryPage() {
                           <div className="flex items-center gap-2">
                             <div className="flex items-center">
                               <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
-                              <span className="ml-1 font-medium">{resource.rating}</span>
+                              <span className="ms-1 font-medium">{resource.rating}</span>
                             </div>
                             <span className="text-sm text-muted-foreground">({tr("dir.reviews", { n: resource.reviews })})</span>
                             <Button
@@ -807,7 +807,7 @@ export default function DirectoryPage() {
                       <li key={country}>
                         <button
                           type="button"
-                          className="w-full text-left rounded-md p-2 hover:bg-muted focus-visible:outline focus-visible:outline-2"
+                          className="w-full text-start rounded-md p-2 hover:bg-muted focus-visible:outline focus-visible:outline-2"
                           disabled={country === "Country not given"}
                           onClick={() => {
                             setSelectedCountry(country)

@@ -58,10 +58,10 @@ export function CompanionChat({ learners }: { learners: { id: string; name: stri
             key={i}
             className={`rounded-lg p-4 text-sm whitespace-pre-wrap ${
               turn.role === "user"
-                ? "bg-secondary ml-8"
+                ? "bg-secondary ms-8"
                 : turn.crisis
-                  ? "border-2 border-destructive/40 bg-destructive/5 mr-8"
-                  : "border bg-card mr-8"
+                  ? "border-2 border-destructive/40 bg-destructive/5 me-8"
+                  : "border bg-card me-8"
             }`}
           >
             <span className="sr-only">{turn.role === "user" ? tr("companion.chat.youSaid") : tr("companion.chat.companionSaid")}</span>

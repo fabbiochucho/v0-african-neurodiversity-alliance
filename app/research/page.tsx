@@ -170,7 +170,7 @@ export default function ResearchPage() {
           </p>
           <Button variant="outline" size="sm" asChild>
             <a href="/news#research">
-              {tr("research.seeLatest")} <ExternalLink className="h-4 w-4 ml-2" aria-hidden="true" />
+              {tr("research.seeLatest")} <ExternalLink className="h-4 w-4 ms-2" aria-hidden="true" />
             </a>
           </Button>
         </div>
@@ -208,10 +208,10 @@ export default function ResearchPage() {
       <section className="py-8 bg-background border-b">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={tr("research.searchPlaceholder")}
-              className="pl-10"
+              className="ps-10"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -264,7 +264,7 @@ export default function ResearchPage() {
                         <Button size="sm" disabled={!paper.url} asChild={Boolean(paper.url)}>
                           {paper.url ? (
                             <a href={paper.url} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+                              <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
                               {tr("research.viewPaper")}
                             </a>
                           ) : (
@@ -317,7 +317,7 @@ export default function ResearchPage() {
                     <Button size="sm" variant="outline" disabled={!init.url} asChild={Boolean(init.url)}>
                       {init.url ? (
                         <a href={init.url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+                          <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
                           {tr("research.visitSite")}
                         </a>
                       ) : (

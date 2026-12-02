@@ -147,7 +147,7 @@ export function JourneyLoop({ steps }: { steps: JourneyStep[] }) {
           className="mt-3 inline-flex items-center gap-2 font-semibold underline decoration-2 underline-offset-4"
           style={{ color: step.product === "NeuRafiki" ? "var(--indigo)" : "var(--primary)" }}
         >
-          {step.action} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {step.action} <ArrowRight className="rtl:rotate-180 h-4 w-4" aria-hidden="true" />
         </a>
       </div>
     </div>

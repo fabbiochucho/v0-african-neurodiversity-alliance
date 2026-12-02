@@ -114,7 +114,7 @@ export default async function WhatWorksPage() {
                             <li key={s.url}>
                               <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline break-words">
                                 {s.label}
-                                <ExternalLink className="inline h-3 w-3 ml-1" aria-hidden="true" />
+                                <ExternalLink className="inline h-3 w-3 ms-1" aria-hidden="true" />
                               </a>
                             </li>
                           ))}

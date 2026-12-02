@@ -92,7 +92,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           </Link>
         ))}
         {can.has("exports.run") && (
-          <a href={`/api/admin/payments/export?status=${status}`} className="text-sm text-primary underline self-center ml-2">Export CSV (logged)</a>
+          <a href={`/api/admin/payments/export?status=${status}`} className="text-sm text-primary underline self-center ms-2">Export CSV (logged)</a>
         )}
       </nav>
 

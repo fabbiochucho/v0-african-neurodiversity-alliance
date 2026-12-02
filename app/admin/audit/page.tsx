@@ -85,7 +85,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <caption className="sr-only">Admin actions</caption>
-              <thead className="bg-muted/50 text-left">
+              <thead className="bg-muted/50 text-start">
                 <tr>
                   <th scope="col" className="p-3">When (UTC)</th>
                   <th scope="col" className="p-3">Admin</th>

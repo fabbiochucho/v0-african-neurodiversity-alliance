@@ -110,7 +110,7 @@ export default function SelfTestPage() {
                           className="font-medium text-foreground underline underline-offset-2"
                         >
                           NeuRafiki
-                          <ExternalLink className="inline h-3 w-3 ml-0.5 mb-0.5" aria-hidden="true" />
+                          <ExternalLink className="inline h-3 w-3 ms-0.5 mb-0.5" aria-hidden="true" />
                         </a>
                         .
                       </p>
@@ -120,7 +120,7 @@ export default function SelfTestPage() {
 
                 <Button onClick={startQuiz} size="lg" className="w-full">
                   {tr("selftest.start")}
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="rtl:rotate-180 ms-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </CardContent>
             </Card>
@@ -144,7 +144,7 @@ export default function SelfTestPage() {
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <Button variant="ghost" onClick={() => setView("intro")}>
-                <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
+                <ArrowLeft className="rtl:rotate-180 h-4 w-4 me-2" aria-hidden="true" />
                 {tr("selftest.back")}
               </Button>
               <Badge variant="secondary" lang="en">{question.domainLabel}</Badge>
@@ -192,7 +192,7 @@ export default function SelfTestPage() {
                 onClick={() => setCurrentQuestion((prev) => prev - 1)}
                 disabled={currentQuestion === 0}
               >
-                <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="rtl:rotate-180 me-2 h-4 w-4" aria-hidden="true" />
                 {tr("selftest.previous")}
               </Button>
 
@@ -200,7 +200,7 @@ export default function SelfTestPage() {
 
               <Button onClick={nextQuestion} disabled={!answers[question.id]}>
                 {currentQuestion === questions.length - 1 ? tr("selftest.finish") : tr("selftest.next")}
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="rtl:rotate-180 ms-2 h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
 
@@ -233,7 +233,7 @@ export default function SelfTestPage() {
           </div>
           <h1 className="text-3xl font-bold mb-2">{tr("selftest.thanks")}</h1>
 
-          <Card className="mt-8 text-left">
+          <Card className="mt-8 text-start">
             <CardContent className="pt-6 space-y-4">
               <p className="text-muted-foreground">{tr("selftest.doneText")}</p>
 
@@ -244,7 +244,7 @@ export default function SelfTestPage() {
                   <Button asChild className="w-full">
                     <a href={`${siblingAppUrl}/assessment/start`} target="_blank" rel="noopener noreferrer">
                       {tr("selftest.neuRafikiAction")}
-                      <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                      <ExternalLink className="ms-2 h-4 w-4" aria-hidden="true" />
                     </a>
                   </Button>
                 </div>

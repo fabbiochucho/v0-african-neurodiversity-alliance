@@ -76,7 +76,7 @@ export function EarlyCheck() {
           {tr("check.early.title")}
         </h1>
         <p className="text-muted-foreground">{tr("check.early.intro")}</p>
-        <ul className="list-disc pl-5 text-sm space-y-1">
+        <ul className="list-disc ps-5 text-sm space-y-1">
           <li>{tr("check.early.notTest")}</li>
           <li>{tr("check.answersStay")}</li>
           <li>{tr("check.early.usualAnswer")}</li>
@@ -203,7 +203,7 @@ export function EarlyCheck() {
         <h2 className="text-xl font-semibold">{tr(`check.early.result.${result.level}.title`)}</h2>
         <p>{tr(`check.early.result.${result.level}.body`)}</p>
         {result.reasons.length > 0 && (
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {result.reasons.map((r) => (
               <li key={r}>{reasonText(r)}</li>
             ))}
@@ -249,7 +249,7 @@ export function EarlyCheck() {
 
       <section className="space-y-2 text-sm print:hidden">
         <h2 className="text-lg font-semibold">{tr("check.early.whereTitle")}</h2>
-        <ul className="list-disc pl-5 space-y-1">
+        <ul className="list-disc ps-5 space-y-1">
           <li>{tr("check.early.whereStart")}</li>
           <li>
             <Link href="/directory" className="text-primary underline">

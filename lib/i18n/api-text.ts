@@ -14,6 +14,37 @@ const SAVE = "Something didn't save. Your information is still here. Try again."
 
 export const API_TEXT: Record<"fr" | "pt", Record<string, string>> = {
   fr: {
+    // Telegram bot messages (lib/telegram.ts and the webhook route).
+    "That link has expired or was already used. On ANDA, open Your account and choose \"Link Telegram\" again.":
+      "Ce lien a expiré ou a déjà été utilisé. Sur ANDA, ouvrez Votre compte et choisissez à nouveau \"Lier Telegram\".",
+    "Linked to your ANDA account. Expert replies will come here too.":
+      "Lié à votre compte ANDA. Les réponses des experts arriveront aussi ici.",
+    "ANDA (African Neurodiversity Alliance) on Telegram.\n\nType a question, for example: How can we make bedtime calmer?\nYou'll get answers ANDA wrote from WHO guidance and research and checked against their sources. If none covers it, you can send it to ANDA.\n\n/mine your questions for an expert\n/stop unlink this chat from your ANDA account\n\nGeneral guidance, not a diagnosis. Please don't send names or health records.":
+      "ANDA (African Neurodiversity Alliance) sur Telegram.\n\nÉcrivez une question, par exemple : Comment rendre le coucher plus calme ?\nVous recevrez des réponses rédigées par ANDA à partir des recommandations de l'OMS et de la recherche, et vérifiées par rapport à leurs sources. Si aucune ne convient, vous pouvez envoyer votre question à ANDA.\n\n/mine vos questions pour un expert\n/stop délier cette conversation de votre compte ANDA\n\nConseils généraux, pas un diagnostic. Merci de ne pas envoyer de noms ni de dossiers médicaux.",
+    "This chat isn't linked to an ANDA account.":
+      "Cette conversation n'est pas liée à un compte ANDA.",
+    "Unlinked. ANDA won't send anything more to this chat. You can still type questions to search the reviewed answers.":
+      "Conversation déliée. ANDA n'enverra plus rien dans cette conversation. Vous pouvez toujours écrire des questions pour chercher dans les réponses vérifiées.",
+    "To send a question to an ANDA expert, first link this chat: sign in at ANDA, open Your account, choose \"Link Telegram\" and follow the link.":
+      "Pour envoyer une question à un expert ANDA, liez d'abord cette conversation : connectez-vous sur ANDA, ouvrez Votre compte, choisissez \"Lier Telegram\" et suivez le lien.",
+    "In the last 90 days: {open} waiting for an expert, {answered} answered. Read all replies on ANDA under Ask a question → Your questions.":
+      "Au cours des 90 derniers jours : {open} en attente d'un expert, {answered} avec réponse. Lisez toutes les réponses sur ANDA, dans Poser une question → Vos questions.",
+    "Not what you needed?":
+      "Ce n'est pas ce qu'il vous fallait ?",
+    "No reviewed answer covers this yet.":
+      "Aucune réponse vérifiée ne couvre encore ce sujet.",
+    "Thank you.":
+      "Merci.",
+    "Type your question first, then press the button.":
+      "Écrivez d'abord votre question, puis appuyez sur le bouton.",
+    "Sent. An ANDA expert will reply here, usually within a few working days.":
+      "Envoyé. Un expert ANDA vous répondra ici, généralement en quelques jours ouvrés.",
+    "This helped":
+      "Cela m'a aidé",
+    "It didn't help":
+      "Cela ne m'a pas aidé",
+    "Send to an ANDA expert":
+      "Envoyer à un expert ANDA",
     // Safety text: machine draft, to be checked by a native speaker and a clinician.
     [CRISIS_RESPONSE]: "Il semble que quelqu'un soit peut-être en danger ou traverse quelque chose de très difficile. Je suis une IA et je ne peux pas aider en toute sécurité dans cette situation, mais des personnes le peuvent :\n\n- Si quelqu'un est en danger immédiat, appelez votre numéro d'urgence local ou rendez-vous immédiatement à l'hôpital le plus proche.\n- Trouvez une ligne d'écoute gratuite et confidentielle pour votre pays sur https://findahelpline.com.\n- Parlez à une personne de confiance près de vous et dites-lui ce qui se passe.\n- L'annuaire « Trouver de l'aide » d'ANDA (/directory) répertorie des organisations locales qui peuvent peut-être vous aider.\n\nVous n'avez pas à affronter cela seul(e).",
     "I can't help with that one. If this is about someone's safety, please contact local emergency services or find a crisis line at https://findahelpline.com.":
@@ -114,6 +145,37 @@ export const API_TEXT: Record<"fr" | "pt", Record<string, string>> = {
     "Questions are unavailable right now.": "Les questions sont indisponibles pour le moment.",
   },
   pt: {
+    // Telegram bot messages (lib/telegram.ts and the webhook route).
+    "That link has expired or was already used. On ANDA, open Your account and choose \"Link Telegram\" again.":
+      "Esse link expirou ou já foi utilizado. Na ANDA, abra A sua conta e escolha novamente \"Ligar o Telegram\".",
+    "Linked to your ANDA account. Expert replies will come here too.":
+      "Ligado à sua conta ANDA. As respostas dos especialistas também chegarão aqui.",
+    "ANDA (African Neurodiversity Alliance) on Telegram.\n\nType a question, for example: How can we make bedtime calmer?\nYou'll get answers ANDA wrote from WHO guidance and research and checked against their sources. If none covers it, you can send it to ANDA.\n\n/mine your questions for an expert\n/stop unlink this chat from your ANDA account\n\nGeneral guidance, not a diagnosis. Please don't send names or health records.":
+      "ANDA (African Neurodiversity Alliance) no Telegram.\n\nEscreva uma pergunta, por exemplo: Como podemos tornar a hora de deitar mais calma?\nReceberá respostas que a ANDA escreveu com base nas orientações da OMS e na investigação e que foram verificadas com as respetivas fontes. Se nenhuma responder à sua pergunta, pode enviá-la à ANDA.\n\n/mine as suas perguntas para um especialista\n/stop desligar esta conversa da sua conta ANDA\n\nOrientação geral, não é um diagnóstico. Por favor, não envie nomes nem registos de saúde.",
+    "This chat isn't linked to an ANDA account.":
+      "Esta conversa não está ligada a uma conta ANDA.",
+    "Unlinked. ANDA won't send anything more to this chat. You can still type questions to search the reviewed answers.":
+      "Desligado. A ANDA não enviará mais nada para esta conversa. Pode continuar a escrever perguntas para pesquisar as respostas revistas.",
+    "To send a question to an ANDA expert, first link this chat: sign in at ANDA, open Your account, choose \"Link Telegram\" and follow the link.":
+      "Para enviar uma pergunta a um especialista da ANDA, ligue primeiro esta conversa: inicie sessão na ANDA, abra A sua conta, escolha \"Ligar o Telegram\" e siga o link.",
+    "In the last 90 days: {open} waiting for an expert, {answered} answered. Read all replies on ANDA under Ask a question → Your questions.":
+      "Nos últimos 90 dias: {open} à espera de um especialista, {answered} respondidas. Leia todas as respostas na ANDA em Fazer uma pergunta → As suas perguntas.",
+    "Not what you needed?":
+      "Não era o que precisava?",
+    "No reviewed answer covers this yet.":
+      "Ainda não há uma resposta revista sobre isto.",
+    "Thank you.":
+      "Obrigado.",
+    "Type your question first, then press the button.":
+      "Escreva primeiro a sua pergunta e depois carregue no botão.",
+    "Sent. An ANDA expert will reply here, usually within a few working days.":
+      "Enviado. Um especialista da ANDA responderá aqui, normalmente dentro de alguns dias úteis.",
+    "This helped":
+      "Ajudou",
+    "It didn't help":
+      "Não ajudou",
+    "Send to an ANDA expert":
+      "Enviar a um especialista da ANDA",
     // Safety text: machine draft, to be checked by a native speaker and a clinician.
     [CRISIS_RESPONSE]: "Parece que alguém pode estar em perigo ou a passar por algo muito difícil. Sou uma IA e não consigo ajudar com segurança nesta situação, mas há pessoas que podem:\n\n- Se alguém estiver em perigo imediato, contacte o número de emergência local ou dirija-se já ao hospital mais próximo.\n- Encontre uma linha de apoio gratuita e confidencial para o seu país em https://findahelpline.com.\n- Fale com alguém de confiança perto de si e conte-lhe o que se está a passar.\n- O diretório «Encontrar apoio» da ANDA (/directory) lista organizações locais que talvez possam ajudar.\n\nNão tem de lidar com isto sozinho(a).",
     "I can't help with that one. If this is about someone's safety, please contact local emergency services or find a crisis line at https://findahelpline.com.":

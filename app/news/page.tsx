@@ -108,7 +108,7 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
                   <li key={n.id} className="p-4">
                     <a href={n.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">
                       {n.title}
-                      <ExternalLink className="inline h-3.5 w-3.5 ml-1 align-baseline" aria-hidden="true" />
+                      <ExternalLink className="inline h-3.5 w-3.5 ms-1 align-baseline" aria-hidden="true" />
                     </a>
                     <p className="text-sm text-muted-foreground mt-1">
                       {[n.source, n.country, formatDate(n.published_at)].filter(Boolean).join(" · ")}

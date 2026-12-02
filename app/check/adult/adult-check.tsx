@@ -36,7 +36,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
           {tr("check.adult.title")}
         </h1>
         <p className="text-muted-foreground">{tr("check.adult.intro", { n: ADULT_QUESTIONS.length })}</p>
-        <ul className="list-disc pl-5 text-sm space-y-1">
+        <ul className="list-disc ps-5 text-sm space-y-1">
           <li>{tr("check.adult.notDiagnosis")}</li>
           <li>{tr("check.answersStay")}</li>
           <li>{tr("check.adult.usualAnswer")}</li>
@@ -156,7 +156,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
 
       <section className="space-y-2 text-sm">
         <h2 className="text-lg font-semibold">{tr("check.adult.assessTitle")}</h2>
-        <ul className="list-disc pl-5 space-y-1">
+        <ul className="list-disc ps-5 space-y-1">
           <li>{tr("check.adult.referral")}</li>
           <li>{tr("check.adult.bring")}</li>
           <li>{tr("check.adult.choice")}</li>

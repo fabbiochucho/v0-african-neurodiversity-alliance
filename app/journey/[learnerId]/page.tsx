@@ -83,7 +83,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
         <div className="max-w-5xl mx-auto space-y-12">
           <header>
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
-              <Icons.ArrowLeft className="h-4 w-4" />
+              <Icons.ArrowLeft className="rtl:rotate-180 h-4 w-4" />
               {t("journey.dashboard", {}, lang)}
             </Link>
             <h1 className="text-4xl font-bold text-balance mb-2">{t("journey.title", { name: learner.name }, lang)}</h1>
@@ -94,10 +94,10 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
                 {t("journey.addGoals", {}, lang)}
               </Link>
             )}
-            <Link href={`/journey/${learner.id}/profile`} className="inline-block mt-3 ml-4 text-sm font-medium text-primary hover:underline">
+            <Link href={`/journey/${learner.id}/profile`} className="inline-block mt-3 ms-4 text-sm font-medium text-primary hover:underline">
               {t("journey.profileLink", {}, lang)}
             </Link>
-            <Link href={`/plan/${learner.id}`} className="inline-block mt-3 ml-4 text-sm font-medium text-primary hover:underline">
+            <Link href={`/plan/${learner.id}`} className="inline-block mt-3 ms-4 text-sm font-medium text-primary hover:underline">
               {t("plan.fullPlan", { plan: termsFor(learner.education_context, lang).planShort }, lang)}
             </Link>
           </header>
@@ -244,12 +244,12 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
             {timeline.length === 0 ? (
               <p className="text-muted-foreground">{t("journey.timelineEmpty", {}, lang)}</p>
             ) : (
-              <ol className="relative border-l border-border ml-2 space-y-6">
+              <ol className="relative border-s border-border ms-2 space-y-6">
                 {timeline.map((event) => (
-                  <li key={event.id} className="ml-6">
+                  <li key={event.id} className="ms-6">
                     <span
                       aria-hidden="true"
-                      className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary"
+                      className="absolute -start-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary"
                     />
                     <p className="text-xs text-muted-foreground">
                       <time dateTime={event.date}>{formatDate(event.date, lang)}</time> · {t(`journey.tl.${event.kind}` as MessageKey, {}, lang)}

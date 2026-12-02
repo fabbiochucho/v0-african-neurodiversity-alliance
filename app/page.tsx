@@ -71,7 +71,7 @@ export default async function HomePage() {
       <main id="main-content">
         {/* Hero: the promise on the left, the whole journey on the right (brief §45, §2) */}
         <section aria-labelledby="hero-heading" className="relative overflow-hidden">
-          <div aria-hidden="true" className="afro-texture absolute inset-y-0 right-0 hidden lg:block lg:w-[52%]" />
+          <div aria-hidden="true" className="afro-texture absolute inset-y-0 end-0 hidden lg:block lg:w-[52%]" />
           <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 grid gap-10 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center">
             <div className="max-w-xl min-w-0">
               <h1 id="hero-heading" className="text-5xl sm:text-6xl xl:text-[4.25rem] font-semibold leading-[1.02] text-balance">
@@ -83,7 +83,7 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <Button size="lg" asChild className="h-12 px-7 text-base">
                   <a href={startUrl}>
-                    {tr("home.start")} <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+                    {tr("home.start")} <ArrowRight className="rtl:rotate-180 ms-2 h-5 w-5" aria-hidden="true" />
                   </a>
                 </Button>
                 <Button size="lg" variant="outline" asChild className="h-12 px-7 text-base bg-background">
@@ -155,7 +155,7 @@ export default async function HomePage() {
                       </span>
                       <ArrowRight
                         aria-hidden="true"
-                        className="h-6 w-6 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground"
+                        className="rtl:rotate-180 h-6 w-6 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground"
                       />
                     </Link>
                   </li>
@@ -186,7 +186,7 @@ export default async function HomePage() {
                     <span>
                       <span className="flex items-center gap-2 font-semibold text-lg group-hover:underline">
                         {tr(e.key)}
-                        <ArrowRight aria-hidden="true" className="h-4 w-4 opacity-0 -translate-x-1 transition duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
+                        <ArrowRight aria-hidden="true" className="rtl:rotate-180 h-4 w-4 opacity-0 -translate-x-1 transition duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
                       </span>
                       <span className="mt-1 block text-muted-foreground text-pretty">{tr(`${e.key}Text`)}</span>
                     </span>

@@ -118,11 +118,11 @@ export default async function AdminDashboardPage() {
               <CardContent>
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-muted-foreground">
+                    <tr className="text-start text-muted-foreground">
                       <th className="py-2 font-medium">Step</th>
-                      <th className="py-2 font-medium text-right">People</th>
-                      <th className="py-2 font-medium text-right">Of sign-ups</th>
-                      <th className="py-2 font-medium text-right">Of previous step</th>
+                      <th className="py-2 font-medium text-end">People</th>
+                      <th className="py-2 font-medium text-end">Of sign-ups</th>
+                      <th className="py-2 font-medium text-end">Of previous step</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -132,9 +132,9 @@ export default async function AdminDashboardPage() {
                       return (
                         <tr key={step.key} className="border-t">
                           <td className="py-2">{step.label}</td>
-                          <td className="py-2 text-right font-medium">{n}</td>
-                          <td className="py-2 text-right">{pct(n, stats.funnel.signed_up)}</td>
-                          <td className="py-2 text-right">{i ? pct(n, prev) : "–"}</td>
+                          <td className="py-2 text-end font-medium">{n}</td>
+                          <td className="py-2 text-end">{pct(n, stats.funnel.signed_up)}</td>
+                          <td className="py-2 text-end">{i ? pct(n, prev) : "–"}</td>
                         </tr>
                       )
                     })}

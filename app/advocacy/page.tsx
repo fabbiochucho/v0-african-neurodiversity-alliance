@@ -373,7 +373,7 @@ export default async function AdvocacyPage() {
                               </h3>
                               <p className="text-muted-foreground mt-1">{story.description}</p>
                             </div>
-                            <div className="text-right text-sm text-muted-foreground">
+                            <div className="text-end text-sm text-muted-foreground">
                               <div>{story.date}</div>
                               <div>{story.country}</div>
                             </div>
@@ -438,11 +438,11 @@ export default async function AdvocacyPage() {
                         </div>
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline">
-                            <ExternalLink className="h-4 w-4 mr-2" />
+                            <ExternalLink className="h-4 w-4 me-2" />
                             Preview
                           </Button>
                           <Button size="sm">
-                            <Download className="h-4 w-4 mr-2" />
+                            <Download className="h-4 w-4 me-2" />
                             Download
                           </Button>
                         </div>

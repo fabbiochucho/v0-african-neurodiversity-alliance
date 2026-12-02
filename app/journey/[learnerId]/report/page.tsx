@@ -115,7 +115,7 @@ export default async function ReportPage(
                 <ul className="space-y-2">
                   {s.findings.map((f, i) => (
                     <li key={i} className="text-sm">
-                      <span className="mr-2 rounded-full border px-2 py-0.5 text-xs">{t(`journey.source.${f.source}` as MessageKey, {}, lang)}</span>
+                      <span className="me-2 rounded-full border px-2 py-0.5 text-xs">{t(`journey.source.${f.source}` as MessageKey, {}, lang)}</span>
                       {f.text}
                     </li>
                   ))}

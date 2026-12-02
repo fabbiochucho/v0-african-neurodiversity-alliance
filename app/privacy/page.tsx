@@ -174,8 +174,8 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Telegram:</strong> only if you use ANDA on Telegram. Your questions, the answers and your
                   Telegram chat number pass through Telegram, under Telegram&apos;s own privacy policy. We send reviewed
-                  answers and expert replies there, never plans, records or reports. If a message suggests someone may be
-                  in danger, we use the language of your Telegram app to reply in that language; we don&apos;t keep it. Unlinking (on Your account, or /stop
+                  answers and expert replies there, never plans, records or reports. We use the language of your
+                  Telegram app to reply in that language; we don&apos;t keep it. Unlinking (on Your account, or /stop
                   in the chat) stops it.
                 </li>
               </ul>

@@ -260,10 +260,10 @@ export default function AppsToolsPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row gap-4 items-center">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder={tr("apps.searchPlaceholder")}
-                className="pl-10"
+                className="ps-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -451,7 +451,7 @@ export default function AppsToolsPage() {
                             <Button size="sm" disabled={!app.url} asChild={Boolean(app.url)}>
                               {app.url ? (
                                 <a href={app.url} target="_blank" rel="noopener noreferrer">
-                                  <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+                                  <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
                                   {tr("apps.view")}
                                 </a>
                               ) : (

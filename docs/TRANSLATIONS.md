@@ -33,11 +33,11 @@ If a language cannot be reviewed, remove it from `SITE_LANGUAGES` rather than le
 - **Legal pages** (privacy policy, terms, community guidelines, accessibility statement). They show a note in the visitor's language that the English version applies. A translated legal text needs a lawyer's review.
 - **Screening questions**, answer options and saved area names. Questions adapted from validated screening tools must not be machine-translated. A screening tool needs a reviewed translation to stay meaningful.
 - Evidence entries on What works, the staff panel, emails, and anything saved or sent to another system.
-- The Telegram bot's own messages, apart from the crisis message.
+- Reviewed answers, on the site and on Telegram: each is shown in the language it was written and reviewed in. The Telegram bot's own messages follow the language of the person's Telegram app.
 
 ## Known gaps
 
-- Arabic: the page direction is right to left, but the layout was built left to right. Some spacing, icons and arrows will look mirrored the wrong way until someone goes through the pages in Arabic.
+- Arabic: the page reads right to left. Spacing, alignment and arrows use start/end classes (`ms-`, `pe-`, `text-start`, `rtl:rotate-180`), so use those instead of left/right ones in new code. Only a few public pages have been looked at in Arabic; charts, the plan builder and the signed-in pages have not.
 - The site's fonts cover Latin letters (with the marks Hausa, Yoruba and Igbo need); the body font also covers Russian. Arabic, Amharic and Chinese use the fonts on the visitor's device, and so do Russian headings.
 
 ## Adding a string

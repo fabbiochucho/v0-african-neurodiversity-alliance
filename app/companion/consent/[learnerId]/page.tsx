@@ -75,7 +75,7 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
               <CardTitle className="text-lg">{t("companion.consent.whatIsSent", {}, lang)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
-              <ul className="list-disc pl-5 space-y-1">
+              <ul className="list-disc ps-5 space-y-1">
                 {CONSENT_FIELDS.map((f, i) => (
                   <li key={f}>{t(`companion.consent.sent.${i}` as MessageKey, {}, lang)}</li>
                 ))}

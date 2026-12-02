@@ -119,7 +119,7 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
 
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">{t("journey.pack.discuss", {}, lang)}</h2>
-          <ul className="list-disc pl-5 text-sm">
+          <ul className="list-disc ps-5 text-sm">
             {summary.nextSteps.length === 0 ? <li>{t("journey.pack.keepGoing", {}, lang)}</li> : summary.nextSteps.map((s) => <li key={s.label}>{s.label}</li>)}
           </ul>
         </section>

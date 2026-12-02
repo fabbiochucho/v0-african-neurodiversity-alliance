@@ -43,16 +43,18 @@ export interface Button {
 /** Telegram caps a message at 4096 characters; cut cleanly well before that. */
 export const clip = (text: string, max = 3500) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`)
 
-export function answerMessage(a: ReviewedAnswer): { text: string; buttons: Button[][] } {
+/** say: translates the button labels (the answer itself is shown as it was reviewed). */
+export function answerMessage(a: ReviewedAnswer, say: (english: string) => string = (s) => s): { text: string; buttons: Button[][] } {
   return {
     // The answer is clipped first so the label and the diagnosis note always fit.
     text: `ANDA reviewed answer: ${a.question}\n\n${clip(a.answer, 2400)}${a.sources ? `\n\nSources: ${clip(a.sources, 500)}` : ""}\n\n${reviewLabel(a)}\n${DIAGNOSIS_NOTE}`,
     // callback_data is limited to 64 bytes: "f:" + uuid + ":1" is 40.
-    buttons: [[{ text: "This helped", callback_data: `f:${a.id}:1` }, { text: "It didn't help", callback_data: `f:${a.id}:0` }]],
+    buttons: [[{ text: say("This helped"), callback_data: `f:${a.id}:1` }, { text: say("It didn't help"), callback_data: `f:${a.id}:0` }]],
   }
 }
 
-export const EXPERT_BUTTON: Button[][] = [[{ text: "Send to an ANDA expert", callback_data: "e" }]]
+export const EXPERT_BUTTON_LABEL = "Send to an ANDA expert"
+export const expertButton = (label: string): Button[][] => [[{ text: label, callback_data: "e" }]]
 
 /** "f:<uuid>:1" → { id, helpful }, or null. */
 export function parseFeedback(data: string): { id: string; helpful: boolean } | null {

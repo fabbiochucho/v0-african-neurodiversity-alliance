@@ -38,7 +38,7 @@ export function BulkImport({ remaining, limit }: { remaining: number; limit: num
 
   return (
     <div className="space-y-5 text-sm">
-      <ol className="list-decimal pl-5 space-y-1">
+      <ol className="list-decimal ps-5 space-y-1">
         <li>
           <a href="/api/learners/bulk" className="text-primary hover:underline">
             {tr("import.download")}
@@ -97,15 +97,15 @@ export function BulkImport({ remaining, limit }: { remaining: number; limit: num
           {result.errors.length > 0 && (
             <table className="w-full">
               <thead>
-                <tr className="text-left text-muted-foreground border-b">
-                  <th scope="col" className="py-1 pr-4 font-medium">{tr("import.row")}</th>
+                <tr className="text-start text-muted-foreground border-b">
+                  <th scope="col" className="py-1 pe-4 font-medium">{tr("import.row")}</th>
                   <th scope="col" className="py-1 font-medium">{tr("import.problem")}</th>
                 </tr>
               </thead>
               <tbody>
                 {result.errors.map((e) => (
                   <tr key={e.row} className="border-b last:border-0">
-                    <td className="py-1 pr-4">{e.row}</td>
+                    <td className="py-1 pe-4">{e.row}</td>
                     <td className="py-1">{e.message}</td>
                   </tr>
                 ))}

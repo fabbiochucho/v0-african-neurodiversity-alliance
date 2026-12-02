@@ -114,7 +114,7 @@ export default async function BulkPage({
             {value ? <> (“{value}”)</> : null} for <strong>{ids.length}</strong> account{ids.length === 1 ? "" : "s"}.
             {ids.length > 10 ? " The first 10:" : ""}
           </p>
-          <ul className="list-disc pl-6 text-sm">
+          <ul className="list-disc ps-6 text-sm">
             {(sample ?? []).map((s) => (
               <li key={s.id}>{maskEmail(s.email)}</li>
             ))}
