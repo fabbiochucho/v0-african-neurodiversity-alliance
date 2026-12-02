@@ -1,6 +1,8 @@
 // The default AI Companion experience, built entirely from the learner's own
 // data -- no AI model, no third party, available on every tier. Pure
 // functions so each nudge rule is unit tested.
+import { t } from "@/lib/i18n"
+import { sentenceDate } from "@/lib/journey"
 
 export interface NudgeLog {
   rating: number
@@ -51,9 +53,9 @@ export function thirtyDayChange(goals: NudgeGoal[], now: Date = new Date()) {
 /**
  * Check-in prompts, "next step" nudges for stalled goals or near review
  * dates, and encouragement when an area's 30-day average has risen.
- * Ordered most-actionable first.
+ * Ordered most-actionable first. Written in `lang`.
  */
-export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Date()): Nudge[] {
+export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Date(), lang: string = "en"): Nudge[] {
   const nudges: Nudge[] = []
   const today = day(now)
   const weekAgo = day(new Date(now.getTime() - 7 * DAY_MS))
@@ -64,11 +66,14 @@ export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Da
     const logs = [...(g.progress_logs ?? [])].sort((a, b) => b.logged_date.localeCompare(a.logged_date))
 
     if (g.target_completion_date && g.target_completion_date <= soon) {
-      const when = g.target_completion_date < today ? `was due on ${g.target_completion_date}` : `is on ${g.target_completion_date}`
       nudges.push({
         kind: "review_soon",
         goalId: g.id,
-        text: `The review date for "${g.goal_text}" ${when}. Next step: decide together whether it's achieved, needs more time, or should change.`,
+        text: t(
+          g.target_completion_date < today ? "gen.nudge.reviewWasDue" : "gen.nudge.reviewIsOn",
+          { goal: g.goal_text, date: sentenceDate(g.target_completion_date, lang) },
+          lang,
+        ),
       })
     }
 
@@ -81,7 +86,7 @@ export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Da
       nudges.push({
         kind: "stalled",
         goalId: g.id,
-        text: `"${g.goal_text}" seems stuck lately. Next step: try a smaller first step, change when or where you practise, or talk it through with someone who supports ${name}.`,
+        text: t("gen.nudge.stalled", { goal: g.goal_text, name }, lang),
       })
     }
 
@@ -89,9 +94,7 @@ export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Da
       nudges.push({
         kind: "check_in",
         goalId: g.id,
-        text: logs[0]
-          ? `How has "${g.goal_text}" gone this week? A quick check-in keeps ${name}'s journey up to date.`
-          : `No check-ins yet for "${g.goal_text}". Log how it's going to start seeing progress.`,
+        text: t(logs[0] ? "gen.nudge.checkInWeek" : "gen.nudge.checkInFirst", { goal: g.goal_text, name }, lang),
       })
     }
   }
@@ -100,7 +103,11 @@ export function buildNudges(name: string, goals: NudgeGoal[], now: Date = new Da
     if (n - then >= 0.25) {
       nudges.push({
         kind: "encouragement",
-        text: `${area[0].toUpperCase()}${area.slice(1)} check-ins average ${n.toFixed(1)}/5 over the last 30 days, up from ${then.toFixed(1)}. That's real progress for ${name}.`,
+        text: t(
+          "gen.nudge.encouragement",
+          { area: `${area[0].toUpperCase()}${area.slice(1)}`, n: n.toFixed(1), then: then.toFixed(1), name },
+          lang,
+        ),
       })
     }
   }

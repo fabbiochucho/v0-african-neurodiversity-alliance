@@ -178,7 +178,7 @@ export function ScreeningRoster({
                     </fieldset>
                   ))}
                   {Object.keys(answers).length === SCREENING_QUESTIONS.length && (
-                    <p lang="en" className="text-muted-foreground">{screeningFlag(answers).summary}</p>
+                    <p className="text-muted-foreground">{screeningFlag(answers, lang).summary}</p>
                   )}
                   <div className="flex gap-2">
                     <Button type="submit" size="sm" disabled={busy || Object.keys(answers).length < SCREENING_QUESTIONS.length}>

@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { FEATURE_OFF_MESSAGE, isEnabled } from "@/lib/features"
 import { aiProvider, generate } from "@/lib/ai"
 import { findReviewedAnswers, groundingPrompt, withContext } from "@/lib/reviewed-answers"
 import { resolveCountry } from "@/lib/country"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { AI_DAILY_MESSAGES, FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import {
   buildLearnerContext,
@@ -24,7 +25,7 @@ import {
 // added only when the owner has an active consent for that learner.
 export async function POST(request: Request) {
   if (!aiProvider()) {
-    return NextResponse.json({ error: "AI chat isn't configured yet." }, { status: 503 })
+    return NextResponse.json({ error: await te("AI chat isn't configured yet.") }, { status: 503 })
   }
 
   const supabase = await createClient()
@@ -32,19 +33,19 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+    return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
   }
-  if (!(await isEnabled("ai.companion", { userId: user.id }))) return NextResponse.json({ error: FEATURE_OFF_MESSAGE }, { status: 503 })
+  if (!(await isEnabled("ai.companion", { userId: user.id }))) return NextResponse.json({ error: await te(FEATURE_OFF_MESSAGE) }, { status: 503 })
 
   const entitlement = await getEntitlement(supabase, user.id)
   if (!entitlement.can("ai_companion")) {
-    return upgradeRequiredResponse("AI chat is part of the Pro plan.", FEATURE_MIN_TIER.ai_companion)
+    return upgradeRequiredResponse(await te("AI chat is part of the Pro plan."), FEATURE_MIN_TIER.ai_companion)
   }
 
   const body = await request.json().catch(() => null)
   const history = sanitizeHistory(body?.messages)
   if (!history) {
-    return NextResponse.json({ error: "Invalid conversation" }, { status: 400 })
+    return NextResponse.json({ error: await te("Invalid conversation") }, { status: 400 })
   }
 
   // Safety gate first: crisis messages never go to the model and don't
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     .select("created_at")
     .eq("user_id", user.id)
     .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-  if (usageError) return dbErrorResponse(usageError, 500)
+  if (usageError) return dbErrorLocalized(usageError, 500)
 
   const limit = checkRateLimit(
     (usage ?? []).map((u) => u.created_at),
@@ -69,8 +70,8 @@ export async function POST(request: Request) {
       {
         error:
           limit.reason === "daily"
-            ? "You've reached today's AI chat limit. It resets over the next 24 hours."
-            : "Please wait a minute before sending another message.",
+            ? await te("You've reached today's AI chat limit. It resets over the next 24 hours.")
+            : await te("Please wait a minute before sending another message."),
       },
       { status: 429 },
     )
@@ -99,7 +100,7 @@ export async function POST(request: Request) {
   }
 
   const { error: insertError } = await supabase.from("ai_companion_usage").insert({ user_id: user.id })
-  if (insertError) return dbErrorResponse(insertError, 500)
+  if (insertError) return dbErrorLocalized(insertError, 500)
 
   // Ground the reply in ANDA's reviewed answers (scripts/061). The search runs in ANDA's own
   // database; only the matching approved answers are added to what the model sees.
@@ -124,9 +125,9 @@ export async function POST(request: Request) {
     }
     if (result.reason === "busy") {
       // Includes the free daily AI allowance running out; it resets at midnight UTC.
-      return NextResponse.json({ error: "AI chat is busy or has reached today's limit. Please try again later." }, { status: 503 })
+      return NextResponse.json({ error: await te("AI chat is busy or has reached today's limit. Please try again later.") }, { status: 503 })
     }
-    return NextResponse.json({ error: "AI chat is unavailable right now." }, { status: 502 })
+    return NextResponse.json({ error: await te("AI chat is unavailable right now.") }, { status: 502 })
   }
 
   return NextResponse.json({

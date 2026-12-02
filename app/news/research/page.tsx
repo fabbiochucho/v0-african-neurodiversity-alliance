@@ -12,9 +12,9 @@ import { getSiteLanguage } from "@/lib/i18n/server"
 // otherwise caches supabase-js fetches forever, see /news).
 export const revalidate = 300
 
-export const metadata = {
-  title: "Research Library | ANDA",
-  description: "Open-access research on autism, ADHD, dyslexia and related conditions from the last 5 years.",
+export async function generateMetadata() {
+  const lang = await getSiteLanguage()
+  return { title: t("meta.research.title", {}, lang), description: t("meta.research.desc", {}, lang) }
 }
 
 const PAGE_SIZE = 30

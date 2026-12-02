@@ -107,6 +107,7 @@ export default async function DashboardPage() {
                     lang={lang}
                     learner={learner}
                     summary={summarisePerson(input, {
+                      lang,
                       canReports: entitlement.can("reports"),
                       journeyHref: `/journey/${learner.id}#working-on`,
                     })}
@@ -142,7 +143,7 @@ export default async function DashboardPage() {
                     key={learner.id}
                     lang={lang}
                     learner={learner}
-                    summary={summarisePerson(input, { journeyHref: `/journey/${learner.id}#working-on` })}
+                    summary={summarisePerson(input, { lang, journeyHref: `/journey/${learner.id}#working-on` })}
                   />
                 ))}
               </div>

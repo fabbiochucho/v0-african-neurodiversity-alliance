@@ -7,7 +7,9 @@ import { t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Your questions | ANDA", robots: { index: false } }
+export async function generateMetadata() {
+  return { title: t("meta.askMine.title", {}, await getSiteLanguage()), robots: { index: false } }
+}
 
 const STATUS: Record<string, MessageKey> = { open: "askmine.status.open", answered: "askmine.status.answered", closed: "askmine.status.closed" }
 const DATE_LOCALE = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }

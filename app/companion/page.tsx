@@ -39,6 +39,7 @@ export default async function CompanionPage() {
           .in("learner_id", ids)
       : { data: [] }
 
+  const lang = await getSiteLanguage()
   const people = (learners ?? []).map((l) => {
     const goals = (ieps ?? [])
       .filter((i) => i.learner_id === l.id)
@@ -48,7 +49,7 @@ export default async function CompanionPage() {
     return {
       id: l.id,
       name: l.name,
-      nudges: buildNudges(firstName, goals),
+      nudges: buildNudges(firstName, goals, undefined, lang),
       resources: matchResources((resources ?? []) as ResourceLike[], areas),
       consented: hasActiveConsent((consentEvents ?? []).filter((e) => e.learner_id === l.id)),
     }
@@ -56,7 +57,6 @@ export default async function CompanionPage() {
 
   const canChat = entitlement.can("ai_companion")
   const configured = aiProvider() !== null
-  const lang = await getSiteLanguage()
   const [emptyBefore, emptyAfter] = t("companion.empty", {}, lang).split("{link}")
   const [groundingBefore, groundingAfter] = t("companion.grounding", {}, lang).split("{link}")
 
@@ -97,7 +97,7 @@ export default async function CompanionPage() {
                   ) : (
                     <ul className="space-y-3">
                       {p.nudges.map((n, i) => (
-                        <li key={i} lang="en" className="rounded-lg border p-3">
+                        <li key={i} className="rounded-lg border p-3">
                           {n.text}
                         </li>
                       ))}

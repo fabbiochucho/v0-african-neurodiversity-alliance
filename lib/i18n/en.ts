@@ -22,6 +22,8 @@ import * as account from "./messages/account"
 import * as journey from "./messages/journey"
 import * as companion from "./messages/companion"
 import * as misc from "./messages/misc"
+import * as generated from "./messages/generated"
+import * as meta from "./messages/meta"
 export const en = {
   "plan.disclaimer":
     "This {plan} is a planning and tracking tool. It isn't a legal document and doesn't replace your school's or education authority's official plan or process.",
@@ -187,6 +189,8 @@ export const en = {
   ...journey.en,
   ...companion.en,
   ...misc.en,
+  ...generated.en,
+  ...meta.en,
 } as const
 
 export type MessageKey = keyof typeof en

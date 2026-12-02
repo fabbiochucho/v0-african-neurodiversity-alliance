@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
 import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
@@ -10,10 +11,10 @@ export async function PUT(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user?.email || !user.email_confirmed_at) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user?.email || !user.email_confirmed_at) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => null)
-  if (typeof body?.on !== "boolean") return NextResponse.json({ error: "Choose on or off." }, { status: 400 })
+  if (typeof body?.on !== "boolean") return NextResponse.json({ error: await te("Choose on or off.") }, { status: 400 })
 
   const now = new Date().toISOString()
   const email = user.email.toLowerCase()
@@ -34,7 +35,7 @@ export async function PUT(request: Request) {
     : await service.from("newsletter_subscribers").update({ unsubscribed_at: now }).eq("email", email)
   if (error) {
     console.error("Newsletter setting failed:", error)
-    return NextResponse.json({ error: "That didn't save. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("That didn't save. Try again.") }, { status: 500 })
   }
   return NextResponse.json({ on: body.on })
 }

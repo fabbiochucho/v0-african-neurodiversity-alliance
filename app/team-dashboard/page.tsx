@@ -7,7 +7,7 @@ import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { loadJourneys } from "@/lib/journey-data"
 import { allGoals, summarisePerson } from "@/lib/journey"
 import type { LearnerProfile } from "@/lib/types/iep"
-import type { SupportTeamMember } from "@/lib/support-team"
+import { roleLabel, type SupportTeamMember } from "@/lib/support-team"
 import { StaffActions } from "./staff-actions"
 import { t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
@@ -110,7 +110,7 @@ export default async function TeamDashboardPage() {
                             {p.learner.name}
                           </Link>
                         </th>
-                        <td lang="en" className="py-2 pr-4">{summarisePerson(p.input).headline}</td>
+                        <td className="py-2 pr-4">{summarisePerson(p.input, { lang }).headline}</td>
                         <td className="py-2 pr-4">{lastCheckIn(p) ?? t("teamdash.noneYet", {}, lang)}</td>
                         <td className="py-2">{team.filter((m) => m.learner_id === p.learner.id && m.status === "active").length}</td>
                       </tr>
@@ -152,7 +152,7 @@ export default async function TeamDashboardPage() {
                         <ul>
                           {s.memberships.map((m) => (
                             <li key={m.id}>
-                              {m.learner_name} · <span lang="en" className="capitalize">{m.role}</span>
+                              {m.learner_name} · {roleLabel(m.role, lang)}
                               {m.status === "pending" && <span className="text-muted-foreground"> · {t("teamdash.invited", {}, lang)}</span>}
                             </li>
                           ))}

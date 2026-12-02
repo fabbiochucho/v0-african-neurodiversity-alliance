@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 
 // GET /api/iep - list all IEPs (with learner + goals) created by the current user
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { data, error } = await supabase
@@ -22,11 +23,11 @@ export async function GET() {
       .order("created_at", { ascending: false })
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(data)
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

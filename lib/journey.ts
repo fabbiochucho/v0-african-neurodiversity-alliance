@@ -2,6 +2,15 @@
 // goals, progress logs, reports, progress snapshots) into a person-centred
 // view: how is this person doing, what are we working on, what's next, and
 // a chronological timeline. No new tables; everything here is derived.
+import { t as tr } from "@/lib/i18n"
+
+const DATE_LOCALES: Record<string, string> = { fr: "fr-FR", pt: "pt-PT" }
+
+/** A YYYY-MM-DD date inside a generated sentence: unchanged in English, the local format in French or Portuguese. */
+export function sentenceDate(isoDate: string, lang: string): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`)
+  return DATE_LOCALES[lang] && !isNaN(d.getTime()) ? d.toLocaleDateString(DATE_LOCALES[lang], { timeZone: "UTC" }) : isoDate
+}
 
 export interface JourneyLog {
   id: string
@@ -199,12 +208,12 @@ export function goalTrend(goal: JourneyGoal): GoalTrend {
   return { latest: logs[0].rating, recentAverage, direction, count: logs.length }
 }
 
-/** Every dated thing that has happened, newest first. */
-export function buildTimeline(input: JourneyInput): TimelineEvent[] {
+/** Every dated thing that has happened, newest first. Titles are written in `lang`. */
+export function buildTimeline(input: JourneyInput, lang: string = "en"): TimelineEvent[] {
   const events: TimelineEvent[] = []
 
   for (const iep of input.ieps) {
-    events.push({ id: `plan-${iep.id}`, date: iep.created_at, kind: "plan", title: `Plan created: ${iep.title || "IEP"}` })
+    events.push({ id: `plan-${iep.id}`, date: iep.created_at, kind: "plan", title: tr("gen.tl.planCreated", { title: iep.title || "IEP" }, lang) })
 
     // Assessment hook: goals imported from a NeuRafiki assessment carry an
     // "Imported from NeuRafiki assessment" note in ieps.custom_goals. When
@@ -215,22 +224,22 @@ export function buildTimeline(input: JourneyInput): TimelineEvent[] {
         id: `assessment-${iep.id}`,
         date: iep.created_at,
         kind: "assessment",
-        title: "Assessment results used to shape the plan",
-        detail: `${imported} goal${imported === 1 ? "" : "s"} came from a NeuRafiki assessment.`,
+        title: tr("gen.tl.assessmentUsed", {}, lang),
+        detail: tr(imported === 1 ? "gen.tl.goalsImported.one" : "gen.tl.goalsImported.many", { n: imported }, lang),
       })
     }
 
     for (const goal of iep.iep_goals ?? []) {
-      events.push({ id: `goal-${goal.id}`, date: goal.created_at, kind: "goal", title: `Goal set: ${goal.goal_text}` })
+      events.push({ id: `goal-${goal.id}`, date: goal.created_at, kind: "goal", title: tr("gen.tl.goalSet", { goal: goal.goal_text }, lang) })
       if (goal.status === "achieved") {
-        events.push({ id: `achieved-${goal.id}`, date: goal.updated_at, kind: "achieved", title: `Goal achieved: ${goal.goal_text}` })
+        events.push({ id: `achieved-${goal.id}`, date: goal.updated_at, kind: "achieved", title: tr("gen.tl.goalAchieved", { goal: goal.goal_text }, lang) })
       }
       for (const log of goal.progress_logs ?? []) {
         events.push({
           id: `progress-${log.id}`,
           date: log.logged_date,
           kind: "progress",
-          title: `Check-in on "${goal.goal_text}": ${log.rating}/5`,
+          title: tr("gen.tl.checkIn", { goal: goal.goal_text, rating: log.rating }, lang),
           detail: log.notes || undefined,
         })
       }
@@ -242,7 +251,7 @@ export function buildTimeline(input: JourneyInput): TimelineEvent[] {
       id: `report-${report.id}`,
       date: report.created_at,
       kind: "report",
-      title: `${report.report_type === "quarterly" ? "Quarterly" : "Monthly"} report generated`,
+      title: tr(report.report_type === "quarterly" ? "gen.tl.quarterlyReport" : "gen.tl.monthlyReport", {}, lang),
       detail: report.report_period || undefined,
     })
   }
@@ -255,7 +264,7 @@ export function buildTimeline(input: JourneyInput): TimelineEvent[] {
       id: `record-${r.id}`,
       date: r.record_date ?? r.created_at,
       kind,
-      title: r.title || (r.record_type === "support_profile" ? "Support profile updated" : "Record added"),
+      title: r.title || tr(r.record_type === "support_profile" ? "gen.tl.profileUpdated" : "gen.tl.recordAdded", {}, lang),
       detail: summary,
     })
   }
@@ -265,7 +274,7 @@ export function buildTimeline(input: JourneyInput): TimelineEvent[] {
       id: `snapshot-${snap.id}`,
       date: snap.created_at,
       kind: "snapshot",
-      title: "Progress snapshot saved",
+      title: tr("gen.tl.snapshotSaved", {}, lang),
       detail: snap.summary_text || undefined,
     })
   }
@@ -286,10 +295,15 @@ export interface PersonSummary {
   nextSteps: NextStep[]
 }
 
-/** "How is this person doing, what are we working on, what's next." */
+/** "How is this person doing, what are we working on, what's next." Written in `lang`. */
 export function summarisePerson(
   input: JourneyInput,
-  { now = new Date(), canReports = false, journeyHref = "" }: { now?: Date; canReports?: boolean; journeyHref?: string } = {},
+  {
+    now = new Date(),
+    canReports = false,
+    journeyHref = "",
+    lang = "en",
+  }: { now?: Date; canReports?: boolean; journeyHref?: string; lang?: string } = {},
 ): PersonSummary {
   const goals = allGoals(input)
   const active = goals.filter((g) => g.status === "in_progress")
@@ -298,24 +312,26 @@ export function summarisePerson(
 
   let headline: string
   if (input.ieps.length === 0) {
-    headline = "No plan yet."
+    headline = tr("gen.headline.noPlan", {}, lang)
   } else if (logged.length === 0) {
-    headline = `Working on ${active.length} goal${active.length === 1 ? "" : "s"}. No check-ins logged yet.`
+    headline = tr(active.length === 1 ? "gen.headline.noCheckins.one" : "gen.headline.noCheckins.many", { n: active.length }, lang)
   } else {
     const mean = logged.reduce((s, g) => s + trends.get(g.id)!.recentAverage!, 0) / logged.length
     const ups = logged.filter((g) => trends.get(g.id)!.direction === "up").length
     const downs = logged.filter((g) => trends.get(g.id)!.direction === "down").length
-    const drift = ups > downs ? ", mostly doing better" : downs > ups ? ", with some goals needing attention" : ""
-    headline = `Recent check-ins average ${mean.toFixed(1)}/5 across ${logged.length} goal${
-      logged.length === 1 ? "" : "s"
-    }${drift}.`
+    const drift = ups > downs ? tr("gen.headline.driftBetter", {}, lang) : downs > ups ? tr("gen.headline.driftAttention", {}, lang) : ""
+    headline = tr(
+      logged.length === 1 ? "gen.headline.average.one" : "gen.headline.average.many",
+      { mean: mean.toFixed(1), n: logged.length, drift },
+      lang,
+    )
   }
 
   const strengths = [
-    ...goals.filter((g) => g.status === "achieved").map((g) => `Achieved: ${g.goal_text}`),
+    ...goals.filter((g) => g.status === "achieved").map((g) => tr("gen.achieved", { goal: g.goal_text }, lang)),
     ...active
       .filter((g) => (trends.get(g.id)!.recentAverage ?? 0) >= 4)
-      .map((g) => `Doing well: ${g.goal_text}`),
+      .map((g) => tr("gen.doingWell", { goal: g.goal_text }, lang)),
   ]
 
   const priorities = active
@@ -323,10 +339,8 @@ export function summarisePerson(
       const t = trends.get(g.id)!
       const reason =
         t.count === 0
-          ? "No check-ins yet"
-          : t.direction === "down"
-            ? `Needs attention (recent ${t.recentAverage!.toFixed(1)}/5)`
-            : `Recent ${t.recentAverage!.toFixed(1)}/5`
+          ? tr("journey.noCheckins", {}, lang)
+          : tr(t.direction === "down" ? "gen.reason.needsAttention" : "gen.reason.recent", { n: t.recentAverage!.toFixed(1) }, lang)
       // Unlogged first, then slipping, then lowest recent average.
       const score = t.count === 0 ? -2 : (t.direction === "down" ? -1 : 0) + t.recentAverage! / 10
       return { goalId: g.id, text: g.goal_text, reason, score }
@@ -338,11 +352,11 @@ export function summarisePerson(
 
   const nextSteps: NextStep[] = []
   if (input.ieps.length === 0) {
-    nextSteps.push({ label: "Create a first plan", href: "/iep/generate" })
+    nextSteps.push({ label: tr("gen.next.firstPlan", {}, lang), href: "/iep/generate" })
   }
   const unlogged = active.find((g) => trends.get(g.id)!.count === 0)
   if (unlogged) {
-    nextSteps.push({ label: `Log a first check-in for "${unlogged.goal_text}"`, href: journeyHref || undefined })
+    nextSteps.push({ label: tr("gen.next.firstCheckIn", { goal: unlogged.goal_text }, lang), href: journeyHref || undefined })
   }
   const lastLog = goals
     .flatMap((g) => g.progress_logs ?? [])
@@ -351,19 +365,19 @@ export function summarisePerson(
     .pop()
   if (lastLog) {
     const days = Math.floor((now.getTime() - new Date(lastLog).getTime()) / DAY_MS)
-    if (days >= 14) nextSteps.push({ label: `It's been ${days} days since the last check-in`, href: journeyHref || undefined })
+    if (days >= 14) nextSteps.push({ label: tr("gen.next.daysSince", { n: days }, lang), href: journeyHref || undefined })
   }
   const nearlyThere = active.find((g) => {
     const t = trends.get(g.id)!
     return t.count >= 3 && (t.recentAverage ?? 0) >= 4.5
   })
   if (nearlyThere) {
-    nextSteps.push({ label: `Review whether "${nearlyThere.goal_text}" is achieved`, href: journeyHref || undefined })
+    nextSteps.push({ label: tr("gen.next.reviewAchieved", { goal: nearlyThere.goal_text }, lang), href: journeyHref || undefined })
   }
   if (canReports && logged.length > 0) {
     const lastReport = input.reports.map((r) => r.created_at).sort().pop()
     if (!lastReport || now.getTime() - new Date(lastReport).getTime() >= 30 * DAY_MS) {
-      nextSteps.push({ label: "Generate a monthly progress report", href: "/iep/reports" })
+      nextSteps.push({ label: tr("gen.next.monthlyReport", {}, lang), href: "/iep/reports" })
     }
   }
 

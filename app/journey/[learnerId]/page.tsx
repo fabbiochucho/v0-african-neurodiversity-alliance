@@ -69,10 +69,11 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
   const summary = summarisePerson(journey.input, {
     canReports: isOwner && entitlement.can("reports"),
     journeyHref: "#working-on",
+    lang,
   })
   const goals = allGoals(journey.input)
   const active = goals.filter((g) => g.status === "in_progress")
-  const timeline = buildTimeline(journey.input)
+  const timeline = buildTimeline(journey.input, lang)
   const [noActiveBefore, noActiveAfter] = t("journey.noActive", {}, lang).split("{link}")
 
   return (

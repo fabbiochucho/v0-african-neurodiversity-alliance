@@ -64,14 +64,12 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
                       part === "{name}" ? (
                         <strong key={i}>{row.learner_name}</strong>
                       ) : part === "{role}" ? (
-                        <span key={i} lang="en">
-                          {roleLabel(row.role)}
-                        </span>
+                        <span key={i}>{roleLabel(row.role, lang)}</span>
                       ) : (
                         part
                       ),
                     )}{" "}
-                  <span lang="en">{describePermissions(row.permissions)}</span>
+                  {describePermissions(row.permissions, lang)}
                 </p>
                 <AcceptInviteButton inviteId={row.id} token={token} />
               </>

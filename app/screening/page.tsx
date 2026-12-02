@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
 import { getEntitlement } from "@/lib/entitlements"
 import { isFederationEnabled } from "@/lib/federation/config"
-import { NOT_A_DIAGNOSIS } from "@/lib/screening"
 import { ScreeningRoster } from "./screening-roster"
 import { t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
@@ -35,7 +34,7 @@ export default async function ScreeningPage() {
             <p className="text-muted-foreground">{t("roster.intro", {}, lang)}</p>
           </header>
           <p role="note" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-            <strong>{t("roster.notDiagnosis", {}, lang)}</strong> <span lang="en">{NOT_A_DIAGNOSIS}</span>
+            <strong>{t("roster.notDiagnosis", {}, lang)}</strong> {t("gen.screening.notDiagnosis", {}, lang)}
           </p>
 
           {(learners ?? []).length === 0 ? (

@@ -21,6 +21,8 @@ import * as account from "./messages/account"
 import * as journey from "./messages/journey"
 import * as companion from "./messages/companion"
 import * as misc from "./messages/misc"
+import * as generated from "./messages/generated"
+import * as meta from "./messages/meta"
 
 // French. Draft machine translation (2026-10-21): have a native speaker
 // review it before relying on it. Missing keys fall back to English.
@@ -192,4 +194,6 @@ export const fr: Partial<Record<MessageKey, string>> = {
   ...journey.fr,
   ...companion.fr,
   ...misc.fr,
+  ...generated.fr,
+  ...meta.fr,
 }

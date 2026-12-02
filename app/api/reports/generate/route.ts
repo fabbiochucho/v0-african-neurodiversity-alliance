@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { generateReportContent } from "@/lib/reports-service"
 import { getBranding } from "@/lib/branding"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 
 export async function POST(request: Request) {
   try {
@@ -14,30 +15,30 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     if (!(await getEntitlement(supabase, user.id)).can("reports")) {
-      return upgradeRequiredResponse("Progress reports are part of a paid plan.", FEATURE_MIN_TIER.reports)
+      return upgradeRequiredResponse(await te("Progress reports are part of a paid plan."), FEATURE_MIN_TIER.reports)
     }
 
     const { learner_id, report_type, report_period } = await request.json()
 
     if (!learner_id || !report_type || !report_period) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+      return NextResponse.json({ error: await te("Missing required fields") }, { status: 400 })
     }
 
     // Get learner and IEP data
     const { data: learner } = await supabase.from("learner_profiles").select("*").eq("id", learner_id).single()
 
     if (!learner) {
-      return NextResponse.json({ error: "Learner not found" }, { status: 404 })
+      return NextResponse.json({ error: await te("Learner not found") }, { status: 404 })
     }
 
     const { data: ieps } = await supabase.from("ieps").select("*, iep_goals(*)").eq("learner_id", learner_id)
 
     if (!ieps || ieps.length === 0) {
-      return NextResponse.json({ error: "No IEPs found for this learner" }, { status: 404 })
+      return NextResponse.json({ error: await te("No IEPs found for this learner") }, { status: 404 })
     }
 
     // Get progress summaries
@@ -66,12 +67,12 @@ export async function POST(request: Request) {
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(report, { status: 201 })
   } catch (err) {
     console.error(err)
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

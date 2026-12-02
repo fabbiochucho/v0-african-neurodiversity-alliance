@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { z } from "zod"
 import { createServiceClient } from "@/lib/supabase/service"
 import { appUrl, confirmHtml, DIGEST_FROM, getResend } from "@/lib/digest"
@@ -12,13 +13,13 @@ const RESEND_COOLDOWN_MS = 10 * 60 * 1000
 export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
-    return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 })
+    return NextResponse.json({ error: await te("Enter a valid email address.") }, { status: 400 })
   }
   const { email } = parsed.data
 
   const resend = getResend()
   if (!resend) {
-    return NextResponse.json({ error: "Email isn't set up yet. Please try again later." }, { status: 503 })
+    return NextResponse.json({ error: await te("Email isn't set up yet. Please try again later.") }, { status: 503 })
   }
 
   const supabase = createServiceClient()
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
 
   // Same response whether or not the address is already subscribed, so the
   // form doesn't reveal who is on the list.
-  const ok = NextResponse.json({ message: "Check your inbox to confirm your subscription." })
+  const ok = NextResponse.json({ message: await te("Check your inbox to confirm your subscription.") })
 
   if (existing?.confirmed_at) return ok
   if (existing && Date.now() - new Date(existing.created_at).getTime() < RESEND_COOLDOWN_MS) return ok
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.from("digest_subscribers").insert({ email }).select("token").single()
     if (error || !data) {
       console.error("Digest subscribe failed:", error)
-      return NextResponse.json({ error: "Couldn't subscribe right now. Please try again." }, { status: 500 })
+      return NextResponse.json({ error: await te("Couldn't subscribe right now. Please try again.") }, { status: 500 })
     }
     token = data.token
   }
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
   })
   if (error) {
     console.error("Digest confirmation email failed:", error)
-    return NextResponse.json({ error: "Couldn't send the confirmation email. Please try again." }, { status: 502 })
+    return NextResponse.json({ error: await te("Couldn't send the confirmation email. Please try again.") }, { status: 502 })
   }
   return ok
 }

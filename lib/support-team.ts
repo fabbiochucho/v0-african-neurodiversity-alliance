@@ -1,6 +1,7 @@
 // Support Team members. Access is per-member permissions (lib/team-permissions.ts,
 // enforced by public.has_permission() in scripts/044); the role is a preset label.
-import { PERMISSION_LABELS, PRESET_LABELS, isPreset, type Permission } from "@/lib/team-permissions"
+import { isPreset, type Permission } from "@/lib/team-permissions"
+import { t, type MessageKey } from "@/lib/i18n"
 
 export interface SupportTeamMember {
   id: string
@@ -14,18 +15,18 @@ export interface SupportTeamMember {
   invite_expires_at?: string | null
 }
 
-const LEGACY_LABELS: Record<string, string> = { caregiver: "Caregiver", teacher: "Teacher", therapist: "Therapist" }
+const LOCALES: Record<string, string> = { fr: "fr-FR", pt: "pt-PT" }
 
-export function roleLabel(role: string): string {
-  return isPreset(role) ? PRESET_LABELS[role] : (LEGACY_LABELS[role] ?? role)
+// The words are the team.role.* and team.perm.* messages; their English is the same as PRESET_LABELS and PERMISSION_LABELS.
+export function roleLabel(role: string, lang: string = "en"): string {
+  return isPreset(role) || role === "caregiver" ? t(`team.role.${role}` as MessageKey, {}, lang) : role
 }
 
 /** "Can view the plan and progress, log progress and comment." */
-export function describePermissions(perms: Permission[] | null | undefined): string {
-  const list = (perms ?? []).map((p) => PERMISSION_LABELS[p].toLowerCase())
-  if (list.length === 0) return "No access yet."
-  const last = list.pop()
-  return `Can ${list.length > 0 ? `${list.join(", ")} and ${last}` : last}.`
+export function describePermissions(perms: Permission[] | null | undefined, lang: string = "en"): string {
+  const list = (perms ?? []).map((p) => t(`team.perm.${p}` as MessageKey, {}, lang).toLowerCase())
+  if (list.length === 0) return t("team.noAccess", {}, lang)
+  return t("team.can", { list: new Intl.ListFormat(LOCALES[lang] ?? "en-GB", { type: "conjunction" }).format(list) }, lang)
 }
 
 /** Lower-cased, trimmed email if it looks like one; null otherwise. */

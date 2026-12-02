@@ -6,10 +6,9 @@ import { RATINGS, REVIEWED_ON, SECTIONS, type Rating } from "@/lib/what-works"
 import { t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
-export const metadata = {
-  title: "What Works | ANDA",
-  description:
-    "What the research says about learning support, exercise, sleep, nutrition, gut health, supplements and natural therapies for autistic people and people with ADHD and dyslexia.",
+export async function generateMetadata() {
+  const lang = await getSiteLanguage()
+  return { title: t("meta.whatWorks.title", {}, lang), description: t("meta.whatWorks.desc", {}, lang) }
 }
 
 // Each rating has its own icon and label so it never relies on colour alone.

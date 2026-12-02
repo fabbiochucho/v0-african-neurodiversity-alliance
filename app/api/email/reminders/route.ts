@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
 
@@ -10,10 +11,10 @@ export async function PUT(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => null)
-  if (typeof body?.on !== "boolean") return NextResponse.json({ error: "Choose on or off." }, { status: 400 })
+  if (typeof body?.on !== "boolean") return NextResponse.json({ error: await te("Choose on or off.") }, { status: 400 })
 
   // email_lifecycle is written only by the service role (scripts/051).
   const { error } = await createServiceClient()
@@ -21,7 +22,7 @@ export async function PUT(request: Request) {
     .upsert({ user_id: user.id, reminders_off_at: body.on ? null : new Date().toISOString() }, { onConflict: "user_id" })
   if (error) {
     console.error("Reminder setting failed:", error)
-    return NextResponse.json({ error: "That didn't save. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("That didn't save. Try again.") }, { status: 500 })
   }
   return NextResponse.json({ on: body.on })
 }

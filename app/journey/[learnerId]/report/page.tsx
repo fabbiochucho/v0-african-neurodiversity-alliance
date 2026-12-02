@@ -48,7 +48,7 @@ export default async function ReportPage(
   const today = new Date().toISOString().slice(0, 10)
   const from = isDate(searchParams.from) ? searchParams.from : new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
   const to = isDate(searchParams.to) ? searchParams.to : today
-  const report = allowed ? buildReport(kind, learner.name, journey.input, { from, to }) : null
+  const report = allowed ? buildReport(kind, learner.name, journey.input, { from, to, lang }) : null
   if (report) await logAudit({ actorId: user.id, ownerId: learner.user_id, learnerId: learner.id, action: "view", resource: `${REPORT_TITLES[kind]} viewed` })
 
   return (

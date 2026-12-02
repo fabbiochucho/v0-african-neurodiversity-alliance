@@ -36,7 +36,7 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
   const records = journey.input.records ?? []
   const profile = records.find((r) => r.record_type === "support_profile")?.fields as SupportProfile | undefined
   const recent = records.filter((r) => r.record_type !== "support_profile").slice(0, 8)
-  const summary = summarisePerson(journey.input)
+  const summary = summarisePerson(journey.input, { lang })
 
   return (
     <div className="min-h-screen bg-background">

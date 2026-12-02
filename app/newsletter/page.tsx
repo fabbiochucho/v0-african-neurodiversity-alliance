@@ -3,7 +3,9 @@ import { Navigation } from "@/components/navigation"
 import { t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
-export const metadata = { title: "Newsletter | ANDA", robots: { index: false } }
+export async function generateMetadata() {
+  return { title: t("meta.newsletter.title", {}, await getSiteLanguage()), robots: { index: false } }
+}
 
 export default async function NewsletterPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams

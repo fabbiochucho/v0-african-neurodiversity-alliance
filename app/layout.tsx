@@ -18,28 +18,30 @@ import "./globals.css"
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" })
 const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans", display: "swap" })
 
-export const metadata: Metadata = {
-  title: "African Neurodiversity Alliance (ANDA)",
-  description:
-    "Empowering neurodivergent individuals across Africa through awareness, education, and inclusive support systems.",
-  keywords: "neurodiversity, autism, ADHD, dyslexia, Africa, support, education, awareness",
-  authors: [{ name: "African Neurodiversity Alliance" }],
-  openGraph: {
-    title: "African Neurodiversity Alliance (ANDA)",
-    description:
-      "Empowering neurodivergent individuals across Africa through awareness, education, and inclusive support systems.",
-    type: "website",
-    siteName: "African Neurodiversity Alliance",
-    images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "African Neurodiversity Alliance" }],
-  },
-  twitter: {
-    card: "summary",
-    title: "African Neurodiversity Alliance (ANDA)",
-    description:
-      "Empowering neurodivergent individuals across Africa through awareness, education, and inclusive support systems.",
-    images: ["/apple-icon.png"],
-  },
-  generator: "v0.app",
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getSiteLanguage()
+  const title = t("meta.site.title", {}, lang)
+  const description = t("meta.site.desc", {}, lang)
+  return {
+    title,
+    description,
+    keywords: "neurodiversity, autism, ADHD, dyslexia, Africa, support, education, awareness",
+    authors: [{ name: "African Neurodiversity Alliance" }],
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "African Neurodiversity Alliance",
+      images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "African Neurodiversity Alliance" }],
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+      images: ["/apple-icon.png"],
+    },
+    generator: "v0.app",
+  }
 }
 
 export default async function RootLayout(

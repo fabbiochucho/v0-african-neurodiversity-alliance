@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { logAudit, learnerIdForGoal } from "@/lib/audit"
 
 export async function POST(request: Request) {
@@ -12,13 +13,13 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { goal_id, rating, notes } = await request.json()
 
     if (!goal_id || !rating || rating < 1 || rating > 5) {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 })
+      return NextResponse.json({ error: await te("Invalid input") }, { status: 400 })
     }
 
     const { data, error } = await supabase
@@ -34,12 +35,12 @@ export async function POST(request: Request) {
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     await logAudit({ actorId: user.id, action: "change", resource: "progress check-in added", learnerId: await learnerIdForGoal(goal_id) })
     return NextResponse.json(data, { status: 201 })
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

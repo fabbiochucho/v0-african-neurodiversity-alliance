@@ -21,6 +21,8 @@ import * as account from "./messages/account"
 import * as journey from "./messages/journey"
 import * as companion from "./messages/companion"
 import * as misc from "./messages/misc"
+import * as generated from "./messages/generated"
+import * as meta from "./messages/meta"
 
 // Portuguese (European spelling, as used in Angola, Mozambique, Cabo Verde,
 // Guinea-Bissau and São Tomé). Draft machine translation (2026-10-21): have a
@@ -193,4 +195,6 @@ export const pt: Partial<Record<MessageKey, string>> = {
   ...journey.pt,
   ...companion.pt,
   ...misc.pt,
+  ...generated.pt,
+  ...meta.pt,
 }

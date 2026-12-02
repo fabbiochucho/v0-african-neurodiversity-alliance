@@ -1,7 +1,8 @@
 import { createServiceClient } from "@/lib/supabase/service"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { initializeFlutterwavePayment } from "@/lib/payments/flutterwave"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { appUrl as siteUrl } from "@/lib/app-url"
 
 // POST /api/payments/flutterwave/donate
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     const parsedAmount = Number(amount)
 
     if (!parsedAmount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
-      return NextResponse.json({ error: "A valid donation amount is required" }, { status: 400 })
+      return NextResponse.json({ error: await te("A valid donation amount is required") }, { status: 400 })
     }
 
     const transactionRef = `ANDA-DON-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     })
 
     if (txError) {
-      return dbErrorResponse(txError)
+      return dbErrorLocalized(txError)
     }
 
     const result = await initializeFlutterwavePayment({
@@ -62,6 +63,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ transactionRef, paymentLink: result.link }, { status: 201 })
   } catch (err) {
     console.error(err)
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

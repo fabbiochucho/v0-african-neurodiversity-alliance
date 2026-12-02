@@ -13,9 +13,9 @@ import { getSiteLanguage } from "@/lib/i18n/server"
 // by default, so the first render's results stuck. Refresh every 5 minutes.
 export const revalidate = 300
 
-export const metadata = {
-  title: "News & Research | ANDA",
-  description: "Neurodiversity news from across Africa and new open-access research, updated daily.",
+export async function generateMetadata() {
+  const lang = await getSiteLanguage()
+  return { title: t("meta.news.title", {}, lang), description: t("meta.news.desc", {}, lang) }
 }
 
 const DIGEST_MESSAGES: Record<string, MessageKey> = {

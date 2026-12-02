@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
 import { deleteAccountData } from "@/lib/account-deletion"
@@ -15,18 +16,18 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user?.email) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user?.email) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
   if (typeof body.email !== "string" || body.email.trim().toLowerCase() !== user.email.toLowerCase()) {
-    return NextResponse.json({ error: "The email you typed doesn't match your account." }, { status: 400 })
+    return NextResponse.json({ error: await te("The email you typed doesn't match your account.") }, { status: 400 })
   }
 
   let service: ReturnType<typeof createServiceClient>
   try {
     service = createServiceClient()
   } catch {
-    return NextResponse.json({ error: "Account deletion isn't available right now. Nothing was deleted." }, { status: 503 })
+    return NextResponse.json({ error: await te("Account deletion isn't available right now. Nothing was deleted.") }, { status: 503 })
   }
 
   const uid = user.id
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   } catch {
     console.error("account deletion failed part-way")
     return NextResponse.json(
-      { error: "Something went wrong while deleting. Some data may already be removed; please try again or contact us." },
+      { error: await te("Something went wrong while deleting. Some data may already be removed; please try again or contact us.") },
       { status: 500 },
     )
   }
