@@ -32,7 +32,16 @@ If a language cannot be reviewed, remove it from `SITE_LANGUAGES` rather than le
 
 - **Legal pages** (privacy policy, terms, community guidelines, accessibility statement). They show a note in the visitor's language that the English version applies. A translated legal text needs a lawyer's review.
 - **Screening questions**, answer options and saved area names. Questions adapted from validated screening tools must not be machine-translated. A screening tool needs a reviewed translation to stay meaningful.
-- Evidence entries on What works, the staff panel, emails, and anything saved or sent to another system.
+- Evidence entries on What works, the staff panel, the newsletter issues staff write, and anything saved or sent to another system.
+
+## Emails
+
+The emails the site writes itself (welcome, check-in reminder, support-team invitation, weekly digest and its confirmation, the note around an emailed report) are in `lib/i18n/messages/email.ts` and the language files, and are part of the reviewer's export like any other string.
+
+- Emails sent when someone presses a button (invitation, report, digest confirmation) use that person's site language.
+- Emails sent on a schedule use the language saved with the account or the digest subscription (`scripts/068_email_language.sql`). Until that script is applied to the database, these stay in English.
+- News headlines, research titles and the text of a report are sent as they were written.
+- The newsletter consent sentence on Account > Privacy is shown translated with a note that the English applies; the wording the person saw is what is stored.
 - Reviewed answers, on the site and on Telegram: each is shown in the language it was written and reviewed in. The Telegram bot's own messages follow the language of the person's Telegram app.
 
 ## Known gaps

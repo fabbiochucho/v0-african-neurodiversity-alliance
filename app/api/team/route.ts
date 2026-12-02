@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
@@ -75,9 +76,10 @@ export async function POST(request: Request) {
 
   const link = inviteLink(appUrl(new URL(request.url).origin), data.id, token)
   const inviterName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user.email || "Someone"
+  const lang = await getSiteLanguage()
   const emailSent = await sendInviteEmail(
     email,
-    inviteEmail({ learnerName: learner.name, role: roleLabel(body.preset), inviterName, link }),
+    inviteEmail({ learnerName: learner.name, role: roleLabel(body.preset, lang), inviterName, link, lang }),
   )
 
   // Without email, hand the link back once so it can be shared directly

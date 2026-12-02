@@ -61,7 +61,8 @@ export default function PrivacyPage() {
                   hosting provider tells us which country a visit comes from, so we can show local laws, services and
                   emergency numbers. On a first visit we also use it, with your browser&apos;s language, to show the site
                   in one of the languages we offer; the language menu changes that at any time and your choice is
-                  remembered in a cookie. We don&apos;t see or keep your IP address and don&apos;t store the country;
+                  remembered in a cookie. If you have an account, we also save that language with it, so the emails we
+                  send you are written in it. We don&apos;t see or keep your IP address and don&apos;t store the country;
                   you can choose another country or none.
                 </li>
                 <li>

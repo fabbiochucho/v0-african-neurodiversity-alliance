@@ -32,6 +32,8 @@ export function LanguagePicker({ id }: { id: string }) {
         className="rounded-md border bg-background px-2 py-1"
         onChange={(e) => {
           document.cookie = `${SITE_LANGUAGE_COOKIE}=${e.target.value}; path=/; max-age=31536000; samesite=lax`
+          // Remembered on the account too (when signed in), so emails come in this language.
+          fetch("/api/account/language", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: e.target.value }) }).catch(() => {})
           router.refresh()
         }}
       >

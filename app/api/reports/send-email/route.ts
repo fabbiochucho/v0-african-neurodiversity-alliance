@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { generateEmailHTML } from "@/lib/reports-service"
 import { upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
@@ -73,13 +75,14 @@ async function sendReportEmail(
     }
 
     const resend = new Resend(apiKey)
+    const lang = await getSiteLanguage()
 
     const { error } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "ANDA <noreply@anda.becomechange.institute>",
       to: recipientEmail,
       replyTo: senderEmail || undefined,
-      subject: "ANDA NeuroCare | IEP Progress Report",
-      html: generateEmailHTML(report, branding),
+      subject: t("email.report.subject", {}, lang),
+      html: generateEmailHTML(report, branding, lang),
     })
 
     if (error) {

@@ -56,6 +56,9 @@ const DATE_LOCALES: Record<SiteLanguage, string> = {
   pcm: "en-NG", es: "es", zh: "zh-CN", ru: "ru",
 }
 
+/** "rtl" or "ltr", for the dir attribute of a page or an email. */
+export const dirOf = (lang: string): "rtl" | "ltr" => (RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr")
+
 /** The Intl locale for dates, numbers and lists in a site language. */
 export function dateLocale(lang: string): string {
   return DATE_LOCALES[isSiteLanguage(lang) ? lang : "en"]

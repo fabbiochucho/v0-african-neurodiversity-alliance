@@ -18,6 +18,7 @@ import * as check from "./messages/check"
 import * as planflow from "./messages/planflow"
 import * as iepapp from "./messages/iepapp"
 import * as account from "./messages/account"
+import * as email from "./messages/email"
 import * as journey from "./messages/journey"
 import * as companion from "./messages/companion"
 import * as misc from "./messages/misc"
@@ -192,6 +193,7 @@ export const pt: Partial<Record<MessageKey, string>> = {
   ...planflow.pt,
   ...iepapp.pt,
   ...account.pt,
+  ...email.pt,
   ...journey.pt,
   ...companion.pt,
   ...misc.pt,

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server"
 import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
-import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Turn the newsletter on or off for the signed-in user (Account > Privacy and your data).
 // The account's email is already confirmed, so subscribing takes effect straight away.
@@ -25,7 +26,8 @@ export async function PUT(request: Request) {
           email,
           user_id: user.id,
           first_name: (user.user_metadata?.first_name as string | undefined)?.slice(0, 100) ?? null,
-          consent_text: NEWSLETTER_CONSENT,
+          // The wording the person saw, in the language they saw it in.
+          consent_text: t("account.privacy.news.consent", {}, await getSiteLanguage()),
           consent_source: "account",
           consented_at: now,
           unsubscribed_at: null,

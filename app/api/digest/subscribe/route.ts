@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { te } from "@/lib/i18n/api-text"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { z } from "zod"
 import { createServiceClient } from "@/lib/supabase/service"
 import { appUrl, confirmHtml, DIGEST_FROM, getResend } from "@/lib/digest"
@@ -16,6 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: await te("Enter a valid email address.") }, { status: 400 })
   }
   const { email } = parsed.data
+  const lang = await getSiteLanguage()
 
   const resend = getResend()
   if (!resend) {
@@ -39,8 +42,13 @@ export async function POST(request: Request) {
   let token = existing?.token as string | undefined
   if (existing) {
     await supabase.from("digest_subscribers").update({ created_at: new Date().toISOString() }).eq("email", email)
+    await supabase.from("digest_subscribers").update({ language: lang }).eq("email", email) // no-op until scripts/068 is applied
   } else {
-    const { data, error } = await supabase.from("digest_subscribers").insert({ email }).select("token").single()
+    // The language column arrives with scripts/068; until it is applied, subscribe without it.
+    let { data, error } = await supabase.from("digest_subscribers").insert({ email, language: lang }).select("token").single()
+    if (error?.code === "PGRST204" || error?.code === "42703") {
+      ;({ data, error } = await supabase.from("digest_subscribers").insert({ email }).select("token").single())
+    }
     if (error || !data) {
       console.error("Digest subscribe failed:", error)
       return NextResponse.json({ error: await te("Couldn't subscribe right now. Please try again.") }, { status: 500 })
@@ -51,8 +59,8 @@ export async function POST(request: Request) {
   const { error } = await resend.emails.send({
     from: DIGEST_FROM,
     to: email,
-    subject: "Confirm your ANDA weekly digest",
-    html: confirmHtml(`${appUrl()}/api/digest/confirm?token=${token}`),
+    subject: t("email.confirm.subject", {}, lang),
+    html: confirmHtml(`${appUrl()}/api/digest/confirm?token=${token}`, lang),
   })
   if (error) {
     console.error("Digest confirmation email failed:", error)

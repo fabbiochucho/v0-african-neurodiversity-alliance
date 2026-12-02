@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { loadLanguage, pickLanguage } from "@/lib/i18n"
 import { createServiceClient } from "@/lib/supabase/service"
 import { isCronRequest } from "@/lib/cron-auth"
 import { appUrl, DIGEST_FROM, getResend } from "@/lib/digest"
@@ -9,7 +10,8 @@ export const maxDuration = 300
 
 const BATCH_SIZE = 100 // Resend batch API limit
 
-type Due = { user_id: string; email: string; first_name: string | null }
+// language: returned once scripts/068 is applied; English until then.
+type Due = { user_id: string; email: string; first_name: string | null; language?: string | null }
 
 // Daily (vercel.json): welcome emails for new confirmed accounts, and a weekly
 // check-in reminder for people with a learner but no check-in in 7 days.
@@ -50,6 +52,8 @@ export async function GET(request: Request) {
 
   const base = appUrl()
   const now = new Date().toISOString()
+  const langOf = (d: Due) => pickLanguage(d.language)
+  await Promise.all([...new Set([...welcomeDue, ...reminderDue].map(langOf))].map(loadLanguage))
 
   async function send(due: Due[], build: (d: Due) => { subject: string; html: string; headers?: Record<string, string> }, mark: string) {
     let sent = 0
@@ -66,13 +70,13 @@ export async function GET(request: Request) {
     return sent
   }
 
-  const welcomed = await send(welcomeDue, (d) => welcomeEmail(d.first_name), "welcome_sent_at")
+  const welcomed = await send(welcomeDue, (d) => welcomeEmail(d.first_name, langOf(d)), "welcome_sent_at")
   const reminded = await send(
     reminderDue.filter((d) => tokens.has(d.user_id)),
     (d) => {
       const optOutUrl = `${base}/api/email/reminders-off?token=${tokens.get(d.user_id)}`
       return {
-        ...reminderEmail(d.first_name, optOutUrl),
+        ...reminderEmail(d.first_name, optOutUrl, langOf(d)),
         headers: { "List-Unsubscribe": `<${optOutUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       }
     },

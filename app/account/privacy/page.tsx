@@ -3,7 +3,6 @@ import { aiProvider } from "@/lib/ai"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceClient } from "@/lib/supabase/service"
-import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
 import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { hasActiveConsent } from "@/lib/companion"
@@ -160,7 +159,10 @@ export default async function PrivacyPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">{tr("account.privacy.news.title")}</CardTitle>
-            <CardDescription lang="en">{NEWSLETTER_CONSENT}</CardDescription>
+            <CardDescription>
+              {tr("account.privacy.news.consent")}
+              {lang !== "en" && <> {tr("companion.consent.translationNote")}</>}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>{tr(newsletterOn ? "account.privacy.news.on" : "account.privacy.news.off")}</span>

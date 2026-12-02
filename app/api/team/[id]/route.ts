@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { dbErrorLocalized } from "@/lib/api-error"
@@ -90,9 +91,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     const link = inviteLink(appUrl(new URL(request.url).origin), invite.id, token)
     const { data: profile } = await supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle()
     const inviterName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user.email || "Someone"
+    const lang = await getSiteLanguage()
     const emailSent = await sendInviteEmail(
       invite.invited_email,
-      inviteEmail({ learnerName: invite.learner_name, role: roleLabel(invite.role), inviterName, link }),
+      inviteEmail({ learnerName: invite.learner_name, role: roleLabel(invite.role, lang), inviterName, link, lang }),
     )
     return NextResponse.json({ ok: true, emailSent, link: emailSent ? undefined : link })
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { loadLanguage, pickLanguage, t } from "@/lib/i18n"
 import { createServiceClient } from "@/lib/supabase/service"
 import { isCronRequest } from "@/lib/cron-auth"
 import { appUrl, DIGEST_FROM, digestHtml, getResend, isDigestEmpty, type DigestContent } from "@/lib/digest"
@@ -23,7 +24,8 @@ export async function GET(request: Request) {
     supabase.from("news_items").select("title, url, source, country").eq("is_hidden", false).gte("created_at", since).order("published_at", { ascending: false }).limit(15),
     supabase.from("research_feed").select("title, url, journal, scope").eq("is_hidden", false).gte("created_at", since).order("scope").order("published_on", { ascending: false }).limit(10),
     supabase.from("resources").select("name, country, url").eq("is_published", true).gte("created_at", since).limit(10),
-    supabase.from("digest_subscribers").select("email, token").not("confirmed_at", "is", null),
+    // "*": the language column arrives with scripts/068; naming it before then would fail the whole query.
+    supabase.from("digest_subscribers").select("*").not("confirmed_at", "is", null),
   ])
   if (news.error || research.error || resources.error || subscribers.error) {
     console.error("Digest query failed:", news.error ?? research.error ?? resources.error ?? subscribers.error)
@@ -34,6 +36,8 @@ export async function GET(request: Request) {
   if (isDigestEmpty(content)) return NextResponse.json({ skipped: "nothing new this week" })
 
   const base = appUrl()
+  const langOf = (s: { language?: string | null }) => pickLanguage(s.language)
+  await Promise.all([...new Set(subscribers.data.map(langOf))].map(loadLanguage))
   let sent = 0
   for (let i = 0; i < subscribers.data.length; i += BATCH_SIZE) {
     const batch = subscribers.data.slice(i, i + BATCH_SIZE).map((s) => {
@@ -41,8 +45,8 @@ export async function GET(request: Request) {
       return {
         from: DIGEST_FROM,
         to: s.email,
-        subject: "This week in neurodiversity · ANDA",
-        html: digestHtml(content, unsubscribeUrl),
+        subject: t("email.digest.subject", {}, langOf(s)),
+        html: digestHtml(content, unsubscribeUrl, langOf(s)),
         headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       }
     })

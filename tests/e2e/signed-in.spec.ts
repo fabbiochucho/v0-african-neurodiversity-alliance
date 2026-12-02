@@ -18,9 +18,18 @@ async function signIn(page: Page) {
   await page.goto("/auth/login")
   await page.getByLabel("Email Address").fill(email)
   await page.getByLabel("Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Sign In" }).click()
+  const button = page.getByRole("button", { name: "Sign In" })
+  // The button waits for the Turnstile check; now and then that never answers, so load the page once more.
+  if (!(await button.isEnabled({ timeout: 15_000 }).catch(() => false)) && !(await button.isEnabled())) {
+    await page.reload()
+    await page.getByLabel("Email Address").fill(email)
+    await page.getByLabel("Password").fill(PASSWORD)
+  }
+  await button.click()
   await page.waitForURL("**/dashboard")
 }
+
+let journeyPath = ""
 
 test("sign up", async ({ page }) => {
   await page.goto("/auth/sign-up")
@@ -55,6 +64,53 @@ test("community: post a discussion", async ({ page }) => {
   await expect(page.getByText("Failed to post. Please try again.")).toHaveCount(0)
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByRole("heading", { name: title })).toBeVisible()
+})
+
+test("plan builder: create a plan for someone new", async ({ page }) => {
+  await signIn(page)
+  await page.goto("/iep/generate")
+  await page.getByLabel("Name", { exact: true }).fill("Bola Example")
+  await page.getByLabel("Age", { exact: true }).fill("9")
+  await page.getByLabel("Country", { exact: true }).fill("Nigeria")
+  await page.getByRole("button", { name: "Next: support areas" }).click()
+  await page.getByRole("button", { name: /^ADHD/ }).click()
+  await page.getByRole("button", { name: "Next: goals" }).click()
+
+  await page.getByRole("button", { name: "Add the first goal" }).click()
+  await page.getByRole("button", { name: "Next", exact: true }).click() // area: keep the first one
+  await page.getByLabel(/Or write your own|Describe the goal/).fill("Ask for a break using a card when overwhelmed")
+  await page.getByRole("button", { name: "Next", exact: true }).click()
+  await page.getByLabel(/What happens now/).fill("Asks for a break about once a week")
+  await page.getByRole("button", { name: "Next", exact: true }).click()
+  await page.getByLabel("What does success look like?").fill("Asks for a break before becoming upset, most days")
+  await page.getByRole("button", { name: "Add goal", exact: true }).click()
+
+  await page.getByRole("button", { name: "Review plan" }).click()
+  await expect(page.getByText("Review Bola Example's plan")).toBeVisible()
+  await page.getByRole("button", { name: "Create plan", exact: true }).click()
+  await page.waitForURL("**/journey/*")
+  journeyPath = new URL(page.url()).pathname
+  await expect(page.getByText("Bola Example").first()).toBeVisible()
+})
+
+// Nobody on the team reads Arabic layouts by eye in a browser with an account, so this saves
+// pictures of the signed-in pages (uploaded by the CI job) and checks nothing spills sideways.
+test("Arabic: signed-in pages are right-to-left and fit the screen", async ({ page, context, baseURL }) => {
+  test.setTimeout(180_000)
+  await signIn(page)
+  await context.addCookies([{ name: "anda-lang", value: "ar", url: baseURL! }])
+  const pages = ["/dashboard", journeyPath || "/journey", "/iep/generate", "/iep/dashboard", "/iep/progress", "/iep/reports", "/account", "/account/privacy"]
+  for (const [width, label] of [[1280, "desktop"], [390, "phone"]] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const path of pages) {
+      await page.goto(path)
+      await page.waitForLoadState("networkidle")
+      await expect.soft(page.locator("html"), path).toHaveAttribute("dir", "rtl")
+      await page.screenshot({ path: `e2e-screenshots/ar-${label}${path.replace(/\/[0-9a-f-]{36}/, "-person").replace(/\//g, "-")}.png`, fullPage: true })
+      const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect.soft(spill, `${path} at ${width}px scrolls sideways by ${spill}px`).toBeLessThanOrEqual(1)
+    }
+  }
 })
 
 test("pro plan: AI chat unlocks", async ({ page }) => {

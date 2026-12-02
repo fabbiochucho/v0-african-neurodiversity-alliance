@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { after } from "next/server"
+import { saveLanguage } from "@/lib/account-language"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
@@ -33,6 +35,8 @@ export default async function DashboardPage() {
   if (!user) {
     redirect("/auth/login?redirectTo=/dashboard")
   }
+  // Remember the language for emails sent later; after the response, so the page never waits for it.
+  after(() => saveLanguage(user.id, lang))
 
   const [{ data: profile }, { data: learners }, entitlement, { data: teamRows }] = await Promise.all([
     supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle(),
