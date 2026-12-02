@@ -6,6 +6,15 @@ import * as donate from "./messages/donate"
 import * as advocacy from "./messages/advocacy"
 import * as community from "./messages/community"
 import * as directory from "./messages/directory"
+import * as apps from "./messages/apps"
+import * as learning from "./messages/learning"
+import * as research from "./messages/research"
+import * as news from "./messages/news"
+import * as selftest from "./messages/selftest"
+import * as iep from "./messages/iep"
+import * as blog from "./messages/blog"
+import * as ask from "./messages/ask"
+import * as check from "./messages/check"
 
 // Portuguese (European spelling, as used in Angola, Mozambique, Cabo Verde,
 // Guinea-Bissau and São Tomé). Draft machine translation (2026-10-21): have a
@@ -162,4 +171,13 @@ export const pt: Partial<Record<MessageKey, string>> = {
   ...advocacy.pt,
   ...community.pt,
   ...directory.pt,
+  ...apps.pt,
+  ...learning.pt,
+  ...research.pt,
+  ...news.pt,
+  ...selftest.pt,
+  ...iep.pt,
+  ...blog.pt,
+  ...ask.pt,
+  ...check.pt,
 }

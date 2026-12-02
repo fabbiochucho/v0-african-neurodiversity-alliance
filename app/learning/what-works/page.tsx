@@ -17,7 +17,7 @@ const RATING_STYLE: Record<Rating, { icon: typeof CheckCircle2; className: strin
   mixed: { icon: CircleMinus, className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" },
   uncertain: { icon: CircleHelp, className: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200" },
   "not-supported": { icon: CircleSlash, className: "bg-orange-100 text-orange-900 dark:bg-orange-950 dark:text-orange-200" },
-  dangerous: { icon: ShieldAlert, className: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" },
+  dangerous: { icon: ShieldAlert, className: "bg-destructive/10 text-destructive" },
 }
 
 function RatingPill({ rating }: { rating: Rating }) {

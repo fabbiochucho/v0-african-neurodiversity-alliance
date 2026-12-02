@@ -620,7 +620,7 @@ export default function DirectoryPage() {
                           {/* Rating */}
                           <div className="flex items-center gap-2">
                             <div className="flex items-center">
-                              <Star className="h-4 w-4 fill-yellow-400 text-brand-terracotta" />
+                              <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                               <span className="ml-1 font-medium">{resource.rating}</span>
                             </div>
                             <span className="text-sm text-muted-foreground">({tr("dir.reviews", { n: resource.reviews })})</span>
@@ -834,7 +834,7 @@ export default function DirectoryPage() {
         </Tabs>
 
         {/* Add Resource CTA */}
-        <Card className="bg-gradient-to-r from-primary/5 to-terracotta/5 border-primary/20">
+        <Card className="bg-secondary/60 border-primary/20">
           <CardContent className="p-8 text-center">
             <h3 className="text-xl font-semibold mb-2">{tr("dir.cantFind")}</h3>
             <p className="text-muted-foreground mb-4">{tr("dir.helpGrow")}</p>
@@ -1190,7 +1190,7 @@ export default function DirectoryPage() {
                   aria-label={tr(n === 1 ? "dir.oneStar" : "dir.stars", { n })}
                 >
                   <Star
-                    className={`h-7 w-7 ${n <= ratingValue ? "fill-yellow-400 text-brand-terracotta" : "text-muted-foreground"}`}
+                    className={`h-7 w-7 ${n <= ratingValue ? "fill-[var(--thread-gold)] text-[var(--thread-gold)]" : "text-muted-foreground"}`}
                   />
                 </button>
               ))}

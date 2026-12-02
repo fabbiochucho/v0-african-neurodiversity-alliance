@@ -136,7 +136,7 @@ export default async function AdvocacyPage() {
       <main id="main-content">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
@@ -510,7 +510,7 @@ export default async function AdvocacyPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">{tr("adv.ctaTitle")}</h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">

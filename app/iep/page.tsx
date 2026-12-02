@@ -16,7 +16,7 @@ export default function IEPTrackerPage() {
       <main id="main-content" lang="en">
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
+      <section className="page-hero overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6 text-sm font-medium">

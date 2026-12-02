@@ -7,6 +7,15 @@ import * as donate from "./messages/donate"
 import * as advocacy from "./messages/advocacy"
 import * as community from "./messages/community"
 import * as directory from "./messages/directory"
+import * as apps from "./messages/apps"
+import * as learning from "./messages/learning"
+import * as research from "./messages/research"
+import * as news from "./messages/news"
+import * as selftest from "./messages/selftest"
+import * as iep from "./messages/iep"
+import * as blog from "./messages/blog"
+import * as ask from "./messages/ask"
+import * as check from "./messages/check"
 export const en = {
   "plan.disclaimer":
     "This {plan} is a planning and tracking tool. It isn't a legal document and doesn't replace your school's or education authority's official plan or process.",
@@ -156,6 +165,15 @@ export const en = {
   ...advocacy.en,
   ...community.en,
   ...directory.en,
+  ...apps.en,
+  ...learning.en,
+  ...research.en,
+  ...news.en,
+  ...selftest.en,
+  ...iep.en,
+  ...blog.en,
+  ...ask.en,
+  ...check.en,
 } as const
 
 export type MessageKey = keyof typeof en

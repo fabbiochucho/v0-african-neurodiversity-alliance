@@ -171,7 +171,7 @@ export default function LearningPage() {
       <main id="main-content" lang="en">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
@@ -270,7 +270,7 @@ export default function LearningPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center gap-1">
-                          <Star className="h-4 w-4 fill-yellow-400 text-brand-terracotta" />
+                          <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                           <span className="font-medium">{r.rating}</span>
                           <span className="text-muted-foreground">({r.reviews})</span>
                         </div>
@@ -322,7 +322,7 @@ export default function LearningPage() {
       <DiscoveredList kind="book" />
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">Know a Great Learning Resource?</h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
@@ -477,7 +477,7 @@ export default function LearningPage() {
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
                   <Star
-                    className={`h-7 w-7 ${n <= ratingValue ? "fill-yellow-400 text-brand-terracotta" : "text-muted-foreground"}`}
+                    className={`h-7 w-7 ${n <= ratingValue ? "fill-[var(--thread-gold)] text-[var(--thread-gold)]" : "text-muted-foreground"}`}
                   />
                 </button>
               ))}

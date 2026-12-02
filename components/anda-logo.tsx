@@ -53,7 +53,7 @@ export function AndaLogo({ className = "", showText = true }: AndaLogoProps) {
   return (
     <div className={`flex min-w-0 items-center gap-3 ${className}`}>
       {/* Africa Network Map Icon */}
-      <div className="relative w-10 h-10">
+      <div className="relative w-10 h-10 text-foreground">
         <svg viewBox="0 0 40 40" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
           {/* Connecting lines (black) */}
           {connections.map((connection, idx) => {
@@ -66,7 +66,7 @@ export function AndaLogo({ className = "", showText = true }: AndaLogoProps) {
                 y1={fromNode.y}
                 x2={toNode.x}
                 y2={toNode.y}
-                stroke="#000000"
+                stroke="currentColor"
                 strokeWidth="0.8"
                 opacity="0.6"
               />
@@ -88,7 +88,8 @@ export function AndaLogo({ className = "", showText = true }: AndaLogoProps) {
           {/* Subtle Africa continent outline for context */}
           <path
             d="M 8 8 Q 12 6 16 8 L 20 6 L 24 8 Q 28 6 32 10 L 34 16 Q 35 20 34 24 L 32 30 Q 28 34 24 32 L 20 34 L 16 32 Q 12 34 10 30 L 8 24 Q 6 20 8 16 Z"
-            stroke="#00000015"
+            stroke="currentColor"
+            opacity="0.1"
             strokeWidth="0.5"
             fill="none"
           />

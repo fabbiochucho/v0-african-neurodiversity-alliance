@@ -6,6 +6,15 @@ import * as donate from "./messages/donate"
 import * as advocacy from "./messages/advocacy"
 import * as community from "./messages/community"
 import * as directory from "./messages/directory"
+import * as apps from "./messages/apps"
+import * as learning from "./messages/learning"
+import * as research from "./messages/research"
+import * as news from "./messages/news"
+import * as selftest from "./messages/selftest"
+import * as iep from "./messages/iep"
+import * as blog from "./messages/blog"
+import * as ask from "./messages/ask"
+import * as check from "./messages/check"
 
 // French. Draft machine translation (2026-10-21): have a native speaker
 // review it before relying on it. Missing keys fall back to English.
@@ -161,4 +170,13 @@ export const fr: Partial<Record<MessageKey, string>> = {
   ...advocacy.fr,
   ...community.fr,
   ...directory.fr,
+  ...apps.fr,
+  ...learning.fr,
+  ...research.fr,
+  ...news.fr,
+  ...selftest.fr,
+  ...iep.fr,
+  ...blog.fr,
+  ...ask.fr,
+  ...check.fr,
 }

@@ -96,7 +96,7 @@ export default function DonatePage() {
       <main id="main-content">
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance mb-6">{tr("donate.title")}</h1>
@@ -288,11 +288,6 @@ What you have in mind:
       </section>
 
       {/* Footer */}
-      <footer className="bg-background border-t py-12">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} African Neurodiversity Alliance. All rights reserved.</p>
-        </div>
-      </footer>
       </main>
     </div>
   )

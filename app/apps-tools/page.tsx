@@ -243,7 +243,7 @@ export default function AppsToolsPage() {
       <main id="main-content" lang="en">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
@@ -412,7 +412,7 @@ export default function AppsToolsPage() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between text-sm">
                             <div className="flex items-center gap-1">
-                              <Star className="h-4 w-4 fill-yellow-400 text-brand-terracotta" />
+                              <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                               <span className="font-medium">{app.rating}</span>
                               <span className="text-muted-foreground">({app.reviews})</span>
                             </div>
@@ -500,7 +500,7 @@ export default function AppsToolsPage() {
                         <div className="flex items-start justify-between mb-2">
                           <Badge variant="outline">{categoryMeta[tech.category]?.name || tech.category}</Badge>
                           <div className="flex items-center gap-1">
-                            <Star className="h-4 w-4 fill-yellow-400 text-brand-terracotta" />
+                            <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                             <span className="text-sm font-medium">{tech.rating}</span>
                             <span className="text-xs text-muted-foreground">({tech.reviews})</span>
                           </div>
@@ -612,7 +612,7 @@ export default function AppsToolsPage() {
       <DiscoveredList kind="app" />
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">
             Can&apos;t Find What You&apos;re Looking For?
@@ -787,7 +787,7 @@ export default function AppsToolsPage() {
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
                   <Star
-                    className={`h-7 w-7 ${n <= ratingValue ? "fill-yellow-400 text-brand-terracotta" : "text-muted-foreground"}`}
+                    className={`h-7 w-7 ${n <= ratingValue ? "fill-[var(--thread-gold)] text-[var(--thread-gold)]" : "text-muted-foreground"}`}
                   />
                 </button>
               ))}

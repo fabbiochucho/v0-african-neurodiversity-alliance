@@ -26,7 +26,6 @@ export const en = {
   "about.getInvolved": "Get Involved",
   "about.getInvolvedText": "Join us in our mission to empower neurodivergent individuals across Africa.",
   "about.supportUs": "Support Us",
-  "about.rights": "African Neurodiversity Alliance. All rights reserved.",
 }
 
 type Draft = Partial<Record<keyof typeof en, string>>
@@ -57,7 +56,6 @@ export const fr: Draft = {
   "about.getInvolved": "Participer",
   "about.getInvolvedText": "Rejoignez-nous dans notre mission pour donner aux personnes neurodivergentes de toute l'Afrique les moyens d'agir.",
   "about.supportUs": "Nous soutenir",
-  "about.rights": "Alliance africaine pour la neurodiversité. Tous droits réservés.",
 }
 
 export const pt: Draft = {
@@ -86,5 +84,4 @@ export const pt: Draft = {
   "about.getInvolved": "Participe",
   "about.getInvolvedText": "Junte-se a nós na missão de capacitar as pessoas neurodivergentes em toda a África.",
   "about.supportUs": "Apoie-nos",
-  "about.rights": "Aliança Africana para a Neurodiversidade. Todos os direitos reservados.",
 }
