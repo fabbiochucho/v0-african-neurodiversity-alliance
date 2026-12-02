@@ -14,7 +14,7 @@ interface Reply {
   body: string
   created_at: string
   user_id: string
-  profiles: { first_name: string | null; last_name: string | null } | null
+  first_name: string
 }
 
 const MAX_REPLY = 2000
@@ -37,12 +37,20 @@ export function CommunityReplies({
   const tr = useT()
 
   const load = useCallback(async () => {
-    const { data } = await createClient()
+    const supabase = createClient()
+    const { data } = await supabase
       .from("community_replies")
-      .select("id, body, created_at, user_id, profiles(first_name, last_name)")
+      .select("id, body, created_at, user_id")
       .eq("post_id", postId)
       .order("created_at", { ascending: true })
-    setReplies((data as unknown as Reply[]) || [])
+    // First names come from a function (scripts/066): nobody can read another person's profile row.
+    const { data: nameRows } = await supabase.rpc("community_author_names", {
+      author_ids: [...new Set((data || []).map((r) => r.user_id))],
+    })
+    const names = new Map<string, string>(
+      ((nameRows as { id: string; first_name: string | null }[]) || []).map((n) => [n.id, n.first_name || ""]),
+    )
+    setReplies((data || []).map((r) => ({ ...r, first_name: names.get(r.user_id) || "" })))
     setLoading(false)
   }, [postId])
 
@@ -93,7 +101,7 @@ export function CommunityReplies({
             <li key={r.id} className="rounded-md bg-muted/40 p-3 text-sm">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="font-medium">
-                  {[r.profiles?.first_name, r.profiles?.last_name].filter(Boolean).join(" ") || tr("comm.memberFallback")}
+                  {r.first_name || tr("comm.memberFallback")}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleDateString()}</time>
