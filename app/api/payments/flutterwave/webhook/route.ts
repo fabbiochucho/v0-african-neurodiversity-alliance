@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/service"
-import { finalizeSuccessfulPayment, signatureMatches, transactionMatchesRecord } from "@/lib/payments/flutterwave"
+import { finalizeSuccessfulPayment, markPaymentFailed, signatureMatches, transactionMatchesRecord } from "@/lib/payments/flutterwave"
 import { NextResponse } from "next/server"
 
 // POST /api/payments/flutterwave/webhook
@@ -46,10 +46,7 @@ export async function POST(request: Request) {
     )
 
     if (!isMatch || data.status !== "successful") {
-      await service
-        .from("payment_transactions")
-        .update({ status: "failed", flutterwave_transaction_id: String(data.id) })
-        .eq("id", recordedTx.id)
+      await markPaymentFailed(service, recordedTx.id, data.status, { flutterwave_transaction_id: String(data.id) })
 
       return NextResponse.json({ received: true, matched: false })
     }
