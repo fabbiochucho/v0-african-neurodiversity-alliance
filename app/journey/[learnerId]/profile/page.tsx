@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation"
 import { DataKindBadge } from "@/components/data-kind-badge"
 import { ExistingAssessmentForm, SupportProfileForm, VoiceForm } from "@/components/support-profile-form"
 import { LocalisationForm } from "@/components/localisation-form"
+import { DeleteLearner } from "@/components/delete-learner"
 import { t } from "@/lib/i18n"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ASSESSMENT_TYPES, SUPPORT_PROFILE_FIELDS, VOICE_SPEAKERS, type DataKind, type SupportProfile } from "@/lib/learner-records"
@@ -151,6 +152,15 @@ export default async function LearnerProfilePage(
                   education_context: learner.education_context ?? null,
                 }}
               />
+            </section>
+          )}
+
+          {isOwner && (
+            <section aria-labelledby="delete-heading" className="space-y-3">
+              <h2 id="delete-heading" className="text-2xl font-semibold">
+                Delete this person
+              </h2>
+              <DeleteLearner learnerId={learner.id} name={learner.name} />
             </section>
           )}
 

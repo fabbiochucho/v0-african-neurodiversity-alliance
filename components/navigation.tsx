@@ -1,7 +1,8 @@
 "use client"
 
 import { KenteStrip } from "@/components/afro/kente-strip"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { createClient } from "@/lib/supabase/client"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AndaLogo } from "@/components/anda-logo"
@@ -13,6 +14,32 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const tr = useT()
+  // Signed-in people get their dashboard and a way out on every page, not a "Sign In" button.
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)))
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  async function signOut() {
+    await createClient().auth.signOut()
+    window.location.assign("/")
+  }
+  const account = signedIn ? (
+    <>
+      <Button variant="outline" asChild>
+        <Link href="/dashboard">{tr("nav.dashboard")}</Link>
+      </Button>
+      <Button variant="ghost" onClick={signOut}>
+        {tr("nav.signOut")}
+      </Button>
+    </>
+  ) : (
+    <Button variant="outline" asChild>
+      <Link href="/auth/login">{tr("nav.signIn")}</Link>
+    </Button>
+  )
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background">
@@ -34,6 +61,12 @@ export function Navigation() {
                 {tr("nav.resources")} <Icons.ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link href="/ask">{tr("nav.ask")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/check">{tr("nav.check")}</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/self-test">{tr("nav.selfTest")}</Link>
                 </DropdownMenuItem>
@@ -86,9 +119,7 @@ export function Navigation() {
             >
               Aa
             </Link>
-            <Button variant="outline" asChild>
-              <Link href="/auth/login">{tr("nav.signIn")}</Link>
-            </Button>
+            {account}
             <Button asChild className="bg-terracotta text-terracotta-foreground hover:bg-terracotta/90">
               <Link href="/donate">{tr("nav.donate")}</Link>
             </Button>
@@ -123,6 +154,12 @@ export function Navigation() {
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.about")}
+              </Link>
+              <Link href="/ask" className="block px-3 py-2 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+                {tr("nav.ask")}
+              </Link>
+              <Link href="/check" className="block px-3 py-2 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+                {tr("nav.check")}
               </Link>
               <Link
                 href="/self-test"
@@ -193,9 +230,7 @@ export function Navigation() {
                 <Link href="/settings/accessibility" className="text-sm hover:underline" onClick={() => setIsOpen(false)}>
                   {tr("nav.displaySettingsShort")}
                 </Link>
-                <Button variant="outline" asChild>
-                  <Link href="/auth/login">{tr("nav.signIn")}</Link>
-                </Button>
+                {account}
                 <Button asChild className="bg-terracotta text-terracotta-foreground hover:bg-terracotta/90">
                   <Link href="/donate">{tr("nav.donate")}</Link>
                 </Button>
