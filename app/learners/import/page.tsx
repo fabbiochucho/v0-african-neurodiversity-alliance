@@ -18,7 +18,7 @@ export default async function BulkImportPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
+      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
         <header>
           <h1 className="text-4xl font-bold mb-2">Bulk enrollment</h1>
           <p className="text-muted-foreground">Add many learners at once from a CSV file.</p>

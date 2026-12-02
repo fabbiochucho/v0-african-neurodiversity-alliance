@@ -54,7 +54,7 @@ export const FEATURE_MIN_TIER: Record<Feature, SubscriptionTier> = {
 
 export const FEATURE_LABELS: Record<Feature, string> = {
   screening: "Basic screening: a quick, non-diagnostic check-in for each learner",
-  screening_in_depth: "Full screening: bring in-depth Neu Rafiki assessment results into a learner's record",
+  screening_in_depth: "Full screening: bring in-depth NeuRafiki assessment results into a learner's record",
   reports: "Monthly and quarterly progress reports",
   email_reports: "Email reports to family, teachers and therapists",
   support_team: "Invite caregivers, teachers and therapists to a support team",

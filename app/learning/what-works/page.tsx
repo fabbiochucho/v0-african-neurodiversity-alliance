@@ -34,6 +34,7 @@ export default function WhatWorksPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <header className="max-w-3xl mb-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">Learning · Evidence guide</p>
@@ -136,6 +137,7 @@ export default function WhatWorksPage() {
           </p>
         </footer>
       </div>
+      </main>
     </div>
   )
 }

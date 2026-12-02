@@ -15,7 +15,7 @@ import { Brain, ArrowLeft, ArrowRight, CheckCircle, Shield, ExternalLink } from 
 
 // This is a short, non-clinical teaser only. It is NOT a diagnostic
 // instrument and does not classify risk. The real, rigorous multi-domain
-// assessment lives on the sibling Neu Rafiki app; when federation is
+// assessment lives on the sibling NeuRafiki app; when federation is
 // configured (see lib/federation/config.ts) we send people there to take
 // it. Otherwise we point them at this site's own support directory.
 // Same question set as roster screening (lib/screening.ts), first-person wording.
@@ -55,6 +55,7 @@ export default function SelfTestPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
+        <main id="main-content" lang="en">
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="max-w-3xl mx-auto">
@@ -64,7 +65,7 @@ export default function SelfTestPage() {
               </div>
               <h1 className="text-3xl font-bold mb-2">Quick Neurodivergence Check-In</h1>
               <p className="text-muted-foreground">
-                A {questions.length}-question starting point, culturally adapted for African contexts. It takes about
+                A {questions.length}-question starting point. It takes about
                 a minute and is not a diagnosis or clinical screening tool.
               </p>
               <p className="mt-3 text-sm">
@@ -112,7 +113,7 @@ export default function SelfTestPage() {
                           rel="noopener noreferrer"
                           className="font-medium text-foreground underline underline-offset-2"
                         >
-                          Neu Rafiki
+                          NeuRafiki
                           <ExternalLink className="inline h-3 w-3 ml-0.5 mb-0.5" aria-hidden="true" />
                         </a>
                         .
@@ -129,6 +130,7 @@ export default function SelfTestPage() {
             </Card>
           </div>
         </div>
+        </main>
       </div>
     )
   }
@@ -140,6 +142,7 @@ export default function SelfTestPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
+        <main id="main-content" lang="en">
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="max-w-3xl mx-auto">
@@ -218,6 +221,7 @@ export default function SelfTestPage() {
             </div>
           </div>
         </div>
+        </main>
       </div>
     )
   }
@@ -226,6 +230,7 @@ export default function SelfTestPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl mx-auto text-center">
@@ -246,12 +251,12 @@ export default function SelfTestPage() {
                 <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg space-y-3">
                   <p className="font-medium">You might want to explore this further.</p>
                   <p className="text-sm text-muted-foreground">
-                    Neu Rafiki offers a complete, in-depth neurodivergence assessment that goes far beyond this quick
+                    NeuRafiki offers a complete, in-depth neurodivergence assessment that goes far beyond this quick
                     check-in.
                   </p>
                   <Button asChild className="w-full">
                     <a href={`${siblingAppUrl}/assessment/start`} target="_blank" rel="noopener noreferrer">
-                      Take the full assessment on Neu Rafiki
+                      Take the full assessment on NeuRafiki
                       <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
                     </a>
                   </Button>
@@ -278,6 +283,7 @@ export default function SelfTestPage() {
           </div>
         </div>
       </div>
+      </main>
     </div>
   )
 }

@@ -22,7 +22,7 @@ describe("cross-app contract: ANDA entitlements payload", () => {
   })
 })
 
-describe("cross-app contract: Neu Rafiki entitlements", () => {
+describe("cross-app contract: NeuRafiki entitlements", () => {
   it("accepts the contract shape and rejects anything else", () => {
     const ok = { product: "neurafiki", plan: "plus", entitlements: { assessment: true, ai_companion: false, check_ins: true, follow_up: false } }
     expect(parseNeuRafikiEntitlements(ok)).toEqual(ok)
@@ -62,7 +62,7 @@ describe("cross-app contract: check-in summary", () => {
   })
 })
 
-describe("deep links into Neu Rafiki", () => {
+describe("deep links into NeuRafiki", () => {
   it("matches the contract paths and params", () => {
     const links = neuRafikiLinks("https://nr.example")
     const checkIn = new URL(links.checkIn(LEARNER, "Read aloud & spell"))

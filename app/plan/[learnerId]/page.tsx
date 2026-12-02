@@ -48,7 +48,7 @@ export default async function PlanPage(props: { params: Promise<{ learnerId: str
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <PlanFlow plan={JSON.parse(JSON.stringify(plan))} facts={facts} startAt={firstOpenStep(facts)} ai={ai}
           planLabel={termsFor(plan.learner.education_context).planShort}
           disclaimer={termsFor(plan.learner.education_context).disclaimer}

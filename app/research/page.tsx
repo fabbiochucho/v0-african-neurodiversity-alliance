@@ -127,6 +127,7 @@ export default function ResearchPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
@@ -451,6 +452,7 @@ export default function ResearchPage() {
           )}
         </DialogContent>
       </Dialog>
+      </main>
     </div>
   )
 }

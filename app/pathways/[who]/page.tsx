@@ -18,7 +18,7 @@ export default async function PathwayPage(props: { params: Promise<{ who: string
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-2xl space-y-8">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-2xl space-y-8">
         <header>
           <Link href="/#pathways" className="text-primary underline underline-offset-2 text-sm">
             {t("common.allPathways", {}, lang)}

@@ -12,6 +12,7 @@ export default async function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
       <section className="py-20 bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
@@ -195,6 +196,7 @@ export default async function AboutPage() {
           <p>&copy; {new Date().getFullYear()} {tr("about.rights")}</p>
         </div>
       </footer>
+      </main>
     </div>
   )
 }

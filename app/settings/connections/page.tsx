@@ -26,7 +26,7 @@ interface LinkedAccount {
 }
 
 const REMOTE_APP_LABELS: Record<string, string> = {
-  neurafiki: "Neu Rafiki",
+  neurafiki: "NeuRafiki",
   alliance: "Alliance",
 }
 
@@ -112,13 +112,14 @@ export default function ConnectionsSettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl mx-auto space-y-8">
           <div>
             <h1 className="text-4xl font-bold text-balance mb-2">Connected Accounts</h1>
             <p className="text-muted-foreground">
-              Optionally link your Alliance account to Neu Rafiki so completed assessment results can be imported
+              Optionally link your Alliance account to NeuRafiki so completed assessment results can be imported
               into an IEP learner profile. Nothing is shared automatically — every connection is something you
               start, and you can revoke it at any time.
             </p>
@@ -185,7 +186,7 @@ export default function ConnectionsSettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Connect to Neu Rafiki</CardTitle>
+              <CardTitle>Connect to NeuRafiki</CardTitle>
               <CardDescription>
                 Link your account to import completed assessment results into an IEP learner profile.
               </CardDescription>
@@ -193,7 +194,7 @@ export default function ConnectionsSettingsPage() {
             <CardContent>
               {federationEnabled ? (
                 <Button onClick={handleConnect} disabled={connecting} className="bg-primary hover:bg-primary/90">
-                  {connecting ? "Redirecting..." : "Connect to Neu Rafiki"}
+                  {connecting ? "Redirecting..." : "Connect to NeuRafiki"}
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -204,6 +205,7 @@ export default function ConnectionsSettingsPage() {
           </Card>
         </div>
       </div>
+      </main>
     </div>
   )
 }

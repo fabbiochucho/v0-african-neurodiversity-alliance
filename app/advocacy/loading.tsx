@@ -5,6 +5,7 @@ export default function AdvocacyLoading() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       {/* Hero Section Skeleton */}
       <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 py-20">
@@ -58,6 +59,7 @@ export default function AdvocacyLoading() {
           </div>
         </div>
       </section>
+      </main>
     </div>
   )
 }

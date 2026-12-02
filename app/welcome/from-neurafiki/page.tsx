@@ -56,7 +56,7 @@ export default async function FromNeuRafikiPage(props: { searchParams: Promise<{
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-2xl">
+      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-2xl">
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">Welcome from NeuRafiki</CardTitle>

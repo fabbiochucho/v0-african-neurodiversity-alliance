@@ -124,6 +124,7 @@ export function ReportsClient({
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
@@ -284,6 +285,7 @@ export function ReportsClient({
           </div>
         </div>
       </div>
+      </main>
     </div>
   )
 }

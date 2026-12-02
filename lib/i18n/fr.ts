@@ -28,7 +28,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "nav.about": "À propos",
   "nav.resources": "Ressources",
   "nav.selfTest": "Outil d'auto-évaluation",
-  "nav.iep": "Générateur de PEI",
+  "nav.iep": "Plans de soutien",
+  "nav.skip": "Aller au contenu principal",
   "nav.findSupport": "Trouver de l'aide",
   "nav.appsTools": "Applis et outils",
   "nav.learning": "Apprendre",
@@ -115,7 +116,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "home.eco.apps": "Applis et outils",
   "home.eco.appsText": "Technologies d'assistance et applis, notées par la communauté.",
   "home.eco.community": "Communauté",
-  "home.eco.communityText": "Partagez vos expériences et trouvez le soutien de vos pairs dans des espaces modérés.",
+  "home.eco.communityText": "Partagez vos expériences et trouvez le soutien de vos pairs.",
   "home.eco.advocacy": "Plaidoyer",
   "home.eco.advocacyText": "Des ressources pour défendre des écoles et des politiques inclusives.",
 

@@ -28,7 +28,7 @@ export default async function BlogPage(props: { searchParams: Promise<{ kind?: s
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <header className="max-w-3xl space-y-3">
           <h1 className="text-4xl font-bold">Blog, news and training</h1>
           <p className="text-lg text-muted-foreground">From the ANDA team.</p>

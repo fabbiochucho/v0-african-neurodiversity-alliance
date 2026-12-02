@@ -27,7 +27,8 @@ export const en = {
   "nav.about": "About",
   "nav.resources": "Resources",
   "nav.selfTest": "Self-Test Tool",
-  "nav.iep": "IEP Generator",
+  "nav.iep": "Support plans",
+  "nav.skip": "Skip to main content",
   "nav.findSupport": "Find Support",
   "nav.appsTools": "Apps & Tools",
   "nav.learning": "Learning",
@@ -111,7 +112,7 @@ export const en = {
   "home.eco.apps": "Apps & tools",
   "home.eco.appsText": "Assistive tech and apps, rated by the community.",
   "home.eco.community": "Community",
-  "home.eco.communityText": "Share experiences and find peer support in moderated spaces.",
+  "home.eco.communityText": "Share experiences and find peer support from people on the same journey.",
   "home.eco.advocacy": "Advocacy",
   "home.eco.advocacyText": "Resources for pushing for inclusive schools and policy.",
 

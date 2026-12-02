@@ -60,7 +60,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold mb-2">Admin dashboard</h1>

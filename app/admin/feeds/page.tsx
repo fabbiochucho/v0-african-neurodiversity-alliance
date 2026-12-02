@@ -74,6 +74,7 @@ export default async function AdminFeedsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <header>
           <h1 className="text-3xl font-bold mb-2">Moderate news, research, books & apps</h1>
@@ -112,6 +113,7 @@ export default async function AdminFeedsPage() {
           />
         </section>
       </div>
+      </main>
     </div>
   )
 }

@@ -61,6 +61,7 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <header className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">News &amp; Research</p>
@@ -168,6 +169,7 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
           </>
         )}
       </div>
+      </main>
     </div>
   )
 }

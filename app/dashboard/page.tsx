@@ -69,7 +69,7 @@ export default async function DashboardPage() {
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto space-y-10">
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>

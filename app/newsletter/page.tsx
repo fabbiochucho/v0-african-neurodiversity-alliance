@@ -9,7 +9,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto max-w-xl px-4 py-16 space-y-4">
+      <main id="main-content" lang="en" className="container mx-auto max-w-xl px-4 py-16 space-y-4">
         <h1 className="text-3xl font-bold">{done ? "You're unsubscribed" : "That link didn't work"}</h1>
         <p className="text-muted-foreground">
           {done

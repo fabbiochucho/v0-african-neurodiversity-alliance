@@ -10,6 +10,7 @@ import { PreferencesSync } from "@/components/preferences-sync"
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/preferences"
 import { LanguageProvider } from "@/components/language-provider"
 import { getSiteLanguage } from "@/lib/i18n/server"
+import { t } from "@/lib/i18n"
 import "./globals.css"
 
 // Variable fonts, self-hosted by next/font (no third-party request at
@@ -59,6 +60,12 @@ export default async function RootLayout(
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-primary"
+        >
+          {t("nav.skip", {}, lang)}
+        </a>
         <PreferencesSync />
         {/* System preference by default; the header toggle persists light/dark/system. */}
         <ThemeProvider nonce={nonce} attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

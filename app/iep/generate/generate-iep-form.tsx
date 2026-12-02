@@ -89,7 +89,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
     else setExistingAreas((prev) => ({ ...prev, [learnerId]: next }))
   }
 
-  // Optional Neu Rafiki import (Phase 1 federation, see lib/federation/).
+  // Optional NeuRafiki import (Phase 1 federation, see lib/federation/).
   const [canImport, setCanImport] = useState(false)
   const [importing, setImporting] = useState(false)
   const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -120,22 +120,22 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to import assessment results")
       const mapped = mapRemoteAssessmentResult(data)
-      if (mapped.length === 0) throw new Error("Neu Rafiki didn't return any recognized assessment domains.")
+      if (mapped.length === 0) throw new Error("NeuRafiki didn't return any recognized assessment domains.")
 
       setAreas(Array.from(new Set([...areas, ...mapped.map((m) => m.domain)])))
       setGoals((prev) => [
         ...prev,
         ...mapped.map(({ domain, profileName, source }) => ({
           ...emptyGoal(goalDomainForDiagnosisDomain(domain)),
-          goal_description: `Address ${domain} needs identified by the Neu Rafiki assessment`,
+          goal_description: `Address ${domain} needs identified by the NeuRafiki assessment`,
           baseline:
             source.percentage_score != null
               ? `Assessment score ${source.percentage_score.toFixed(1)}%${source.risk_level ? ` (risk level: ${source.risk_level})` : ""}`
-              : "See Neu Rafiki assessment",
+              : "See NeuRafiki assessment",
           target_metric: "Improvement on the next assessment and in weekly check-ins",
           notes: source.recommendations
-            ? `Imported from Neu Rafiki assessment (${profileName}). ${source.recommendations}`
-            : `Imported from Neu Rafiki assessment (${profileName}).`,
+            ? `Imported from NeuRafiki assessment (${profileName}). ${source.recommendations}`
+            : `Imported from NeuRafiki assessment (${profileName}).`,
         })),
       ])
       setImportMessage({ ok: true, text: `Imported ${mapped.length} area${mapped.length === 1 ? "" : "s"} and draft goals. Check each goal's baseline.` })
@@ -203,7 +203,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
@@ -308,7 +308,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
               {canImport && (
                 <Card className="border-dashed">
                   <CardHeader>
-                    <CardTitle>Import from Neu Rafiki</CardTitle>
+                    <CardTitle>Import from NeuRafiki</CardTitle>
                     <CardDescription>Pre-fill support areas and draft goals from a completed assessment.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">

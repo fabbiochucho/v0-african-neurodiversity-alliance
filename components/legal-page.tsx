@@ -17,7 +17,7 @@ export function LegalPage({
     <div className="min-h-screen bg-background">
       <Navigation />
       <EnglishOnlyNote />
-      <main lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <article className="mx-auto max-w-3xl">
           <h1 className="text-4xl sm:text-5xl font-semibold text-balance">{title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">Last updated {LEGAL_UPDATED}</p>

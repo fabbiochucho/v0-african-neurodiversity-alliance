@@ -133,6 +133,7 @@ export default async function AdvocacyPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
@@ -525,6 +526,7 @@ How I'd like to help:
           <p className="mt-4 text-sm opacity-90">{tr("adv.emailNote", { email: ANDA_CONTACT_EMAIL })}</p>
         </div>
       </section>
+      </main>
     </div>
   )
 }

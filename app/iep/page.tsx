@@ -13,6 +13,7 @@ export default function IEPTrackerPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
 
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
@@ -53,21 +54,21 @@ export default function IEPTrackerPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* IEP Generator */}
+            {/* Plan builder */}
             <Card className="group transition-colors border-2 hover:border-primary/20">
               <CardHeader>
                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <Icons.FileText className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle>IEP Generator</CardTitle>
+                <CardTitle>Support plan builder</CardTitle>
                 <CardDescription>
-                  Create IEPs with suggested goals based on the support areas you select, then add your own.
+                  Create a support plan (IEP) with suggested goals based on the support areas you select, then add your own.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Button variant="ghost" asChild className="w-full justify-between">
                   <Link href="/iep/generate">
-                    Generate IEP <Icons.ArrowRight className="h-4 w-4" />
+                    Create a plan <Icons.ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>
@@ -158,6 +159,7 @@ export default function IEPTrackerPage() {
           </div>
         </div>
       </section>
+      </main>
     </div>
   )
 }

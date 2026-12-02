@@ -10,6 +10,7 @@ function ConnectErrorCard({ message }: { message: string }) {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-lg mx-auto">
           <Card>
@@ -20,11 +21,12 @@ function ConnectErrorCard({ message }: { message: string }) {
           </Card>
         </div>
       </div>
+      </main>
     </div>
   )
 }
 
-// Receives a /connect?token=... redirect from Neu Rafiki when a user there
+// Receives a /connect?token=... redirect from NeuRafiki when a user there
 // clicks "Connect to Alliance". Verifies the token was really signed by Neu
 // Rafiki, then shows a consent screen before creating the linked_accounts row.
 export default async function ConnectPage(props: { searchParams: Promise<{ token?: string }> }) {
@@ -32,7 +34,7 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
   const token = searchParams.token
 
   if (!token) {
-    return <ConnectErrorCard message="Missing connection token. Start the connection from Neu Rafiki's account settings." />
+    return <ConnectErrorCard message="Missing connection token. Start the connection from NeuRafiki's account settings." />
   }
 
   let payload
@@ -40,7 +42,7 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
     payload = await verifySiblingLinkToken(token)
   } catch {
     return (
-      <ConnectErrorCard message="This connection link is invalid or has expired. Please try connecting again from Neu Rafiki." />
+      <ConnectErrorCard message="This connection link is invalid or has expired. Please try connecting again from NeuRafiki." />
     )
   }
 
@@ -56,13 +58,14 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-lg mx-auto">
           <Card>
             <CardHeader>
-              <CardTitle>Connect your Neu Rafiki account</CardTitle>
+              <CardTitle>Connect your NeuRafiki account</CardTitle>
               <CardDescription>
-                Connect your Neu Rafiki account ({payload.email}) to your Alliance account?
+                Connect your NeuRafiki account ({payload.email}) to your Alliance account?
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -82,6 +85,7 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
           </Card>
         </div>
       </div>
+      </main>
     </div>
   )
 }

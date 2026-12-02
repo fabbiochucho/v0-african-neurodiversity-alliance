@@ -6,7 +6,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
   return (
     <html lang="en">
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#faf7f2", color: "#2b2420" }}>
-        <main role="alert" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+        <main id="main-content" lang="en" role="alert" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div style={{ maxWidth: 420, textAlign: "center" }}>
             <h1 style={{ fontSize: 24, fontWeight: 600 }}>Something didn&apos;t save.</h1>
             <p style={{ color: "#6b5f57" }}>Your information is still here. Try again.</p>

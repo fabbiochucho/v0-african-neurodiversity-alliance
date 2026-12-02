@@ -14,7 +14,7 @@ beforeAll(async () => {
   const alliance = await generateKeyPair("EdDSA", { extractable: true })
   process.env.FEDERATION_PRIVATE_KEY = (await exportPKCS8(alliance.privateKey)).replace(/\n/g, "\\n")
 
-  // "Neu Rafiki" keypair - the sibling app; this app only holds its public key,
+  // "NeuRafiki" keypair - the sibling app; this app only holds its public key,
   // but verifySiblingLinkToken in this test signs with the matching private
   // key to simulate a token the sibling issued.
   const neurafiki = await generateKeyPair("EdDSA", { extractable: true })

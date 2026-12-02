@@ -60,8 +60,8 @@ export function ScreeningRoster({
     try {
       const res = await fetch("/api/federation/import-assessment", { method: "POST" })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Couldn't reach Neu Rafiki")
-      // Keep Neu Rafiki's own reported risk level next to each area rather
+      if (!res.ok) throw new Error(data.error || "Couldn't reach NeuRafiki")
+      // Keep NeuRafiki's own reported risk level next to each area rather
       // than filtering by it here (that would be inventing a cut-off).
       const byProfile = new Map<string, { areas: string[]; parts: string[] }>()
       for (const m of mapRemoteAssessmentResult(data)) {
@@ -89,14 +89,14 @@ export function ScreeningRoster({
       {canImportInDepth && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Button variant="outline" size="sm" disabled={busy} onClick={loadNeuRafiki}>
-            Load in-depth results from Neu Rafiki
+            Load in-depth results from NeuRafiki
           </Button>
           {imported && <span className="text-muted-foreground">{imported.length} assessment profile(s) found. Attach one to a learner below.</span>}
         </div>
       )}
       {inDepthUpsell && (
         <p className="text-sm text-muted-foreground">
-          Premium and above can bring in-depth Neu Rafiki assessment results into each learner&apos;s record.{" "}
+          Premium and above can bring in-depth NeuRafiki assessment results into each learner&apos;s record.{" "}
           <Link href="/iep/settings/subscription" className="text-primary hover:underline">
             See plans
           </Link>
@@ -124,10 +124,10 @@ export function ScreeningRoster({
                     <li key={s.id}>
                       <span className="text-muted-foreground">
                         {new Date(s.created_at).toLocaleDateString()} ·{" "}
-                        {s.kind === "neurafiki" ? `Neu Rafiki assessment${s.source_note ? ` (${s.source_note})` : ""}` : "Quick check-in"}:
+                        {s.kind === "neurafiki" ? `NeuRafiki assessment${s.source_note ? ` (${s.source_note})` : ""}` : "Quick check-in"}:
                       </span>{" "}
                       {s.kind === "neurafiki"
-                        ? "Recorded as reported by Neu Rafiki (area: risk level). Discuss these with a qualified professional."
+                        ? "Recorded as reported by NeuRafiki (area: risk level). Discuss these with a qualified professional."
                         : s.areas.length > 0
                           ? `Areas to look into: ${s.areas.join(", ")}. Consider a professional assessment.`
                           : "Nothing was marked as coming up often."}

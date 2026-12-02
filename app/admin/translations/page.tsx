@@ -15,7 +15,7 @@ export default async function TranslationsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold">Translations for review</h1>
           <p className="text-muted-foreground max-w-3xl">

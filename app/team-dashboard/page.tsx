@@ -24,7 +24,7 @@ export default async function TeamDashboardPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
+        <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
           <h1 className="text-4xl font-bold">Team dashboard</h1>
           <UpgradePrompt
             message="See all your learners and their support-team staff in one place, with progress at a glance."
@@ -72,7 +72,7 @@ export default async function TeamDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-6xl mx-auto space-y-10">
           <header>
             <h1 className="text-4xl font-bold text-balance mb-2">Team dashboard</h1>

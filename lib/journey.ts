@@ -206,17 +206,17 @@ export function buildTimeline(input: JourneyInput): TimelineEvent[] {
   for (const iep of input.ieps) {
     events.push({ id: `plan-${iep.id}`, date: iep.created_at, kind: "plan", title: `Plan created: ${iep.title || "IEP"}` })
 
-    // Assessment hook: goals imported from a Neu Rafiki assessment carry an
-    // "Imported from Neu Rafiki assessment" note in ieps.custom_goals. When
+    // Assessment hook: goals imported from a NeuRafiki assessment carry an
+    // "Imported from NeuRafiki assessment" note in ieps.custom_goals. When
     // assessments get their own table, add them here as their own source.
-    const imported = (iep.custom_goals ?? []).filter((g) => g.notes?.startsWith("Imported from Neu Rafiki")).length
+    const imported = (iep.custom_goals ?? []).filter((g) => /^Imported from Neu ?Rafiki/.test(g.notes ?? "")).length
     if (imported > 0) {
       events.push({
         id: `assessment-${iep.id}`,
         date: iep.created_at,
         kind: "assessment",
         title: "Assessment results used to shape the plan",
-        detail: `${imported} goal${imported === 1 ? "" : "s"} came from a Neu Rafiki assessment.`,
+        detail: `${imported} goal${imported === 1 ? "" : "s"} came from a NeuRafiki assessment.`,
       })
     }
 

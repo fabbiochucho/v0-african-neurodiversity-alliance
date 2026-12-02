@@ -5,9 +5,9 @@ import { bearerToken, verifySiblingRequestToken } from "@/lib/federation/jwt"
 import { andaEntitlementsPayload } from "@/lib/federation/contract"
 import { getEntitlement } from "@/lib/entitlements"
 
-// GET /api/federation/entitlements -- called by Neu Rafiki with a request
+// GET /api/federation/entitlements -- called by NeuRafiki with a request
 // token it signed (scope "entitlements"). Returns ANDA's plan for the
-// linked user so Neu Rafiki can *show* it. It never grants anything there.
+// linked user so NeuRafiki can *show* it. It never grants anything there.
 // 404 when the accounts aren't linked. Cacheable for 5 minutes.
 export async function GET(request: Request) {
   if (!isFederationEnabled()) return NextResponse.json({ error: "Federation is not enabled" }, { status: 503 })
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid token" }, { status: 401 })
   }
 
-  // Service role: the caller is Neu Rafiki, not a signed-in ANDA user. Only
+  // Service role: the caller is NeuRafiki, not a signed-in ANDA user. Only
   // reads the link and the plan for the user the signed token names.
   const service = createServiceClient()
   const { data: link } = await service

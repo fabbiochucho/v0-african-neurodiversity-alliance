@@ -37,7 +37,7 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-3xl space-y-8">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl space-y-8">
         <Link href={`/journey/${learner.id}`} className="text-primary hover:underline text-sm print:hidden">
           Back to {learner.name}&apos;s journey
         </Link>

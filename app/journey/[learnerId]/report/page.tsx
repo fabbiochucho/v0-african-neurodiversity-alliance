@@ -52,7 +52,7 @@ export default async function ReportPage(
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
         <header className="space-y-3 print:hidden">
           <Link href={`/journey/${learner.id}`} className="text-primary hover:underline text-sm">
             Back to {learner.name}&apos;s journey

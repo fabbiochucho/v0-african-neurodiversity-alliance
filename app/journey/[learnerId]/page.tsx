@@ -88,7 +88,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto space-y-12">
           <header>
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">

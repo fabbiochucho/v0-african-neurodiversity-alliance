@@ -305,6 +305,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
@@ -729,6 +730,7 @@ What's wrong:
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </main>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-// Server-side calls to Neu Rafiki under the round-3 contract.
+// Server-side calls to NeuRafiki under the round-3 contract.
 import { unstable_cache } from "next/cache"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { getSiblingAppUrl, isFederationEnabled } from "@/lib/federation/config"
@@ -11,7 +11,7 @@ export type NeuRafikiPlanState =
   | { state: "unavailable" }
   | { state: "linked"; remoteEmail: string | null; plan: NeuRafikiEntitlements }
 
-/** The caller's active Neu Rafiki link (RLS: their own rows only). */
+/** The caller's active NeuRafiki link (RLS: their own rows only). */
 export async function getActiveLink(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase
     .from("linked_accounts")
@@ -63,7 +63,7 @@ export async function getNeuRafikiPlan(supabase: SupabaseClient, userId: string)
 }
 
 /**
- * Pulls the user's completed Neu Rafiki assessment results (domain-level
+ * Pulls the user's completed NeuRafiki assessment results (domain-level
  * summaries only; raw responses are never sent) for their active link
  * with the assessment_sync scope. Shared by /api/federation/import-assessment
  * and /api/federation/import-summary.

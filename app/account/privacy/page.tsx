@@ -51,7 +51,7 @@ export default async function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-3xl space-y-8">
+      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-3xl space-y-8">
         <header>
           <Link href="/account" className="text-primary hover:underline text-sm">
             Account

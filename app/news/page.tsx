@@ -59,6 +59,7 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content" lang="en">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
         <header className="max-w-3xl">
           <h1 className="text-4xl font-bold text-balance mb-3">News & Research</h1>
@@ -212,6 +213,7 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
           </div>
         </section>
       </div>
+      </main>
     </div>
   )
 }

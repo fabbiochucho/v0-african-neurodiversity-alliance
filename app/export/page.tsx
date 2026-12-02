@@ -19,7 +19,7 @@ export default async function ExportPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
+      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
         <header>
           <h1 className="text-4xl font-bold mb-2">Export your data</h1>
           <p className="text-muted-foreground">

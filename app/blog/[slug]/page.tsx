@@ -31,7 +31,7 @@ export default async function PostPage(props: { params: Promise<{ slug: string }
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto max-w-3xl px-4 sm:px-6 py-12 space-y-6">
+      <main id="main-content" lang="en" className="container mx-auto max-w-3xl px-4 sm:px-6 py-12 space-y-6">
         <Link href={`/blog?kind=${post.kind}`} className="text-sm text-primary underline">
           {CONTENT_KINDS[post.kind as keyof typeof CONTENT_KINDS]}
         </Link>

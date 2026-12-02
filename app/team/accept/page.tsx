@@ -35,7 +35,7 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-xl">
+      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-xl">
         <Card>
           <CardHeader>
             <CardTitle>Support team invitation</CardTitle>

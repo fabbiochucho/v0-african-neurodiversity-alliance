@@ -1,9 +1,9 @@
 // Phase 1 cross-app integration (see scripts/010_create_linked_accounts.sql).
 //
-// This app ("alliance") and the sibling "Neu Rafiki" app can optionally link
-// user accounts so completed Neu Rafiki assessments can be imported into an
+// This app ("alliance") and the sibling "NeuRafiki" app can optionally link
+// user accounts so completed NeuRafiki assessments can be imported into an
 // Alliance IEP learner profile, and Alliance's resource directory can be read
-// from Neu Rafiki. Everything here is opt-in: if NEXT_PUBLIC_NEURAFIKI_APP_URL
+// from NeuRafiki. Everything here is opt-in: if NEXT_PUBLIC_NEURAFIKI_APP_URL
 // is unset, federation is considered disabled and this app behaves exactly as
 // it did before Phase 1.
 
@@ -27,7 +27,7 @@ export const SIBLING_APP_ID = "neurafiki" as const
 // mislead users into thinking they're authorizing access to something that
 // was never access-controlled in the first place.
 const SCOPE_DESCRIPTIONS: Record<string, string> = {
-  assessment_sync: "Import your completed Neu Rafiki assessment results into your Alliance IEP profile",
+  assessment_sync: "Import your completed NeuRafiki assessment results into your Alliance IEP profile",
 }
 
 export function describeScope(scope: string): string {

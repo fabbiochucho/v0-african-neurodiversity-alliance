@@ -68,7 +68,7 @@ export default async function HomePage() {
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main>
+      <main id="main-content">
         {/* Hero: the promise on the left, the whole journey on the right (brief §45, §2) */}
         <section aria-labelledby="hero-heading" className="relative overflow-hidden">
           <div aria-hidden="true" className="afro-texture absolute inset-y-0 right-0 hidden lg:block lg:w-[52%]" />

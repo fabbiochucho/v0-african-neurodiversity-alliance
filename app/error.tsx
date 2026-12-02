@@ -11,7 +11,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   }, [error])
 
   return (
-    <main className="min-h-[60vh] flex items-center justify-center px-4 bg-background">
+    <main id="main-content" lang="en" className="min-h-[60vh] flex items-center justify-center px-4 bg-background">
       <div role="alert" className="max-w-md text-center space-y-4">
         <h1 className="text-2xl font-semibold">Something didn&apos;t save.</h1>
         <p className="text-muted-foreground">Your information is still here. Try again.</p>
