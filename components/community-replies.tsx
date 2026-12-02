@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Trash2 } from "lucide-react"
 import { useT } from "@/components/language-provider"
+import { detectCrisis } from "@/lib/companion"
 
 interface Reply {
   id: string
@@ -32,6 +33,7 @@ export function CommunityReplies({
   const [body, setBody] = useState("")
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [crisisFor, setCrisisFor] = useState<string | null>(null)
   const tr = useT()
 
   const load = useCallback(async () => {
@@ -50,6 +52,12 @@ export function CommunityReplies({
 
   async function send() {
     if (!userId || !body.trim()) return
+    // Show the crisis notice once; sending the same text again goes through.
+    if (detectCrisis(body) && crisisFor !== body) {
+      setCrisisFor(body)
+      return
+    }
+    setCrisisFor(null)
     setSending(true)
     setError(null)
     const { error } = await createClient()
@@ -112,6 +120,11 @@ export function CommunityReplies({
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
+          {crisisFor && (
+            <p role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-3 text-sm">
+              {tr("comm.crisisNotice")}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
