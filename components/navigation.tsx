@@ -1,7 +1,8 @@
 "use client"
 
 import { KenteStrip } from "@/components/afro/kente-strip"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { createClient } from "@/lib/supabase/client"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AndaLogo } from "@/components/anda-logo"
@@ -13,6 +14,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false)
   const tr = useT()
+  // The header is on every page, signed in or not. getSession reads the saved session without a network call.
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => {
+    const { auth } = createClient()
+    auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)))
+    const { data } = auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  const accountLink = signedIn ? <Link href="/dashboard">{tr("iepapp.g.dashboard")}</Link> : <Link href="/auth/login">{tr("nav.signIn")}</Link>
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background">
@@ -87,7 +97,7 @@ export function Navigation() {
               Aa
             </Link>
             <Button variant="outline" asChild>
-              <Link href="/auth/login">{tr("nav.signIn")}</Link>
+              {accountLink}
             </Button>
             <Button asChild className="bg-terracotta text-terracotta-foreground hover:bg-terracotta/90">
               <Link href="/donate">{tr("nav.donate")}</Link>
@@ -194,7 +204,7 @@ export function Navigation() {
                   {tr("nav.displaySettingsShort")}
                 </Link>
                 <Button variant="outline" asChild>
-                  <Link href="/auth/login">{tr("nav.signIn")}</Link>
+                  {accountLink}
                 </Button>
                 <Button asChild className="bg-terracotta text-terracotta-foreground hover:bg-terracotta/90">
                   <Link href="/donate">{tr("nav.donate")}</Link>

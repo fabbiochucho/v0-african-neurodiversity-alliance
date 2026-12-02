@@ -46,8 +46,8 @@ The emails the site writes itself (welcome, check-in reminder, support-team invi
 
 ## Known gaps
 
-- Arabic: the page reads right to left. Spacing, alignment and arrows use start/end classes (`ms-`, `pe-`, `text-start`, `rtl:rotate-180`), so use those instead of left/right ones in new code. Only a few public pages have been looked at in Arabic; charts, the plan builder and the signed-in pages have not.
-- The site's fonts cover Latin letters (with the marks Hausa, Yoruba and Igbo need); the body font also covers Russian. Arabic, Amharic and Chinese use the fonts on the visitor's device, and so do Russian headings.
+- Arabic: the page reads right to left. Spacing, alignment and arrows use start/end classes (`ms-`, `pe-`, `text-start`, `rtl:rotate-180`), so use those instead of left/right ones in new code. CI saves pictures of the signed-in pages in Arabic on every run (`e2e-screenshots` in the `e2e-signed-in-results` download) and fails if one scrolls sideways. An email address or other Latin text placed inside a translated sentence needs isolate marks (see `app/account/page.tsx`).
+- The site's fonts cover Latin letters (with the marks Hausa, Yoruba and Igbo need); the body font also covers Russian. Arabic and Amharic use Noto Sans Arabic and Noto Sans Ethiopic, self-hosted and fetched only on pages that show those letters. Chinese, and Russian headings, use the fonts on the visitor's device.
 
 ## Adding a string
 

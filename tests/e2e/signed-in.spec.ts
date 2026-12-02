@@ -45,6 +45,10 @@ test("sign up", async ({ page }) => {
 test("sign in lands on the dashboard", async ({ page }) => {
   await signIn(page)
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome back")
+  // The header knows: it offers the dashboard, not "Sign In".
+  const header = page.locator("nav").first()
+  await expect(header.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible()
+  await expect(header.getByRole("link", { name: "Sign In" })).toHaveCount(0)
 })
 
 test("free plan: AI chat is locked", async ({ page }) => {

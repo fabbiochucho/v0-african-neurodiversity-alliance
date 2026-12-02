@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Fraunces, Source_Sans_3 } from "next/font/google"
+import { Fraunces, Noto_Sans_Arabic, Noto_Sans_Ethiopic, Source_Sans_3 } from "next/font/google"
 import { Analytics } from "@/components/analytics"
 import { Suspense } from "react"
 import { headers } from "next/headers"
@@ -17,6 +17,10 @@ import "./globals.css"
 // runtime), latin subset only, swap so text is readable before they load.
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" })
 const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans", display: "swap" })
+// Arabic and Amharic letters: many phones and older computers have no good font for them.
+// Not preloaded; the browser fetches them only on a page that shows those letters.
+const notoArabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-noto-arabic", display: "swap", preload: false })
+const notoEthiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], variable: "--font-noto-ethiopic", display: "swap", preload: false })
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getSiteLanguage()
@@ -56,7 +60,7 @@ export default async function RootLayout(
   const nonce = (await headers()).get("x-nonce") ?? undefined
   const lang = await getSiteLanguage()
   return (
-    <html lang={lang} dir={RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"} className={`${fraunces.variable} ${sourceSans.variable}`} suppressHydrationWarning>
+    <html lang={lang} dir={RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"} className={`${fraunces.variable} ${notoArabic.variable} ${notoEthiopic.variable} ${sourceSans.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies saved display preferences before first paint (no flash). */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
