@@ -264,11 +264,14 @@ export default function CommunityPage() {
     load()
   }
 
-  function openNewPost(categoryId?: string) {
-    if (!userId) {
+  async function openNewPost(categoryId?: string) {
+    // The sign-in lookup in load() may still be running when someone clicks straight away; ask again rather than send a signed-in person to the login page.
+    const id = userId ?? (await createClient().auth.getUser()).data.user?.id ?? null
+    if (!id) {
       window.location.href = "/auth/login"
       return
     }
+    setUserId(id)
     if (categoryId) setPostCategory(categoryId)
     setPostError(null)
     setPostOpen(true)
