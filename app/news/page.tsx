@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExternalLink, FlaskConical, Newspaper } from "lucide-react"
 import { NEWS_WINDOW_DAYS, TOPICS } from "@/lib/feeds"
+import { t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Next 14 caches server-side fetches (including supabase-js reads) forever
 // by default, so the first render's results stuck. Refresh every 5 minutes.
@@ -16,19 +18,22 @@ export const metadata = {
   description: "Neurodiversity news from across Africa and new open-access research, updated daily.",
 }
 
-const DIGEST_MESSAGES: Record<string, string> = {
-  subscribed: "You're subscribed. The digest arrives once a week.",
-  unsubscribed: "You've been unsubscribed. You won't get any more digests.",
-  invalid: "That link has expired or was already used.",
+const DIGEST_MESSAGES: Record<string, MessageKey> = {
+  subscribed: "news.digest.subscribed",
+  unsubscribed: "news.digest.unsubscribed",
+  invalid: "news.digest.invalid",
 }
 
-function formatDate(d: string | null) {
-  if (!d) return ""
-  return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-}
+const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 export default async function NewsPage(props: { searchParams: Promise<{ digest?: string; topic?: string }> }) {
   const searchParams = await props.searchParams;
+  const lang = await getSiteLanguage()
+  const tr = (key: MessageKey, vars?: Record<string, string | number>) => t(key, vars, lang)
+  // Topic names are stored and filtered in English; only the label is translated.
+  const topicLabel = (name: string) => (TOPICS.some((x) => x.name === name) ? tr(`news.topic.${name}` as MessageKey) : name)
+  const formatDate = (d: string | null) =>
+    d ? new Date(d).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" }) : ""
   // Plain anon client (no cookies) so the page can be cached; RLS hides
   // anything an admin has hidden.
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
@@ -54,30 +59,29 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
       .order("published_at", { ascending: false })
       .limit(3),
   ])
-  const digestMessage = searchParams.digest ? DIGEST_MESSAGES[searchParams.digest] : undefined
+  const digestKey = searchParams.digest ? DIGEST_MESSAGES[searchParams.digest] : undefined
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en">
+      <main id="main-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
         <header className="max-w-3xl">
-          <h1 className="text-4xl font-bold text-balance mb-3">News & Research</h1>
+          <h1 className="text-4xl font-bold text-balance mb-3">{tr("news.title")}</h1>
           <p className="text-lg text-muted-foreground text-pretty">
-            Neurodiversity news from across Africa and new open-access research, gathered automatically every day.
-            Every item links to the original source.
+            {tr("news.intro")}
           </p>
-          {digestMessage && (
+          {digestKey && (
             <p role="status" className="mt-4 rounded-md bg-primary/10 px-4 py-3 text-sm">
-              {digestMessage}
+              {tr(digestKey)}
             </p>
           )}
         </header>
 
         {!!ours?.length && (
           <section aria-labelledby="ours-heading" className="space-y-4">
-            <h2 id="ours-heading" className="text-2xl font-semibold">News from ANDA</h2>
-            <ul className="grid md:grid-cols-3 gap-4">
+            <h2 id="ours-heading" className="text-2xl font-semibold">{tr("news.fromAnda")}</h2>
+            <ul lang="en" className="grid md:grid-cols-3 gap-4">
               {ours.map((n) => (
                 <li key={n.id}>
                   <Link href={`/blog/${n.slug}`} className="block h-full rounded-lg border p-4 hover:border-primary">
@@ -88,19 +92,19 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
                 </li>
               ))}
             </ul>
-            <Link href="/blog?kind=news" className="text-sm text-primary underline">All ANDA news</Link>
+            <Link href="/blog?kind=news" className="text-sm text-primary underline">{tr("news.allAnda")}</Link>
           </section>
         )}
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <section aria-labelledby="news-heading" className="space-y-4 min-w-0">
             <h2 id="news-heading" className="text-2xl font-semibold flex items-center gap-2">
-              <Newspaper className="h-6 w-6 text-primary" /> News from across Africa
+              <Newspaper className="h-6 w-6 text-primary" /> {tr("news.fromAfrica")}
             </h2>
             {!news?.length ? (
-              <p className="text-muted-foreground">No news yet. New stories appear here within a day of being published.</p>
+              <p className="text-muted-foreground">{tr("news.noNews")}</p>
             ) : (
-              <ul className="divide-y rounded-lg border bg-card">
+              <ul lang="en" className="divide-y rounded-lg border bg-card">
                 {news.map((n) => (
                   <li key={n.id} className="p-4">
                     <a href={n.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">
@@ -115,11 +119,11 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
               </ul>
             )}
             <p className="text-xs text-muted-foreground">
-              Includes headlines from{" "}
+              {tr("news.headlinesBefore")}{" "}
               <a href="https://allafrica.com/" target="_blank" rel="noopener noreferrer" className="underline">
                 allAfrica.com
               </a>
-              , MyJoyOnline, SABC News, Premium Times, Punch, Nation and Daily Maverick.
+              {tr("news.headlinesAfter")}
             </p>
           </section>
 
@@ -134,16 +138,16 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
 
         <section id="research" aria-labelledby="research-heading" className="space-y-6 scroll-mt-24">
           <h2 id="research-heading" className="text-2xl font-semibold flex items-center gap-2">
-            <FlaskConical className="h-6 w-6 text-primary" /> New open-access research
+            <FlaskConical className="h-6 w-6 text-primary" /> {tr("news.newResearch")}
           </h2>
           <p className="text-muted-foreground max-w-3xl">
-            Free-to-read papers on autism, ADHD, dyslexia, dyspraxia, dyscalculia, Tourette&apos;s and related conditions, from{" "}
+            {tr("news.researchIntro")}{" "}
             <a href="https://europepmc.org/" target="_blank" rel="noopener noreferrer" className="underline">
               Europe PMC
             </a>
             .
           </p>
-          <nav aria-label="Filter research by topic" className="flex flex-wrap gap-2">
+          <nav aria-label={tr("news.filterResearchByTopic")} className="flex flex-wrap gap-2">
             {[null, ...TOPICS.map((t) => t.name)].map((name) => {
               const active = name === topic
               return (
@@ -153,26 +157,26 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
                   aria-current={active ? "page" : undefined}
                   className={`rounded-full border px-3 py-1.5 text-sm ${active ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary hover:text-primary"}`}
                 >
-                  {name ?? "All topics"}
+                  {name ? topicLabel(name) : tr("news.allTopics")}
                 </a>
               )
             })}
           </nav>
           <p className="text-sm text-muted-foreground">
-            Want the bigger picture first? Read{" "}
+            {tr("news.bigPictureBefore")}{" "}
             <a href="/learning/what-works" className="underline">
-              What works?
+              {tr("footer.whatWorks")}
             </a>
-            , our plain-language guide to the evidence. Or{" "}
+            {tr("news.bigPictureAfter")}{" "}
             <a href="/news/research" className="underline">
-              browse all research from the last 5 years
+              {tr("news.browseAll")}
             </a>
             .
           </p>
           <div className="grid gap-6 lg:grid-cols-2">
             {[
-              { title: "By African researchers", badge: "African authors", rows: africa },
-              { title: "Reviews and trials from around the world", badge: "Worldwide", rows: global },
+              { title: tr("news.byAfrican"), badge: tr("news.africanAuthors"), rows: africa },
+              { title: tr("news.worldReviews"), badge: tr("news.worldwide"), rows: global },
             ].map((group) => (
               <Card key={group.title} className="min-w-0">
                 <CardHeader>
@@ -181,13 +185,13 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
                 <CardContent>
                   {!group.rows?.length ? (
                     <p className="text-sm text-muted-foreground">
-                      {topic ? `No ${topic.toLowerCase()} papers yet. Try another topic.` : "No new papers yet. Check back soon."}
+                      {topic ? tr("news.noTopicPapers", { topic: topicLabel(topic).toLowerCase() }) : tr("news.noPapers")}
                     </p>
                   ) : (
                     <ul className="space-y-4">
                       {group.rows.map((r) => (
                         <li key={r.id}>
-                          <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">
+                          <a href={r.url} lang="en" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary">
                             {r.title}
                           </a>
                           <p className="text-sm text-muted-foreground mt-1">
@@ -195,11 +199,11 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
                           </p>
                           <div className="mt-1 flex flex-wrap gap-1">
                             <Badge variant="outline" className="text-xs">
-                              Open access · {group.badge}
+                              {tr("news.openAccess", { scope: group.badge })}
                             </Badge>
-                            {r.topics?.map((t: string) => (
-                              <Badge key={t} variant="secondary" className="text-xs">
-                                {t}
+                            {r.topics?.map((topicName: string) => (
+                              <Badge key={topicName} variant="secondary" className="text-xs">
+                                {topicLabel(topicName)}
                               </Badge>
                             ))}
                           </div>

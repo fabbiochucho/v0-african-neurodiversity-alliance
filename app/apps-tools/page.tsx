@@ -4,6 +4,8 @@ import { DiscoveredList } from "@/components/discovered-list"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Navigation } from "@/components/navigation"
+import { useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -76,7 +78,7 @@ function mapRow(row: AppToolRow): AppTool {
     category: row.category,
     type: row.type,
     platforms: row.platforms || [],
-    price: row.price || "Unknown",
+    price: row.price || "",
     url: row.url || "",
     countryOrigin: row.country_origin || "",
     features: row.features || [],
@@ -86,40 +88,29 @@ function mapRow(row: AppToolRow): AppTool {
   }
 }
 
-const categoryMeta: Record<string, { name: string; description: string; icon: typeof Smartphone; color: string }> = {
+// Names and descriptions are in lib/i18n/messages/apps.ts (apps.cat.<key>.name / .desc).
+const categoryMeta: Record<string, { icon: typeof Smartphone; color: string }> = {
   communication: {
-    name: "Communication",
-    description: "Apps to support verbal and non-verbal communication",
     icon: MessageSquare,
     color: "bg-primary/10 text-primary",
   },
   learning: {
-    name: "Learning & Education",
-    description: "Educational tools and learning support apps",
     icon: BookOpen,
     color: "bg-terracotta/10 text-terracotta",
   },
   sensory: {
-    name: "Sensory Support",
-    description: "Tools for sensory processing and regulation",
     icon: Eye,
     color: "bg-terracotta/10 text-terracotta",
   },
   organization: {
-    name: "Organization & Planning",
-    description: "Time management and organizational tools",
     icon: Calendar,
     color: "bg-primary/10 text-primary",
   },
   social: {
-    name: "Social Skills",
-    description: "Apps to develop social interaction skills",
     icon: Heart,
     color: "bg-secondary text-secondary-foreground",
   },
   wellness: {
-    name: "Mental Wellness",
-    description: "Mindfulness, relaxation, and emotional regulation",
     icon: Smartphone,
     color: "bg-secondary text-secondary-foreground",
   },
@@ -139,6 +130,11 @@ const emptySubmission = {
 }
 
 export default function AppsToolsPage() {
+  const tr = useT()
+  const catName = (key: string) => (categoryMeta[key] ? tr(`apps.cat.${key}.name` as MessageKey) : key)
+  const [titleBefore, titleAfter] = tr("apps.title").split("{nd}")
+  const [noAppsBefore, noAppsAfter] = tr("apps.noApps").split("{link}")
+  const [noTechBefore, noTechAfter] = tr("apps.noTech").split("{link}")
   const [items, setItems] = useState<AppTool[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
@@ -240,21 +236,20 @@ export default function AppsToolsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en">
+      <main id="main-content">
 
       {/* Hero Section */}
       <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
-              Community Directory
+              {tr("apps.badge")}
             </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold text-balance mb-6">
-              Apps & Tools for <span className="text-primary">Neurodivergent</span> Success
+              {titleBefore}<span className="text-primary">{tr("apps.titleHighlight")}</span>{titleAfter}
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto">
-              Discover apps and assistive technologies, from Africa and around the world, that support
-              neurodivergent individuals in communication, learning, organization, and daily life.
+              {tr("apps.intro")}
             </p>
           </div>
         </div>
@@ -267,7 +262,7 @@ export default function AppsToolsPage() {
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search apps, tools, features..."
+                placeholder={tr("apps.searchPlaceholder")}
                 className="pl-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -275,24 +270,24 @@ export default function AppsToolsPage() {
             </div>
             <div className="flex gap-2">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-[160px]" aria-label="Category">
-                  <SelectValue placeholder="Category" />
+                <SelectTrigger className="w-[160px]" aria-label={tr("apps.category")}>
+                  <SelectValue placeholder={tr("apps.category")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {Object.entries(categoryMeta).map(([key, meta]) => (
+                  <SelectItem value="all">{tr("apps.allCategories")}</SelectItem>
+                  {Object.keys(categoryMeta).map((key) => (
                     <SelectItem key={key} value={key}>
-                      {meta.name}
+                      {catName(key)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={selectedPlatform} onValueChange={setSelectedPlatform}>
-                <SelectTrigger className="w-[120px]" aria-label="Platform">
-                  <SelectValue placeholder="Platform" />
+                <SelectTrigger className="w-[120px]" aria-label={tr("apps.platform")}>
+                  <SelectValue placeholder={tr("apps.platform")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Platforms</SelectItem>
+                  <SelectItem value="all">{tr("apps.allPlatforms")}</SelectItem>
                   <SelectItem value="ios">iOS</SelectItem>
                   <SelectItem value="android">Android</SelectItem>
                   <SelectItem value="web">Web</SelectItem>
@@ -307,9 +302,9 @@ export default function AppsToolsPage() {
       <section className="py-12 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Explore by Category</h2>
+            <h2 className="text-3xl font-bold mb-4">{tr("apps.exploreTitle")}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Find the right tools for specific needs and challenges
+              {tr("apps.exploreText")}
             </p>
           </div>
 
@@ -320,12 +315,12 @@ export default function AppsToolsPage() {
                   <div className={`w-12 h-12 rounded-lg flex items-center justify-center mb-4 ${meta.color}`}>
                     <meta.icon className="h-6 w-6" />
                   </div>
-                  <CardTitle className="group-hover:text-primary transition-colors">{meta.name}</CardTitle>
-                  <CardDescription>{meta.description}</CardDescription>
+                  <CardTitle className="group-hover:text-primary transition-colors">{catName(key)}</CardTitle>
+                  <CardDescription>{tr(`apps.cat.${key}.desc` as MessageKey)}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <Badge variant="secondary">{categoryCounts[key] || 0} apps</Badge>
+                    <Badge variant="secondary">{tr("apps.count", { n: categoryCounts[key] || 0 })}</Badge>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -335,7 +330,7 @@ export default function AppsToolsPage() {
                         setSelectedCategory(key)
                       }}
                     >
-                      Explore
+                      {tr("apps.explore")}
                     </Button>
                   </div>
                 </CardContent>
@@ -350,28 +345,28 @@ export default function AppsToolsPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto mb-8">
-              <TabsTrigger value="apps">Mobile Apps</TabsTrigger>
-              <TabsTrigger value="assistive_tech">Assistive Tech</TabsTrigger>
+              <TabsTrigger value="apps">{tr("apps.tabApps")}</TabsTrigger>
+              <TabsTrigger value="assistive_tech">{tr("apps.tabTech")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="apps" className="space-y-8">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-4">Apps</h2>
+                <h2 className="text-3xl font-bold mb-4">{tr("apps.appsTitle")}</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Real apps from Africa and around the world, rated by the community
+                  {tr("apps.appsText")}
                 </p>
               </div>
 
               {loading ? (
-                <p className="text-center text-muted-foreground">Loading...</p>
+                <p className="text-center text-muted-foreground">{tr("apps.loading")}</p>
               ) : filtered.length === 0 ? (
                 <Card>
                   <CardContent className="p-12 text-center text-muted-foreground">
-                    No apps found for this filter yet. Be the first to{" "}
+                    {noAppsBefore}
                     <button className="underline" onClick={() => setSubmitOpen(true)}>
-                      submit one
+                      {tr("apps.submitOne")}
                     </button>
-                    .
+                    {noAppsAfter}
                   </CardContent>
                 </Card>
               ) : (
@@ -391,11 +386,11 @@ export default function AppsToolsPage() {
                             </div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <Badge variant="outline" className="text-xs">
-                                {categoryMeta[app.category]?.name || app.category}
+                                {catName(app.category)}
                               </Badge>
                               {app.verified && (
                                 <Badge variant="secondary" className="text-xs">
-                                  Verified
+                                  {tr("dir.verified")}
                                 </Badge>
                               )}
                               {app.countryOrigin && (
@@ -427,7 +422,7 @@ export default function AppsToolsPage() {
                                 setRatingComment("")
                               }}
                             >
-                              {ratedIds.has(app.id) ? "Thanks for rating" : "Rate"}
+                              {ratedIds.has(app.id) ? tr("dir.thanksRating") : tr("dir.rate")}
                             </Button>
                           </div>
 
@@ -439,7 +434,7 @@ export default function AppsToolsPage() {
                             ))}
                           </div>
 
-                          {app.developer && <div className="text-sm text-muted-foreground">Developer: {app.developer}</div>}
+                          {app.developer && <div className="text-sm text-muted-foreground">{tr("apps.developer", { name: app.developer })}</div>}
 
                           {app.features.length > 0 && (
                             <div className="flex flex-wrap gap-1">
@@ -452,15 +447,15 @@ export default function AppsToolsPage() {
                           )}
 
                           <div className="flex items-center justify-between pt-2 border-t">
-                            <div className="text-lg font-bold text-primary">{app.price}</div>
+                            <div className="text-lg font-bold text-primary">{app.price || tr("apps.priceUnknown")}</div>
                             <Button size="sm" disabled={!app.url} asChild={Boolean(app.url)}>
                               {app.url ? (
                                 <a href={app.url} target="_blank" rel="noopener noreferrer">
                                   <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                                  View
+                                  {tr("apps.view")}
                                 </a>
                               ) : (
-                                <span>View</span>
+                                <span>{tr("apps.view")}</span>
                               )}
                             </Button>
                           </div>
@@ -474,22 +469,22 @@ export default function AppsToolsPage() {
 
             <TabsContent value="assistive_tech" className="space-y-8">
               <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold mb-4">Assistive Technology</h2>
+                <h2 className="text-3xl font-bold mb-4">{tr("apps.techTitle")}</h2>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Physical tools and devices to support daily living and learning
+                  {tr("apps.techText")}
                 </p>
               </div>
 
               {loading ? (
-                <p className="text-center text-muted-foreground">Loading...</p>
+                <p className="text-center text-muted-foreground">{tr("apps.loading")}</p>
               ) : filtered.length === 0 ? (
                 <Card>
                   <CardContent className="p-12 text-center text-muted-foreground">
-                    No assistive tech listed for this filter yet. Be the first to{" "}
+                    {noTechBefore}
                     <button className="underline" onClick={() => setSubmitOpen(true)}>
-                      submit one
+                      {tr("apps.submitOne")}
                     </button>
-                    .
+                    {noTechAfter}
                   </CardContent>
                 </Card>
               ) : (
@@ -498,7 +493,7 @@ export default function AppsToolsPage() {
                     <Card key={tech.id} className="group transition-colors">
                       <CardHeader>
                         <div className="flex items-start justify-between mb-2">
-                          <Badge variant="outline">{categoryMeta[tech.category]?.name || tech.category}</Badge>
+                          <Badge variant="outline">{catName(tech.category)}</Badge>
                           <div className="flex items-center gap-1">
                             <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                             <span className="text-sm font-medium">{tech.rating}</span>
@@ -512,11 +507,11 @@ export default function AppsToolsPage() {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-4">
-                          <div className="text-2xl font-bold text-primary">{tech.price}</div>
+                          <div className="text-2xl font-bold text-primary">{tech.price || tr("apps.priceUnknown")}</div>
 
                           {tech.features.length > 0 && (
                             <div>
-                              <h4 className="font-medium mb-2">Key Features:</h4>
+                              <h4 className="font-medium mb-2">{tr("apps.keyFeatures")}</h4>
                               <div className="flex flex-wrap gap-1">
                                 {tech.features.map((feature) => (
                                   <Badge key={feature} variant="secondary" className="text-xs">
@@ -535,10 +530,10 @@ export default function AppsToolsPage() {
                             >
                               {tech.url ? (
                                 <a href={tech.url} target="_blank" rel="noopener noreferrer">
-                                  Find Suppliers
+                                  {tr("apps.findSuppliers")}
                                 </a>
                               ) : (
-                                <span>Find Suppliers</span>
+                                <span>{tr("apps.findSuppliers")}</span>
                               )}
                             </Button>
                             <Button
@@ -550,7 +545,7 @@ export default function AppsToolsPage() {
                                 setRatingComment("")
                               }}
                             >
-                              {ratedIds.has(tech.id) ? "Rated" : "Rate"}
+                              {ratedIds.has(tech.id) ? tr("apps.rated") : tr("dir.rate")}
                             </Button>
                           </div>
                         </div>
@@ -568,9 +563,9 @@ export default function AppsToolsPage() {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Accessibility First</h2>
+            <h2 className="text-3xl font-bold mb-4">{tr("apps.a11yTitle")}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Entries in this directory are chosen for their real-world accessibility support
+              {tr("apps.a11yText")}
             </p>
           </div>
 
@@ -579,30 +574,30 @@ export default function AppsToolsPage() {
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <Eye className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold mb-2">Visual Support</h3>
-              <p className="text-sm text-muted-foreground">High contrast, large text, screen reader compatibility</p>
+              <h3 className="font-semibold mb-2">{tr("apps.visual")}</h3>
+              <p className="text-sm text-muted-foreground">{tr("apps.visualText")}</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-terracotta/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <MessageSquare className="h-6 w-6 text-terracotta" />
               </div>
-              <h3 className="font-semibold mb-2">Audio Features</h3>
-              <p className="text-sm text-muted-foreground">Voice output, sound control, audio descriptions</p>
+              <h3 className="font-semibold mb-2">{tr("apps.audio")}</h3>
+              <p className="text-sm text-muted-foreground">{tr("apps.audioText")}</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-terracotta/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <Wrench className="h-6 w-6 text-terracotta" />
               </div>
-              <h3 className="font-semibold mb-2">Motor Support</h3>
-              <p className="text-sm text-muted-foreground">Switch control, touch sensitivity, gesture alternatives</p>
+              <h3 className="font-semibold mb-2">{tr("apps.motor")}</h3>
+              <p className="text-sm text-muted-foreground">{tr("apps.motorText")}</p>
             </div>
             <div className="text-center">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <BookOpen className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold mb-2">Cognitive Support</h3>
+              <h3 className="font-semibold mb-2">{tr("apps.cognitive")}</h3>
               <p className="text-sm text-muted-foreground">
-                Simple interfaces, clear navigation, customizable settings
+                {tr("apps.cognitiveText")}
               </p>
             </div>
           </div>
@@ -615,10 +610,10 @@ export default function AppsToolsPage() {
       <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">
-            Can&apos;t Find What You&apos;re Looking For?
+            {tr("apps.cantFind")}
           </h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
-            Submit an app or tool that has helped you or your family.
+            {tr("apps.cantFindText")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
@@ -631,7 +626,7 @@ export default function AppsToolsPage() {
                 setSubmitOpen(true)
               }}
             >
-              Suggest an App or Tool
+              {tr("apps.suggest")}
             </Button>
           </div>
         </div>
@@ -643,26 +638,26 @@ export default function AppsToolsPage() {
           {submitDone ? (
             <>
               <DialogHeader>
-                <DialogTitle>Thank you!</DialogTitle>
+                <DialogTitle>{tr("dir.thanks")}</DialogTitle>
                 <DialogDescription>
-                  Your submission has been received and will be reviewed before being added to the directory.
+                  {tr("dir.thanksText")}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button onClick={() => setSubmitOpen(false)}>Close</Button>
+                <Button onClick={() => setSubmitOpen(false)}>{tr("dir.close")}</Button>
               </DialogFooter>
             </>
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle>Suggest an App or Tool</DialogTitle>
+                <DialogTitle>{tr("apps.suggest")}</DialogTitle>
                 <DialogDescription>
-                  Submissions are reviewed before being published to the directory.
+                  {tr("apps.suggestText")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="app-name">Name *</Label>
+                  <Label htmlFor="app-name">{tr("dir.nameRequired")}</Label>
                   <Input
                     id="app-name"
                     value={submission.name}
@@ -671,19 +666,19 @@ export default function AppsToolsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="app-type">Type</Label>
+                    <Label htmlFor="app-type">{tr("dir.type")}</Label>
                     <Select value={submission.type} onValueChange={(value) => setSubmission({ ...submission, type: value })}>
                       <SelectTrigger id="app-type">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="app">Mobile / Web App</SelectItem>
-                        <SelectItem value="assistive_tech">Assistive Tech</SelectItem>
+                        <SelectItem value="app">{tr("apps.typeApp")}</SelectItem>
+                        <SelectItem value="assistive_tech">{tr("apps.tabTech")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="app-category">Category</Label>
+                    <Label htmlFor="app-category">{tr("apps.category")}</Label>
                     <Select
                       value={submission.category}
                       onValueChange={(value) => setSubmission({ ...submission, category: value })}
@@ -692,9 +687,9 @@ export default function AppsToolsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {Object.entries(categoryMeta).map(([key, meta]) => (
+                        {Object.keys(categoryMeta).map((key) => (
                           <SelectItem key={key} value={key}>
-                            {meta.name}
+                            {catName(key)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -702,7 +697,7 @@ export default function AppsToolsPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="app-developer">Developer / Company</Label>
+                  <Label htmlFor="app-developer">{tr("apps.developerLabel")}</Label>
                   <Input
                     id="app-developer"
                     value={submission.developer}
@@ -710,7 +705,7 @@ export default function AppsToolsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="app-description">Description</Label>
+                  <Label htmlFor="app-description">{tr("dir.description")}</Label>
                   <Textarea
                     id="app-description"
                     value={submission.description}
@@ -719,7 +714,7 @@ export default function AppsToolsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="app-platforms">Platforms (comma-separated)</Label>
+                    <Label htmlFor="app-platforms">{tr("apps.platformsLabel")}</Label>
                     <Input
                       id="app-platforms"
                       placeholder="iOS, Android, Web"
@@ -728,17 +723,17 @@ export default function AppsToolsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="app-price">Price</Label>
+                    <Label htmlFor="app-price">{tr("apps.price")}</Label>
                     <Input
                       id="app-price"
-                      placeholder="Free, $9.99, etc."
+                      placeholder={tr("apps.pricePlaceholder")}
                       value={submission.price}
                       onChange={(e) => setSubmission({ ...submission, price: e.target.value })}
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="app-url">Official URL</Label>
+                  <Label htmlFor="app-url">{tr("apps.url")}</Label>
                   <Input
                     id="app-url"
                     value={submission.url}
@@ -746,7 +741,7 @@ export default function AppsToolsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="app-country">Country of origin (optional)</Label>
+                  <Label htmlFor="app-country">{tr("apps.countryOrigin")}</Label>
                   <Input
                     id="app-country"
                     value={submission.countryOrigin}
@@ -754,7 +749,7 @@ export default function AppsToolsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="app-your-email">Your email (optional, in case we have questions)</Label>
+                  <Label htmlFor="app-your-email">{tr("dir.yourEmail")}</Label>
                   <Input
                     id="app-your-email"
                     value={submission.submittedByEmail}
@@ -764,10 +759,10 @@ export default function AppsToolsPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
-                  Cancel
+                  {tr("dir.cancel")}
                 </Button>
                 <Button onClick={handleSubmit} disabled={submitting || !submission.name.trim()}>
-                  {submitting ? "Submitting..." : "Submit"}
+                  {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>
               </DialogFooter>
             </>
@@ -779,13 +774,13 @@ export default function AppsToolsPage() {
       <Dialog open={Boolean(ratingItem)} onOpenChange={(open) => !open && setRatingItem(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rate {ratingItem?.name}</DialogTitle>
-            <DialogDescription>Share your experience to help other families.</DialogDescription>
+            <DialogTitle>{tr("dir.rateName", { name: ratingItem?.name ?? "" })}</DialogTitle>
+            <DialogDescription>{tr("dir.shareExperience")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
+                <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={tr(n === 1 ? "dir.oneStar" : "dir.stars", { n })}>
                   <Star
                     className={`h-7 w-7 ${n <= ratingValue ? "fill-[var(--thread-gold)] text-[var(--thread-gold)]" : "text-muted-foreground"}`}
                   />
@@ -793,16 +788,16 @@ export default function AppsToolsPage() {
               ))}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="app-rating-comment">Comment (optional)</Label>
+              <Label htmlFor="app-rating-comment">{tr("dir.comment")}</Label>
               <Textarea id="app-rating-comment" value={ratingComment} onChange={(e) => setRatingComment(e.target.value)} />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRatingItem(null)}>
-              Cancel
+              {tr("dir.cancel")}
             </Button>
             <Button onClick={handleSubmitRating} disabled={ratingSubmitting || ratingValue < 1}>
-              {ratingSubmitting ? "Submitting..." : "Submit Rating"}
+              {ratingSubmitting ? tr("dir.submitting") : tr("dir.submitRating")}
             </Button>
           </DialogFooter>
         </DialogContent>

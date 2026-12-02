@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { RESEARCH_WINDOW_DAYS, TOPICS } from "@/lib/feeds"
+import { t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Feed tables change once a day; refresh at most every 5 minutes (Next 14
 // otherwise caches supabase-js fetches forever, see /news).
@@ -19,12 +21,16 @@ const PAGE_SIZE = 30
 
 type Params = { q?: string; scope?: string; topic?: string; year?: string; page?: string }
 
-function formatDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""
-}
+const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 export default async function ResearchLibraryPage(props: { searchParams: Promise<Params> }) {
   const searchParams = await props.searchParams;
+  const lang = await getSiteLanguage()
+  const tr = (key: MessageKey, vars?: Record<string, string | number>) => t(key, vars, lang)
+  // Topic names are stored and filtered in English; only the label is translated.
+  const topicLabel = (name: string) => (TOPICS.some((x) => x.name === name) ? tr(`news.topic.${name}` as MessageKey) : name)
+  const formatDate = (d: string | null) =>
+    d ? new Date(d).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" }) : ""
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
   const thisYear = new Date().getUTCFullYear()
@@ -61,15 +67,13 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en">
+      <main id="main-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
         <header className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">News &amp; Research</p>
-          <h1 className="text-4xl font-bold text-balance mb-3">Research library</h1>
+          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">{tr("news.title")}</p>
+          <h1 className="text-4xl font-bold text-balance mb-3">{tr("news.lib.title")}</h1>
           <p className="text-lg text-muted-foreground text-pretty">
-            Free-to-read papers from the last 5 years on autism, ADHD, dyslexia, dyspraxia, dyscalculia, Tourette&apos;s and
-            related conditions: everything with African-affiliated authors, plus reviews and trials on everyday topics from
-            around the world. New papers are added daily from{" "}
+            {tr("news.lib.intro")}{" "}
             <a href="https://europepmc.org/" target="_blank" rel="noopener noreferrer" className="underline">
               Europe PMC
             </a>
@@ -82,58 +86,58 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
           {topic && <input type="hidden" name="topic" value={topic} />}
           {year && <input type="hidden" name="year" value={year} />}
           <label htmlFor="research-q" className="sr-only">
-            Search paper titles
+            {tr("news.lib.searchLabel")}
           </label>
-          <Input id="research-q" name="q" defaultValue={q} placeholder="Search paper titles, e.g. sleep, school, Nigeria" />
-          <Button type="submit">Search</Button>
+          <Input id="research-q" name="q" defaultValue={q} placeholder={tr("news.lib.searchPlaceholder")} />
+          <Button type="submit">{tr("news.lib.search")}</Button>
         </form>
 
         <div className="space-y-3">
-          <nav aria-label="Filter by authors" className="flex flex-wrap gap-2">
+          <nav aria-label={tr("news.lib.filterAuthors")} className="flex flex-wrap gap-2">
             {[
-              { v: null, label: "All papers" },
-              { v: "africa", label: "African authors" },
-              { v: "global", label: "Worldwide reviews & trials" },
+              { v: null, label: tr("news.lib.allPapers") },
+              { v: "africa", label: tr("news.africanAuthors") },
+              { v: "global", label: tr("news.lib.worldReviews") },
             ].map((o) => (
-              <a key={o.label} href={link({ scope: o.v ?? undefined, page: undefined })} aria-current={scope === o.v ? "page" : undefined} className={chip(scope === o.v)}>
+              <a key={o.v ?? "all"} href={link({ scope: o.v ?? undefined, page: undefined })} aria-current={scope === o.v ? "page" : undefined} className={chip(scope === o.v)}>
                 {o.label}
               </a>
             ))}
           </nav>
-          <nav aria-label="Filter by topic" className="flex flex-wrap gap-2">
+          <nav aria-label={tr("news.lib.filterTopic")} className="flex flex-wrap gap-2">
             {[null, ...TOPICS.map((t) => t.name)].map((name) => (
               <a key={name ?? "all"} href={link({ topic: name ?? undefined, page: undefined })} aria-current={topic === name ? "page" : undefined} className={chip(topic === name)}>
-                {name ?? "All topics"}
+                {name ? topicLabel(name) : tr("news.allTopics")}
               </a>
             ))}
           </nav>
-          <nav aria-label="Filter by year" className="flex flex-wrap gap-2">
+          <nav aria-label={tr("news.lib.filterYear")} className="flex flex-wrap gap-2">
             {[null, ...years].map((y) => (
               <a key={y ?? "all"} href={link({ year: y ? String(y) : undefined, page: undefined })} aria-current={year === y ? "page" : undefined} className={chip(year === y)}>
-                {y ?? "All years"}
+                {y ?? tr("news.lib.allYears")}
               </a>
             ))}
           </nav>
         </div>
 
         {error ? (
-          <p className="rounded-md bg-muted p-4">The research library didn&apos;t load. Please try again in a moment.</p>
+          <p className="rounded-md bg-muted p-4">{tr("news.lib.loadError")}</p>
         ) : !papers?.length ? (
           <div className="rounded-lg border p-8 text-center space-y-3">
-            <p className="font-medium">No papers match these filters.</p>
+            <p className="font-medium">{tr("news.lib.noMatch")}</p>
             <Button variant="outline" asChild>
-              <Link href="/news/research">Clear filters</Link>
+              <Link href="/news/research">{tr("news.lib.clearFilters")}</Link>
             </Button>
           </div>
         ) : (
           <>
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {total.toLocaleString("en-GB")} paper{total === 1 ? "" : "s"} · page {page} of {pages}
+              {tr(total === 1 ? "news.lib.countOne" : "news.lib.count", { n: total.toLocaleString(LOCALES[lang]), page, pages })}
             </p>
             <ul className="divide-y rounded-lg border bg-card">
               {papers.map((r) => (
                 <li key={r.id} className="p-4">
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary break-words">
+                  <a href={r.url} lang="en" target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary break-words">
                     {r.title}
                   </a>
                   <p className="text-sm text-muted-foreground mt-1 break-words">
@@ -141,28 +145,28 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1">
                     <Badge variant="outline" className="text-xs">
-                      Open access · {r.scope === "africa" ? "African authors" : "Worldwide"}
+                      {tr("news.openAccess", { scope: tr(r.scope === "africa" ? "news.africanAuthors" : "news.worldwide") })}
                     </Badge>
-                    {r.topics?.map((t: string) => (
-                      <Badge key={t} variant="secondary" className="text-xs">
-                        {t}
+                    {r.topics?.map((topicName: string) => (
+                      <Badge key={topicName} variant="secondary" className="text-xs">
+                        {topicLabel(topicName)}
                       </Badge>
                     ))}
                   </div>
                 </li>
               ))}
             </ul>
-            <nav aria-label="Pages" className="flex items-center justify-between gap-4">
+            <nav aria-label={tr("news.lib.pages")} className="flex items-center justify-between gap-4">
               {page > 1 ? (
                 <Button variant="outline" asChild>
-                  <a href={link({ page: String(page - 1) })}>Previous</a>
+                  <a href={link({ page: String(page - 1) })}>{tr("news.lib.previous")}</a>
                 </Button>
               ) : (
                 <span />
               )}
               {page < pages && (
                 <Button variant="outline" asChild>
-                  <a href={link({ page: String(page + 1) })}>Next</a>
+                  <a href={link({ page: String(page + 1) })}>{tr("news.lib.next")}</a>
                 </Button>
               )}
             </nav>

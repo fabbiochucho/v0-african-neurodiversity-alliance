@@ -10,7 +10,10 @@ export function useSpeech() {
   const speak = (text: string) => {
     if (!supported) return
     window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+    // ponytail: questions are English only, so read them with an English voice; pass a language in when questions are translated.
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = "en"
+    window.speechSynthesis.speak(utterance)
   }
   return { supported, speak }
 }

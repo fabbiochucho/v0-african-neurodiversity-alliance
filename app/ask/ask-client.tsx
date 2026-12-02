@@ -5,8 +5,10 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { calmMessage } from "@/lib/calm"
 import { MAX_QUESTION_CHARS } from "@/lib/reviewed-answers"
+import { useT } from "@/components/language-provider"
 
 export function AskExpert({ question }: { question: string }) {
+  const tr = useT()
   const [text, setText] = useState(question)
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
   const [error, setError] = useState<string | null>(null)
@@ -23,12 +25,12 @@ export function AskExpert({ question }: { question: string }) {
         body: JSON.stringify({ question: text }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || "Something went wrong")
+      if (!res.ok) throw new Error(data.error || tr("ask.wentWrong"))
       setCrisis(typeof data.crisis === "string" ? data.crisis : null)
       setState("sent")
     } catch (err) {
       setState("idle")
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
     }
   }
 
@@ -36,15 +38,14 @@ export function AskExpert({ question }: { question: string }) {
     return (
       <div className="space-y-3">
       {crisis && (
-        <div role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
+        <div role="alert" lang="en" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
           {crisis}
         </div>
       )}
       <p role="status" className="text-sm">
-        Sent. An ANDA expert will reply, usually within a few working days. We&apos;ll email you when they do, and
-        you can read it under{" "}
+        {tr("ask.sentBefore")}{" "}
         <Link href="/ask/mine" className="text-primary underline">
-          your questions
+          {tr("ask.sentLink")}
         </Link>
         .
       </p>
@@ -55,7 +56,7 @@ export function AskExpert({ question }: { question: string }) {
   return (
     <form onSubmit={send} className="space-y-2">
       <label htmlFor="expert-q" className="text-sm font-medium">
-        Question for an expert
+        {tr("ask.expertLabel")}
       </label>
       <textarea
         id="expert-q"
@@ -66,8 +67,7 @@ export function AskExpert({ question }: { question: string }) {
         className="w-full px-3 py-2 border rounded-lg bg-background"
       />
       <p className="text-xs text-muted-foreground">
-        Add any detail that helps (an age range, the setting), but no names or health records. ANDA keeps your question
-        so an expert can answer it.
+        {tr("ask.expertHint")}
       </p>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -75,13 +75,14 @@ export function AskExpert({ question }: { question: string }) {
         </p>
       )}
       <Button type="submit" disabled={state === "sending" || text.trim().length < 5}>
-        Send to an expert
+        {tr("ask.send")}
       </Button>
     </form>
   )
 }
 
 export function AnswerFeedback({ id }: { id: string }) {
+  const tr = useT()
   const [sent, setSent] = useState(false)
 
   async function rate(helpful: boolean) {
@@ -93,15 +94,15 @@ export function AnswerFeedback({ id }: { id: string }) {
     }).catch(() => undefined)
   }
 
-  if (sent) return <p role="status" className="text-xs text-muted-foreground">Thank you.</p>
+  if (sent) return <p role="status" className="text-xs text-muted-foreground">{tr("ask.thanks")}</p>
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span className="text-muted-foreground">Did this help?</span>
+      <span className="text-muted-foreground">{tr("ask.helped")}</span>
       <Button type="button" size="sm" variant="outline" onClick={() => rate(true)}>
-        Yes
+        {tr("ask.yes")}
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => rate(false)}>
-        No
+        {tr("ask.no")}
       </Button>
     </div>
   )

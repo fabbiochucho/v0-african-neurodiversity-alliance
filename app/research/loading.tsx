@@ -5,7 +5,7 @@ export default function ResearchLoading() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en">
+      <main id="main-content">
 
       {/* Hero Section Skeleton */}
       <section className="page-hero py-16 lg:py-20">

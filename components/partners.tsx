@@ -1,4 +1,6 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // "Supported by" strip. Renders nothing until a partner row is published
 // (scripts/041), so it only appears once someone actually backs ANDA.
@@ -13,12 +15,13 @@ export async function Partners() {
     .order("sort_order")
     .order("name")
   if (!partners?.length) return null
+  const lang = await getSiteLanguage()
 
   return (
     <section aria-labelledby="partners-heading" className="py-16 border-t">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 id="partners-heading" className="text-center text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-8">
-          Supported by
+          {t("partners.heading", {}, lang)}
         </h2>
         <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
           {partners.map((p) => {
@@ -37,7 +40,7 @@ export async function Partners() {
                 ) : (
                   body
                 )}
-                {p.kind && <span className="text-xs text-muted-foreground">{p.kind}</span>}
+                {p.kind && <span lang="en" className="text-xs text-muted-foreground">{p.kind}</span>}
               </li>
             )
           })}

@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintButton } from "@/components/print-button"
+import { useT } from "@/components/language-provider"
 import { useSpeech } from "@/lib/use-speech"
 import { ADULT_QUESTIONS, AREAS, evaluateAdult, FREQ_OPTIONS, type Freq } from "@/lib/adult-check"
 
 // Everything stays in this page's memory: nothing is sent to ANDA or stored.
+// The statements, the answer buttons and the area names and text stay in English
+// (docs/TRANSLATIONS.md), marked lang="en"; only the page around them is translated.
 
 export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
+  const tr = useT()
   const [step, setStep] = useState<"intro" | "questions" | "result">("intro")
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, Freq>>({})
@@ -29,20 +33,13 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
     return (
       <div className="space-y-6">
         <h1 ref={heading} tabIndex={-1} className="text-4xl font-bold text-balance outline-none">
-          Could I be neurodivergent?
+          {tr("check.adult.title")}
         </h1>
-        <p className="text-muted-foreground">
-          A self-check for adults who were never assessed. Many people only start wondering in their 30s or 40s, often
-          when a child or relative is diagnosed. {ADULT_QUESTIONS.length} short statements about attention, social life,
-          senses, reading, numbers and movement. It takes about 7 minutes.
-        </p>
+        <p className="text-muted-foreground">{tr("check.adult.intro", { n: ADULT_QUESTIONS.length })}</p>
         <ul className="list-disc pl-5 text-sm space-y-1">
-          <li>This is not a diagnosis. Only a trained professional can assess you.</li>
-          <li>Your answers stay on this phone or computer. ANDA doesn&apos;t see or keep them.</li>
-          <li>
-            Answer for how things have usually been for you over the years, compared with people around you in your own
-            community, not on a good or bad day.
-          </li>
+          <li>{tr("check.adult.notDiagnosis")}</li>
+          <li>{tr("check.answersStay")}</li>
+          <li>{tr("check.adult.usualAnswer")}</li>
         </ul>
         <Button
           size="lg"
@@ -52,19 +49,16 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
             setStep("questions")
           }}
         >
-          Start
+          {tr("check.start")}
         </Button>
         <p className="text-sm">
-          Asking about a young child?{" "}
+          {tr("check.adult.childPrompt")}{" "}
           <Link href="/check" className="text-primary underline">
-            Use the early development check
+            {tr("check.useEarly")}
           </Link>
           .
         </p>
-        <p className="text-xs text-muted-foreground">
-          Written by ANDA in our own words, for adults in Africa and the global south. It covers the areas adult
-          assessments look at, but has not yet been tested in a research study.
-        </p>
+        <p className="text-xs text-muted-foreground">{tr("check.adult.about")}</p>
       </div>
     )
   }
@@ -73,24 +67,24 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
     return (
       <div className="space-y-6">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {index + 1} of {ADULT_QUESTIONS.length}
-          {q.childhood ? " · about your childhood" : ""}
+          {tr("check.adult.count", { n: index + 1, total: ADULT_QUESTIONS.length })}
+          {q.childhood ? ` · ${tr("check.adult.childhood")}` : ""}
         </p>
         <div className="h-2 rounded bg-secondary" aria-hidden="true">
           <div className="h-2 rounded bg-primary" style={{ width: `${(index / ADULT_QUESTIONS.length) * 100}%` }} />
         </div>
         <fieldset className="space-y-4">
           <legend>
-            <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-balance outline-none">
+            <h1 ref={heading} tabIndex={-1} lang="en" className="text-2xl font-semibold text-balance outline-none">
               {q.text}
             </h1>
           </legend>
           {supported && (
             <Button type="button" variant="outline" size="sm" onClick={() => speak(q.text)}>
-              Read aloud
+              {tr("check.readAloud")}
             </Button>
           )}
-          <div className="grid gap-3">
+          <div lang="en" className="grid gap-3">
             {FREQ_OPTIONS.map((o) => (
               <Button
                 key={o.value}
@@ -108,7 +102,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
         </fieldset>
         {index > 0 && (
           <Button type="button" variant="ghost" onClick={() => setIndex(index - 1)}>
-            Back
+            {tr("check.back")}
           </Button>
         )}
       </div>
@@ -121,16 +115,15 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
   return (
     <div className="space-y-6">
       <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold outline-none">
-        What your answers suggest
+        {tr("check.adult.resultTitle")}
       </h1>
 
       {result.wellbeing && (
         <section role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-5 space-y-2 text-sm">
-          <h2 className="text-lg font-semibold">{AREAS.wellbeing.label}</h2>
-          <p>{AREAS.wellbeing.explore}</p>
+          <h2 lang="en" className="text-lg font-semibold">{AREAS.wellbeing.label}</h2>
+          <p lang="en">{AREAS.wellbeing.explore}</p>
           <p>
-            If you have thoughts of harming yourself, please contact someone now: a trusted person, your local emergency
-            number, or a free crisis line for your country at{" "}
+            {tr("check.adult.crisis")}{" "}
             <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">
               findahelpline.com
             </a>
@@ -142,59 +135,46 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
       {areas.length > 0 ? (
         <section className="space-y-4">
           <p>
-            These areas are <strong>worth exploring with a professional</strong>. That is not a diagnosis: many things
-            can explain the same experiences, and it is common for more than one area to show up together.
+            {tr("check.adult.exploreBefore")} <strong>{tr("check.adult.exploreStrong")}</strong>. {tr("check.adult.exploreAfter")}
           </p>
           {areas.map((a) => (
             <div key={a} className="rounded-lg border p-4 space-y-1">
-              <h2 className="text-lg font-semibold">{AREAS[a].label}</h2>
-              <p className="text-sm">{AREAS[a].explore}</p>
+              <h2 lang="en" className="text-lg font-semibold">{AREAS[a].label}</h2>
+              <p lang="en" className="text-sm">{AREAS[a].explore}</p>
               <p className="text-xs text-muted-foreground">
-                You answered &quot;often&quot; or &quot;very often&quot; to {result.counts[a].present} of {result.counts[a].asked}.
+                {tr("check.adult.answeredOften", { present: result.counts[a].present, asked: result.counts[a].asked })}
               </p>
             </div>
           ))}
         </section>
       ) : (
         <section className="rounded-lg border p-5 space-y-2">
-          <h2 className="text-lg font-semibold">No area stood out strongly</h2>
-          <p className="text-sm">
-            Your answers don&apos;t point strongly to any one area. Self-checks miss things, though: if you have long
-            wondered about yourself, your own sense of it matters, and you can still ask for an assessment.
-          </p>
+          <h2 className="text-lg font-semibold">{tr("check.adult.noneTitle")}</h2>
+          <p className="text-sm">{tr("check.adult.noneText")}</p>
         </section>
       )}
 
       <section className="space-y-2 text-sm">
-        <h2 className="text-lg font-semibold">If you want an assessment</h2>
+        <h2 className="text-lg font-semibold">{tr("check.adult.assessTitle")}</h2>
         <ul className="list-disc pl-5 space-y-1">
-          <li>
-            Ask a doctor for a referral to a psychiatrist or clinical psychologist who assesses adults (for reading or
-            numbers, an educational psychologist).
-          </li>
-          <li>
-            Bring examples from your childhood and your life now, school reports if you have them, and if possible
-            someone who knew you as a child, such as a parent, older sibling or aunt.
-          </li>
-          <li>
-            A diagnosis can help you understand yourself, get adjustments at work or in study, and find others like you.
-            Whether to seek one is your choice.
-          </li>
+          <li>{tr("check.adult.referral")}</li>
+          <li>{tr("check.adult.bring")}</li>
+          <li>{tr("check.adult.choice")}</li>
           <li>
             <Link href="/directory" className="text-primary underline">
-              Find Support
+              {tr("nav.findSupport")}
             </Link>{" "}
-            lists verified services by country, and{" "}
+            {tr("check.adult.listsAnd")}{" "}
             <Link href={`/ask?q=${encodeURIComponent("Can adults be diagnosed with autism or ADHD?")}`} className="text-primary underline">
-              ANDA&apos;s answer on adult diagnosis
+              {tr("check.adult.answerLink")}
             </Link>{" "}
-            explains more.
+            {tr("check.adult.explainsMore")}
           </li>
           {neuRafikiUrl && (
             <li>
-              For a longer, more detailed self-assessment, try{" "}
+              {tr("check.adult.longerBefore")}{" "}
               <a href={neuRafikiUrl} className="text-primary underline">
-                NeuRafiki&apos;s adult assessment
+                {tr("check.adult.neuRafikiLink")}
               </a>
               .
             </li>
@@ -203,9 +183,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
         <PrintButton />
       </section>
 
-      <p className="text-xs text-muted-foreground">
-        General information, not a diagnosis. This check hasn&apos;t yet been tested in a research study.
-      </p>
+      <p className="text-xs text-muted-foreground">{tr("check.adult.disclaimer")}</p>
       <Button
         type="button"
         variant="outline"
@@ -216,7 +194,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
           setIndex(0)
         }}
       >
-        Start again
+        {tr("check.startAgain")}
       </Button>
     </div>
   )

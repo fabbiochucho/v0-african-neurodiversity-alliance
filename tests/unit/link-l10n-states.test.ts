@@ -87,7 +87,8 @@ describe("calm states (brief §55-56)", () => {
 
   it("has calm error, not-found and global-error pages, and the dashboard empty state", () => {
     for (const f of ["app/error.tsx", "app/not-found.tsx", "app/global-error.tsx", "components/empty-state.tsx"]) expect(existsSync(f), f).toBe(true)
-    expect(readFileSync("app/error.tsx", "utf8")).toContain("Your information is still here. Try again.")
+    expect(readFileSync("app/error.tsx", "utf8")).toContain('tr("error.body")')
+    expect(t("error.body")).toBe("Your information is still here. Try again.")
     const dash = readFileSync("app/dashboard/page.tsx", "utf8")
     for (const s of ['t("dashboard.empty.title")', "Create Support Profile", "Add existing assessment", "Start NeuraFiki Assessment"]) expect(dash).toContain(s)
     expect(t("dashboard.empty.title")).toBe("Your journey starts here.")

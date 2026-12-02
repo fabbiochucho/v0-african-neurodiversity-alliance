@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ExternalLink } from "lucide-react"
+import { useLang, useT } from "@/components/language-provider"
 
 interface Row {
   id: string
@@ -20,38 +21,28 @@ interface Row {
 const PAGE = 12
 
 const COPY = {
-  book: {
-    heading: "Books from the last 10 years",
-    note: "Found automatically each week from Open Library. Not reviewed or endorsed by ANDA, so check a book suits your family before buying.",
-    date: (d: string) => `Published ${d.slice(0, 4)}`,
-    action: "View on Open Library",
-  },
-  story: {
-    heading: "Story books for children",
-    note: "Stories with autistic, ADHD, dyslexic and other neurodivergent characters, published in the last 10 years. Found automatically each week from Open Library and not reviewed by ANDA, so read a sample before sharing with your child.",
-    date: (d: string) => `Published ${d.slice(0, 4)}`,
-    action: "View on Open Library",
-  },
-  video: {
-    heading: "Cartoons and animations",
-    note: "Animated shows with neurodivergent characters, and short animations that explain autism, ADHD and dyslexia. A hand-checked list; where to watch varies by country.",
-    date: (d: string) => d.slice(0, 4),
-    action: "Find out more",
-  },
-  app: {
-    heading: "More apps, updated in the last 5 years",
-    note: "Found automatically each week from the App Store. Not reviewed or endorsed by ANDA, so check an app's privacy and in-app purchases before installing.",
-    date: (d: string) => `Updated ${new Date(d).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`,
-    action: "View in the App Store",
-  },
+  book: { heading: "news.discovered.book.heading", note: "news.discovered.book.note", action: "news.discovered.viewOpenLibrary" },
+  story: { heading: "news.discovered.story.heading", note: "news.discovered.story.note", action: "news.discovered.viewOpenLibrary" },
+  video: { heading: "news.discovered.video.heading", note: "news.discovered.video.note", action: "news.discovered.findOutMore" },
+  app: { heading: "news.discovered.app.heading", note: "news.discovered.app.note", action: "news.discovered.viewAppStore" },
 } as const
+
+const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 // Books and apps from public.discovered_resources (scripts/047), newest first.
 export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
+  const tr = useT()
+  const lang = useLang()
   const [rows, setRows] = useState<Row[]>([])
   const [state, setState] = useState<"loading" | "ready" | "error">("loading")
   const [hasMore, setHasMore] = useState(false)
   const copy = COPY[kind]
+  const date = (d: string) =>
+    kind === "video"
+      ? d.slice(0, 4)
+      : kind === "app"
+        ? tr("news.discovered.updated", { date: new Date(d).toLocaleDateString(LOCALES[lang], { month: "short", year: "numeric" }) })
+        : tr("news.discovered.published", { year: d.slice(0, 4) })
 
   async function load(offset: number) {
     const { data, error } = await createClient()
@@ -82,9 +73,9 @@ export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
     <section aria-labelledby={`discovered-${kind}`} className="py-12 border-t">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 id={`discovered-${kind}`} className="text-2xl font-semibold mb-2">
-          {copy.heading}
+          {tr(copy.heading)}
         </h2>
-        <p className="text-sm text-muted-foreground mb-6 max-w-3xl">{copy.note}</p>
+        <p className="text-sm text-muted-foreground mb-6 max-w-3xl">{tr(copy.note)}</p>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((r) => (
             <li key={r.id}>
@@ -102,19 +93,19 @@ export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
                     <div aria-hidden="true" className={`shrink-0 bg-muted ${kind === "app" ? "h-16 w-16 rounded-xl" : "h-24 w-16 rounded"}`} />
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <h3 className="font-medium leading-snug break-words">{r.title}</h3>
+                    <h3 lang="en" className="font-medium leading-snug break-words">{r.title}</h3>
                     {r.creator && <p className="text-sm text-muted-foreground truncate">{r.creator}</p>}
                     <p className="text-xs text-muted-foreground">
-                      {[r.published_on ? copy.date(r.published_on) : null, r.price].filter(Boolean).join(" · ")}
+                      {[r.published_on ? date(r.published_on) : null, r.price].filter(Boolean).join(" · ")}
                     </p>
-                    {r.description && <p className="text-xs text-muted-foreground line-clamp-2">{r.description}</p>}
+                    {r.description && <p lang="en" className="text-xs text-muted-foreground line-clamp-2">{r.description}</p>}
                     <a
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-sm text-primary underline"
                     >
-                      {copy.action}
+                      {tr(copy.action)}
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </div>
@@ -126,7 +117,7 @@ export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
         {hasMore && (
           <div className="mt-6 text-center">
             <Button variant="outline" onClick={() => load(rows.length)}>
-              Show more
+              {tr("news.discovered.showMore")}
             </Button>
           </div>
         )}
