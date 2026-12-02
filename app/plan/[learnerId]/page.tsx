@@ -8,6 +8,7 @@ import { loadPlan } from "@/lib/plan-data"
 import { firstOpenStep } from "@/lib/iep-plan"
 import { PlanFlow } from "./plan-flow"
 import { termsFor } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // The full IEP (brief §18-19): a 12-step conversational flow that starts
 // at the first thing we don't already know.
@@ -20,6 +21,7 @@ export default async function PlanPage(props: { params: Promise<{ learnerId: str
   if (!user) redirect(`/auth/login?redirectTo=/plan/${params.learnerId}`)
 
   const plan = await loadPlan(supabase, params.learnerId, user.id)
+  const lang = await getSiteLanguage()
   if (!plan) notFound()
 
   const [entitlement, { data: consentEvents }] = await Promise.all([
@@ -50,8 +52,8 @@ export default async function PlanPage(props: { params: Promise<{ learnerId: str
       <Navigation />
       <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <PlanFlow plan={JSON.parse(JSON.stringify(plan))} facts={facts} startAt={firstOpenStep(facts)} ai={ai}
-          planLabel={termsFor(plan.learner.education_context).planShort}
-          disclaimer={termsFor(plan.learner.education_context).disclaimer}
+          planLabel={termsFor(plan.learner.education_context, lang).planShort}
+          disclaimer={termsFor(plan.learner.education_context, lang).disclaimer}
         />
       </main>
     </div>

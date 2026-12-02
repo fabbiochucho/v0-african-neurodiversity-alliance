@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import type { SupportTeamMember } from "@/lib/support-team"
 import { calmMessage } from "@/lib/calm"
+import { useT } from "@/components/language-provider"
 
 /** Resend pending invites, or remove this person from every team they're on. */
 export function StaffActions({ memberships }: { memberships: SupportTeamMember[] }) {
+  const tr = useT()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -16,7 +18,7 @@ export function StaffActions({ memberships }: { memberships: SupportTeamMember[]
   async function call(url: string, init: RequestInit) {
     const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init })
     const data = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(data.error || "Something went wrong")
+    if (!res.ok) throw new Error(data.error || tr("ask.wentWrong"))
     return data
   }
 
@@ -47,12 +49,12 @@ export function StaffActions({ memberships }: { memberships: SupportTeamMember[]
                   pending.map((m) => call(`/api/team/${m.id}`, { method: "POST", body: JSON.stringify({ action: "resend" }) })),
                 )
                 return results.every((r) => r.emailSent)
-                  ? "Invitation re-sent."
-                  : "Email isn't set up, so nothing was sent. Re-send from the learner's journey page to get a link to share."
+                  ? tr("teamdash.resent")
+                  : tr("teamdash.noEmail")
               })
             }
           >
-            Resend invite
+            {tr("teamdash.resend")}
           </Button>
         )}
         <Button
@@ -62,11 +64,11 @@ export function StaffActions({ memberships }: { memberships: SupportTeamMember[]
           onClick={() =>
             run(async () => {
               await Promise.all(memberships.map((m) => call(`/api/team/${m.id}`, { method: "DELETE" })))
-              return "Removed."
+              return tr("teamdash.removed")
             })
           }
         >
-          Remove from all teams
+          {tr("teamdash.removeAll")}
         </Button>
       </div>
       {message && (

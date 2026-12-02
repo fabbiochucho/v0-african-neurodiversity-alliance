@@ -102,5 +102,6 @@ export function isEducationContext(v: unknown): v is EducationContext {
 
 export function termsFor(context: unknown, lang = "en"): Terms {
   const terms = PLAN_TERMS[isEducationContext(context) ? context : "other"]
-  return { ...terms, disclaimer: t("plan.disclaimer", { plan: terms.planShort }, lang) }
+  const planShort = t("plan.short", {}, lang)
+  return { ...terms, planShort, disclaimer: t("plan.disclaimer", { plan: planShort }, lang) }
 }

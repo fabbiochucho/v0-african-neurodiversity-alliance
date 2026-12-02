@@ -25,6 +25,7 @@ import * as misc from "./messages/misc"
 export const en = {
   "plan.disclaimer":
     "This {plan} is a planning and tracking tool. It isn't a legal document and doesn't replace your school's or education authority's official plan or process.",
+  "plan.short": "Support Plan",
   "plan.fullPlan": "Full {plan}",
   "plan.title": "{name}'s {plan}",
   "plan.quarterlyReview": "Quarterly {plan} review",

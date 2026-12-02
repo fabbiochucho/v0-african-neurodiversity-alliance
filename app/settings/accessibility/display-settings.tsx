@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 import {
   applyPreferences,
   DEFAULT_PREFERENCES,
@@ -12,15 +14,8 @@ import {
   type Preferences,
 } from "@/lib/preferences"
 
-const LABELS: Record<PreferenceKey, { title: string; hint: string }> = {
-  visual: { title: "Visual mode", hint: "Calm removes decorative patterns and softens colour." },
-  motion: { title: "Motion", hint: "Reduced turns off animations and smooth scrolling." },
-  text: { title: "Text size", hint: "Makes all text larger." },
-  contrast: { title: "Contrast", hint: "High contrast meets WCAG AAA for body text." },
-  density: { title: "Spacing", hint: "More or less space between things." },
-}
-
 export function DisplaySettings() {
+  const tr = useT()
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES)
   const [status, setStatus] = useState<string>("")
 
@@ -44,19 +39,19 @@ export function DisplaySettings() {
     const res = await fetch("/api/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) }).catch(
       () => null,
     )
-    setStatus(res?.ok ? "Saved to your account and this browser." : "Saved in this browser.")
+    setStatus(res?.ok ? tr("settings.display.savedBoth") : tr("settings.display.savedBrowser"))
   }
 
   return (
     <div className="space-y-6">
       <fieldset className="space-y-2">
-        <legend className="font-semibold">Light or dark</legend>
+        <legend className="font-semibold">{tr("settings.display.lightDark")}</legend>
         <ThemeToggle />
       </fieldset>
       {(Object.keys(PREFERENCE_OPTIONS) as PreferenceKey[]).map((key) => (
         <fieldset key={key} className="space-y-2">
-          <legend className="font-semibold">{LABELS[key].title}</legend>
-          <p className="text-sm text-muted-foreground">{LABELS[key].hint}</p>
+          <legend className="font-semibold">{tr(`settings.display.${key}.title`)}</legend>
+          <p className="text-sm text-muted-foreground">{tr(`settings.display.${key}.hint`)}</p>
           <div className="flex flex-wrap gap-2">
             {PREFERENCE_OPTIONS[key].map((o) => (
               <label
@@ -73,7 +68,7 @@ export function DisplaySettings() {
                   onChange={() => update(key, o.value)}
                   className="sr-only"
                 />
-                {o.label}
+                {tr(`settings.display.opt.${o.value}` as MessageKey)}
               </label>
             ))}
           </div>

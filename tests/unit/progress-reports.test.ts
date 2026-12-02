@@ -32,7 +32,8 @@ describe("progress status rules (brief §21)", () => {
   })
   it("no red/green KPI styling on the status chip", () => {
     const page = readFileSync("app/journey/[learnerId]/page.tsx", "utf8")
-    const chip = page.slice(page.indexOf("PROGRESS_STATUS_LABELS[status.status]") - 250, page.indexOf("PROGRESS_STATUS_LABELS[status.status]"))
+    const chip = page.slice(page.indexOf("journey.status.${status.status}") - 300, page.indexOf("journey.status.${status.status}"))
+    expect(chip.length).toBe(300)
     expect(chip).not.toMatch(/(red|green|destructive|emerald|rose)-/)
   })
 })

@@ -6,10 +6,11 @@ import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { PrintButton } from "@/components/print-button"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { loadJourneys } from "@/lib/journey-data"
-import { buildReport, FINDING_SOURCE_LABELS, REPORT_TITLES, type ReportKind } from "@/lib/report-builder"
-import { PROGRESS_STATUS_LABELS, PROGRESS_STATUS_RULES, type ProgressStatus } from "@/lib/progress-status"
+import { buildReport, REPORT_TITLES, type ReportKind } from "@/lib/report-builder"
+import { PROGRESS_STATUS_RULES, type ProgressStatus } from "@/lib/progress-status"
 import { logAudit } from "@/lib/audit"
-import { t, termsFor } from "@/lib/i18n"
+import { t, termsFor, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import type { LearnerProfile } from "@/lib/types/iep"
 
 const KINDS: ReportKind[] = ["weekly", "monthly", "quarterly", "changes"]
@@ -24,6 +25,7 @@ export default async function ReportPage(
   const searchParams = await props.searchParams;
   const params = await props.params;
   const supabase = await createClient()
+  const lang = await getSiteLanguage()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -55,9 +57,9 @@ export default async function ReportPage(
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
         <header className="space-y-3 print:hidden">
           <Link href={`/journey/${learner.id}`} className="text-primary hover:underline text-sm">
-            Back to {learner.name}&apos;s journey
+            {t("journey.back", { name: learner.name }, lang)}
           </Link>
-          <nav aria-label="Report type" className="flex flex-wrap gap-2 text-sm">
+          <nav aria-label={t("journey.report.type", {}, lang)} className="flex flex-wrap gap-2 text-sm">
             {KINDS.map((k) => (
               <Link
                 key={k}
@@ -65,7 +67,7 @@ export default async function ReportPage(
                 aria-current={k === kind ? "page" : undefined}
                 className={`rounded-md border px-3 py-1 ${k === kind ? "border-primary bg-primary/10 font-medium" : ""}`}
               >
-                {REPORT_TITLES[k]}
+                {t(`journey.report.${k}` as MessageKey, {}, lang)}
               </Link>
             ))}
           </nav>
@@ -73,27 +75,37 @@ export default async function ReportPage(
             <form className="flex flex-wrap items-end gap-3 text-sm">
               <input type="hidden" name="kind" value="changes" />
               <label className="space-y-1">
-                <span className="block font-medium">From</span>
+                <span className="block font-medium">{t("journey.from", {}, lang)}</span>
                 <input type="date" name="from" defaultValue={from} max={today} className="px-3 py-2 border rounded-lg bg-background" />
               </label>
               <label className="space-y-1">
-                <span className="block font-medium">To</span>
+                <span className="block font-medium">{t("journey.to", {}, lang)}</span>
                 <input type="date" name="to" defaultValue={to} max={today} className="px-3 py-2 border rounded-lg bg-background" />
               </label>
               <button type="submit" className="rounded-md border px-3 py-2">
-                Compare
+                {t("journey.compare", {}, lang)}
               </button>
             </form>
           )}
         </header>
 
         {!report ? (
-          <UpgradePrompt message="Monthly, quarterly and What changed? reports are part of Premium." requiredTier={FEATURE_MIN_TIER.reports} />
+          <UpgradePrompt message={t("journey.report.upgrade", {}, lang)} requiredTier={FEATURE_MIN_TIER.reports} />
         ) : (
           <article className="space-y-6">
             <header>
               <h1 className="text-3xl font-bold">
-                {kind === "quarterly" ? t("plan.quarterlyReview", { plan: termsFor(learner.education_context).planShort }) : report.title}: {learner.name}
+                {t(
+                  "journey.report.heading",
+                  {
+                    title:
+                      kind === "quarterly"
+                        ? t("plan.quarterlyReview", { plan: termsFor(learner.education_context, lang).planShort }, lang)
+                        : t(`journey.report.${kind}` as MessageKey, {}, lang),
+                    name: learner.name,
+                  },
+                  lang,
+                )}
               </h1>
               <p className="text-muted-foreground">{report.period}</p>
             </header>
@@ -103,7 +115,7 @@ export default async function ReportPage(
                 <ul className="space-y-2">
                   {s.findings.map((f, i) => (
                     <li key={i} className="text-sm">
-                      <span className="mr-2 rounded-full border px-2 py-0.5 text-xs">{FINDING_SOURCE_LABELS[f.source]}</span>
+                      <span className="mr-2 rounded-full border px-2 py-0.5 text-xs">{t(`journey.source.${f.source}` as MessageKey, {}, lang)}</span>
                       {f.text}
                     </li>
                   ))}
@@ -111,17 +123,17 @@ export default async function ReportPage(
               </section>
             ))}
             <details className="text-sm print:hidden">
-              <summary className="cursor-pointer">How progress words are decided</summary>
+              <summary className="cursor-pointer">{t("journey.report.howDecided", {}, lang)}</summary>
               <dl className="mt-2 space-y-1">
                 {(Object.keys(PROGRESS_STATUS_RULES) as ProgressStatus[]).map((s) => (
                   <div key={s}>
-                    <dt className="inline font-medium">{PROGRESS_STATUS_LABELS[s]}: </dt>
-                    <dd className="inline text-muted-foreground">{PROGRESS_STATUS_RULES[s]}</dd>
+                    <dt className="inline font-medium">{t(`journey.status.${s}` as MessageKey, {}, lang)}: </dt>
+                    <dd className="inline text-muted-foreground">{t(`journey.statusRule.${s}` as MessageKey, {}, lang)}</dd>
                   </div>
                 ))}
               </dl>
               <p className="mt-2 text-muted-foreground">
-                Numbers are shown only for goals measured by a rating or a count. Other goals are described in words.
+                {t("journey.report.numbersNote", {}, lang)}
               </p>
             </details>
             <PrintButton />

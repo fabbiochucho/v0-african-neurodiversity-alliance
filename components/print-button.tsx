@@ -1,11 +1,13 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { useT } from "@/components/language-provider"
 
 export function PrintButton() {
+  const tr = useT()
   return (
     <Button variant="outline" className="print:hidden" onClick={() => window.print()}>
-      Print or save as PDF
+      {tr("journey.print")}
     </Button>
   )
 }

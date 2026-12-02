@@ -6,6 +6,8 @@ import { getEntitlement } from "@/lib/entitlements"
 import { isFederationEnabled } from "@/lib/federation/config"
 import { NOT_A_DIAGNOSIS } from "@/lib/screening"
 import { ScreeningRoster } from "./screening-roster"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 export default async function ScreeningPage() {
   const supabase = await createClient()
@@ -20,28 +22,29 @@ export default async function ScreeningPage() {
     supabase.from("screenings").select("id, learner_id, kind, areas, source_note, created_at").order("created_at", { ascending: false }),
   ])
 
+  const lang = await getSiteLanguage()
+  const [emptyBefore, emptyAfter] = t("roster.empty", {}, lang).split("{link}")
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto space-y-6">
           <header>
-            <h1 className="text-4xl font-bold text-balance mb-2">Screening</h1>
-            <p className="text-muted-foreground">
-              A quick check-in for each learner you support, using ANDA&apos;s five self-test questions answered from
-              what you&apos;ve observed.
-            </p>
+            <h1 className="text-4xl font-bold text-balance mb-2">{t("roster.title", {}, lang)}</h1>
+            <p className="text-muted-foreground">{t("roster.intro", {}, lang)}</p>
           </header>
           <p role="note" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-            <strong>Not a diagnosis.</strong> {NOT_A_DIAGNOSIS}
+            <strong>{t("roster.notDiagnosis", {}, lang)}</strong> <span lang="en">{NOT_A_DIAGNOSIS}</span>
           </p>
 
           {(learners ?? []).length === 0 ? (
             <p className="text-muted-foreground">
+              {emptyBefore}
               <Link href="/iep/generate" className="text-primary hover:underline">
-                Add a learner
-              </Link>{" "}
-              to screen them.
+                {t("roster.addLearner", {}, lang)}
+              </Link>
+              {emptyAfter}
             </p>
           ) : (
             <ScreeningRoster

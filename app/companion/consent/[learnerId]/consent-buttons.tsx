@@ -4,8 +4,10 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { calmMessage } from "@/lib/calm"
+import { useT } from "@/components/language-provider"
 
 export function ConsentButtons({ learnerId, active }: { learnerId: string; active: boolean }) {
+  const tr = useT()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -19,7 +21,7 @@ export function ConsentButtons({ learnerId, active }: { learnerId: string; activ
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ learner_id: learnerId, action }),
       })
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't save your choice")
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || tr("companion.consent.saveError"))
       router.refresh()
     } catch (err) {
       setError(calmMessage(err))
@@ -32,11 +34,11 @@ export function ConsentButtons({ learnerId, active }: { learnerId: string; activ
     <div className="space-y-2">
       {active ? (
         <Button variant="outline" disabled={busy} onClick={() => record("revoked")}>
-          Withdraw consent and stop sharing
+          {tr("companion.consent.withdraw")}
         </Button>
       ) : (
         <Button disabled={busy} onClick={() => record("granted")}>
-          I agree to share this information
+          {tr("companion.consent.agree")}
         </Button>
       )}
       {error && (

@@ -11,16 +11,18 @@ import { getNeuRafikiPlan } from "@/lib/federation/remote"
 import { getSiblingAppUrl } from "@/lib/federation/config"
 import { telegramConfigured } from "@/lib/telegram"
 import { TelegramLink } from "@/components/telegram-link"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
-const ANDA_LABELS = { iep: "IEP", goals: "Goals", progress: "Progress", reports: "Reports", support_team: "Support team" } as const
-const NR_LABELS = { assessment: "Assessment", ai_companion: "AI Companion", check_ins: "Check-ins", follow_up: "Follow-up" } as const
+const ANDA_LABELS = { iep: "account.anda.iep", goals: "account.anda.goals", progress: "account.anda.progress", reports: "account.anda.reports", support_team: "account.anda.support_team" } as const
+const NR_LABELS = { assessment: "account.nr.assessment", ai_companion: "account.nr.ai_companion", check_ins: "account.nr.check_ins", follow_up: "account.nr.follow_up" } as const
 
-function Included({ items }: { items: { label: string; on: boolean }[] }) {
+function Included({ items, lang }: { items: { label: string; on: boolean }[]; lang: string }) {
   return (
     <ul className="space-y-1 text-sm">
       {items.map((i) => (
         <li key={i.label}>
-          {i.label}: <span className={i.on ? "" : "text-muted-foreground"}>{i.on ? "included" : "not on this plan"}</span>
+          {i.label}: <span className={i.on ? "" : "text-muted-foreground"}>{i.on ? t("account.included", {}, lang) : t("account.notOnPlan", {}, lang)}</span>
         </li>
       ))}
     </ul>
@@ -39,16 +41,17 @@ export default async function AccountPage() {
   const [{ tier }, nr] = await Promise.all([getEntitlement(supabase, user.id), getNeuRafikiPlan(supabase, user.id)])
   const anda = andaEntitlementsPayload(tier)
   const nrUrl = getSiblingAppUrl()
+  const lang = await getSiteLanguage()
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto space-y-8">
           <header>
-            <h1 className="text-4xl font-bold mb-2">Your account</h1>
+            <h1 className="text-4xl font-bold mb-2">{t("account.title", {}, lang)}</h1>
             <p className="text-muted-foreground">
-              Signed in as {user.email}. ANDA and NeuRafiki are separate products with separate plans and billing.
+              {t("account.signedInAs", { email: user.email ?? "" }, lang)}
             </p>
           </header>
 
@@ -56,12 +59,12 @@ export default async function AccountPage() {
             <Card>
               <CardHeader>
                 <CardDescription>ANDA</CardDescription>
-                <CardTitle>{SUBSCRIPTION_TIERS[tier].name} plan</CardTitle>
+                <CardTitle>{t("account.planName", { name: SUBSCRIPTION_TIERS[tier].name }, lang)}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Included items={(Object.keys(ANDA_LABELS) as (keyof typeof ANDA_LABELS)[]).map((k) => ({ label: ANDA_LABELS[k], on: anda.entitlements[k] }))} />
+                <Included lang={lang} items={(Object.keys(ANDA_LABELS) as (keyof typeof ANDA_LABELS)[]).map((k) => ({ label: t(ANDA_LABELS[k], {}, lang), on: anda.entitlements[k] }))} />
                 <Button asChild>
-                  <Link href="/iep/settings/subscription">Manage ANDA</Link>
+                  <Link href="/iep/settings/subscription">{t("account.manageAnda", {}, lang)}</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -70,31 +73,32 @@ export default async function AccountPage() {
               <CardHeader>
                 <CardDescription>NeuRafiki</CardDescription>
                 <CardTitle>
-                  {nr.state === "linked" ? `${nr.plan.plan} plan` : nr.state === "not_linked" ? "Not linked" : "Not available"}
+                  {nr.state === "linked" ? t("account.planName", { name: nr.plan.plan }, lang) : nr.state === "not_linked" ? t("account.notLinked", {}, lang) : t("account.notAvailable", {}, lang)}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
                 {nr.state === "linked" && (
                   <>
-                    {nr.remoteEmail && <p className="text-muted-foreground">Linked to {nr.remoteEmail}</p>}
+                    {nr.remoteEmail && <p className="text-muted-foreground">{t("account.linkedTo", { email: nr.remoteEmail }, lang)}</p>}
                     <Included
-                      items={(Object.keys(NR_LABELS) as (keyof typeof NR_LABELS)[]).map((k) => ({ label: NR_LABELS[k], on: nr.plan.entitlements[k] }))}
+                      lang={lang}
+                      items={(Object.keys(NR_LABELS) as (keyof typeof NR_LABELS)[]).map((k) => ({ label: t(NR_LABELS[k], {}, lang), on: nr.plan.entitlements[k] }))}
                     />
                   </>
                 )}
-                {nr.state === "not_linked" && <p>Link your NeuRafiki account to see its plan here.</p>}
-                {nr.state === "unavailable" && <p>We couldn&apos;t reach NeuRafiki just now. Your link is still in place; try again later.</p>}
-                {nr.state === "disabled" && <p>Linking with NeuRafiki isn&apos;t switched on for this site.</p>}
+                {nr.state === "not_linked" && <p>{t("account.nrLinkPrompt", {}, lang)}</p>}
+                {nr.state === "unavailable" && <p>{t("account.nrUnreachable", {}, lang)}</p>}
+                {nr.state === "disabled" && <p>{t("account.nrDisabled", {}, lang)}</p>}
 
                 <div className="flex flex-wrap gap-2">
                   {nr.state === "not_linked" && (
                     <Button asChild>
-                      <Link href="/settings/connections">Connect NeuRafiki</Link>
+                      <Link href="/settings/connections">{t("account.connectNr", {}, lang)}</Link>
                     </Button>
                   )}
                   {nrUrl && nr.state !== "disabled" && (
                     <Button asChild variant="outline">
-                      <a href={neuRafikiLinks(nrUrl).account()}>Manage NeuRafiki</a>
+                      <a href={neuRafikiLinks(nrUrl).account()}>{t("account.manageNr", {}, lang)}</a>
                     </Button>
                   )}
                 </div>
@@ -113,15 +117,15 @@ export default async function AccountPage() {
             </Card>
           )}
 
-          <nav aria-label="Account settings" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <nav aria-label={t("account.navLabel", {}, lang)} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <Link href="/settings/connections" className="hover:underline">
-              Connected accounts
+              {t("account.connected", {}, lang)}
             </Link>
             <Link href="/account/privacy" className="hover:underline">
-              Privacy and your data
+              {t("account.privacyLink", {}, lang)}
             </Link>
             <Link href="/settings/accessibility" className="hover:underline">
-              Display and sensory settings
+              {t("nav.displaySettings", {}, lang)}
             </Link>
           </nav>
         </div>

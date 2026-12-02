@@ -7,6 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Icons } from "@/lib/icons"
+import { t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
+
+const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
+const DOMAINS = ["communication", "sensory", "academic", "motor", "attention", "behavior", "general"]
 
 interface GoalWithLogs {
   id: string
@@ -16,6 +21,8 @@ interface GoalWithLogs {
 }
 
 export default async function IEPProgressPage() {
+  const lang = await getSiteLanguage()
+  const tr = (key: MessageKey, vars?: Record<string, string | number>) => t(key, vars, lang)
   const supabase = await createClient()
 
   const {
@@ -91,18 +98,18 @@ export default async function IEPProgressPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en">
+      <main id="main-content">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
               <Icons.ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
+              {tr("iepapp.backToDashboard")}
             </Link>
-            <h1 className="text-4xl font-bold text-balance mb-2">Progress Tracking</h1>
+            <h1 className="text-4xl font-bold text-balance mb-2">{tr("iepapp.p.title")}</h1>
             <p className="text-muted-foreground">
-              Review logged progress and weekly summaries across all of your learners.
+              {tr("iepapp.p.intro")}
             </p>
           </div>
 
@@ -110,12 +117,12 @@ export default async function IEPProgressPage() {
             <Card>
               <CardContent className="p-12 text-center">
                 <Icons.TrendingUp className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No progress data yet</h3>
+                <h3 className="text-lg font-semibold mb-2">{tr("iepapp.p.noneTitle")}</h3>
                 <p className="text-muted-foreground mb-6">
-                  Create an IEP and start logging progress against its goals to see trends here.
+                  {tr("iepapp.p.noneText")}
                 </p>
                 <Button asChild className="bg-primary hover:bg-primary/90">
-                  <Link href="/iep/generate">Create New IEP</Link>
+                  <Link href="/iep/generate">{tr("iepapp.p.createNew")}</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -126,13 +133,13 @@ export default async function IEPProgressPage() {
                   <CardHeader>
                     <CardTitle>{learner.name}</CardTitle>
                     <CardDescription>
-                      {goalCount} goal{goalCount === 1 ? "" : "s"} tracked
+                      {tr(goalCount === 1 ? "iepapp.p.trackedOne" : "iepapp.p.trackedOther", { n: goalCount })}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
                       <div className="flex items-center justify-between mb-2 text-sm">
-                        <span className="font-medium">Overall progress</span>
+                        <span className="font-medium">{tr("iepapp.p.overall")}</span>
                         <span className="text-muted-foreground">{overallProgress.toFixed(1)}/5</span>
                       </div>
                       <Progress value={(overallProgress / 5) * 100} className="h-2" />
@@ -140,11 +147,11 @@ export default async function IEPProgressPage() {
 
                     {domainProgress.length > 0 && (
                       <div>
-                        <h4 className="text-sm font-semibold mb-2">Progress by domain</h4>
+                        <h4 className="text-sm font-semibold mb-2">{tr("iepapp.p.byDomain")}</h4>
                         <div className="flex flex-wrap gap-2">
                           {domainProgress.map(({ domain, average }) => (
                             <Badge key={domain} variant="secondary" className="capitalize">
-                              {domain}: {average.toFixed(1)}/5
+                              {DOMAINS.includes(domain) ? tr(`iepapp.domain.${domain}` as MessageKey) : domain}: {average.toFixed(1)}/5
                             </Badge>
                           ))}
                         </div>
@@ -153,7 +160,7 @@ export default async function IEPProgressPage() {
 
                     {recentLogs.length > 0 && (
                       <div>
-                        <h4 className="text-sm font-semibold mb-2">Recent logs</h4>
+                        <h4 className="text-sm font-semibold mb-2">{tr("iepapp.p.recentLogs")}</h4>
                         <div className="space-y-2">
                           {recentLogs.map((log, i) => (
                             <div key={i} className="flex items-center justify-between text-sm p-3 border rounded-lg">
@@ -164,7 +171,7 @@ export default async function IEPProgressPage() {
                               <div className="text-right">
                                 <Badge variant="outline">{log.rating}/5</Badge>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                  {new Date(log.logged_date).toLocaleDateString()}
+                                  {new Date(log.logged_date).toLocaleDateString(DATE_LOCALES[lang])}
                                 </p>
                               </div>
                             </div>
@@ -175,12 +182,12 @@ export default async function IEPProgressPage() {
 
                     {summaries.length > 0 && (
                       <div>
-                        <h4 className="text-sm font-semibold mb-2">Weekly summaries</h4>
+                        <h4 className="text-sm font-semibold mb-2">{tr("iepapp.p.weekly")}</h4>
                         <div className="space-y-2">
                           {summaries.map((summary: any) => (
                             <div key={summary.id} className="text-sm p-3 border rounded-lg">
                               <p className="text-xs text-muted-foreground mb-1">
-                                Week of {summary.week_start_date}
+                                {tr("iepapp.p.weekOf", { date: summary.week_start_date })}
                               </p>
                               <p>{summary.summary_text}</p>
                             </div>
@@ -190,7 +197,7 @@ export default async function IEPProgressPage() {
                     )}
 
                     {goalCount === 0 && (
-                      <p className="text-sm text-muted-foreground">No goals logged for this learner yet.</p>
+                      <p className="text-sm text-muted-foreground">{tr("iepapp.p.noGoals")}</p>
                     )}
                   </CardContent>
                 </Card>

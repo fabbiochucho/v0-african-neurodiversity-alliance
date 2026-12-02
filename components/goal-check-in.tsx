@@ -4,12 +4,13 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { calmMessage } from "@/lib/calm"
-
-const RATING_LABELS = ["", "Not yet", "Emerging", "Developing", "Mostly", "Consistently"]
+import { useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 
 /** Log a 1-5 check-in against a goal, or mark it achieved. */
 export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string; canMarkAchieved?: boolean }) {
   const router = useRouter()
+  const tr = useT()
   const [rating, setRating] = useState<number | null>(null)
   const [notes, setNotes] = useState("")
   const [busy, setBusy] = useState(false)
@@ -20,12 +21,12 @@ export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string
     setError(null)
     try {
       const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something went wrong")
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || tr("journey.wentWrong"))
       setRating(null)
       setNotes("")
       router.refresh()
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
     } finally {
       setBusy(false)
     }
@@ -40,7 +41,7 @@ export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string
       }}
     >
       <fieldset>
-        <legend className="text-sm font-medium mb-2">How did it go?</legend>
+        <legend className="text-sm font-medium mb-2">{tr("journey.checkin.how")}</legend>
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
             <label
@@ -57,17 +58,17 @@ export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string
                 onChange={() => setRating(n)}
                 className="sr-only"
               />
-              {n} · {RATING_LABELS[n]}
+              {n} · {tr(`journey.rating.${n}` as MessageKey)}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block text-sm">
-        <span className="sr-only">Notes</span>
+        <span className="sr-only">{tr("journey.checkin.notes")}</span>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="What did you notice? (optional)"
+          placeholder={tr("journey.checkin.placeholder")}
           rows={2}
           className="w-full px-3 py-2 border rounded-lg bg-background"
         />
@@ -79,7 +80,7 @@ export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={busy || !rating} className="bg-primary hover:bg-primary/90">
-          {busy ? "Saving..." : "Save check-in"}
+          {busy ? tr("journey.saving") : tr("journey.checkin.save")}
         </Button>
         {canMarkAchieved && (
           <Button
@@ -89,7 +90,7 @@ export function GoalCheckIn({ goalId, canMarkAchieved = true }: { goalId: string
             disabled={busy}
             onClick={() => send(`/api/iep/goals/${goalId}`, "PUT", { status: "achieved" })}
           >
-            Mark achieved
+            {tr("journey.checkin.achieved")}
           </Button>
         )}
       </div>

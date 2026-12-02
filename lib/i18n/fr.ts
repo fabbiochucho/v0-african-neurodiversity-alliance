@@ -27,6 +27,7 @@ import * as misc from "./messages/misc"
 export const fr: Partial<Record<MessageKey, string>> = {
   "plan.disclaimer":
     "Ce {plan} est un outil de planification et de suivi. Ce n'est pas un document juridique et il ne remplace pas le plan ou la procédure officiels de votre école ou de votre autorité éducative.",
+  "plan.short": "Plan de soutien",
   "plan.fullPlan": "{plan} complet",
   "plan.title": "{plan} de {name}",
   "plan.quarterlyReview": "Bilan trimestriel du {plan}",

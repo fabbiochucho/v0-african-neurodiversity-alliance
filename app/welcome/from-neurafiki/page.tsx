@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getActiveLink } from "@/lib/federation/remote"
 import { isFederationEnabled } from "@/lib/federation/config"
 import { ImportChooser } from "./import-chooser"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // "Continue to ANDA" handoff from NeuRafiki (brief §14, §47):
 // /welcome/from-neurafiki?assessment=<assessment id>
@@ -14,6 +16,7 @@ export default async function FromNeuRafikiPage(props: { searchParams: Promise<{
   const assessment = typeof searchParams.assessment === "string" ? searchParams.assessment.slice(0, 100) : ""
   const back = `/welcome/from-neurafiki${assessment ? `?assessment=${encodeURIComponent(assessment)}` : ""}`
 
+  const lang = await getSiteLanguage()
   const supabase = await createClient()
   const {
     data: { user },
@@ -23,28 +26,25 @@ export default async function FromNeuRafikiPage(props: { searchParams: Promise<{
   if (!user) {
     body = (
       <>
-        <p>
-          ANDA turns your NeuRafiki assessment into practical support: a support profile, goals and progress you can share
-          with the people who help. Your NeuRafiki and ANDA plans stay separate.
-        </p>
+        <p>{t("welcome.intro", {}, lang)}</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link href={`/auth/sign-up?redirectTo=${encodeURIComponent(back)}`}>Create an ANDA account</Link>
+            <Link href={`/auth/sign-up?redirectTo=${encodeURIComponent(back)}`}>{t("welcome.createAccount", {}, lang)}</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href={`/auth/login?redirectTo=${encodeURIComponent(back)}`}>Sign in</Link>
+            <Link href={`/auth/login?redirectTo=${encodeURIComponent(back)}`}>{t("ask.signIn", {}, lang)}</Link>
           </Button>
         </div>
       </>
     )
   } else if (!isFederationEnabled()) {
-    body = <p>Linking with NeuRafiki isn&apos;t switched on for this site yet. You can still create a support profile yourself.</p>
+    body = <p>{t("welcome.notEnabled", {}, lang)}</p>
   } else if (!(await getActiveLink(supabase, user.id))) {
     body = (
       <>
-        <p>To bring your assessment summary across, first connect your NeuRafiki account. You choose what&apos;s shared.</p>
+        <p>{t("welcome.connectFirst", {}, lang)}</p>
         <Button asChild>
-          <Link href="/settings/connections">Connect NeuRafiki</Link>
+          <Link href="/settings/connections">{t("welcome.connectButton", {}, lang)}</Link>
         </Button>
       </>
     )
@@ -56,17 +56,14 @@ export default async function FromNeuRafikiPage(props: { searchParams: Promise<{
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-2xl">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-2xl">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Welcome from NeuRafiki</CardTitle>
+            <CardTitle className="text-2xl">{t("welcome.title", {}, lang)}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             {body}
-            <p className="text-xs text-muted-foreground">
-              Only a summary of your assessment results comes across (areas and levels as NeuRafiki reported them), never your
-              individual answers. It&apos;s labelled as a NeuRafiki assessment in ANDA, not a diagnosis.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("welcome.summaryOnly", {}, lang)}</p>
           </CardContent>
         </Card>
       </main>

@@ -1,7 +1,11 @@
 // Early check and adult check landing pages. English, then French and Portuguese drafts
 // (machine translation, 2026-12-02, awaiting review by a native speaker).
-// The questions, answer options, area names and result text stay in English
+// The questions, answer options and the early check's area names stay in English
 // (lib/early-check.ts, lib/adult-check.ts, docs/TRANSLATIONS.md), so quoted answers stay in English here too.
+// The result text (ANDA's own wording, not part of any instrument) is translated.
+import { AREAS } from "@/lib/adult-check"
+import { LEVEL_TEXT } from "@/lib/early-check"
+
 export const en = {
   // Shared by both checks
   "check.useEarly": "Use the early development check",
@@ -98,6 +102,35 @@ export const en = {
   "check.adult.longerBefore": "For a longer, more detailed self-assessment, try",
   "check.adult.neuRafikiLink": "NeuRafiki's adult assessment",
   "check.adult.disclaimer": "General information, not a diagnosis. This check hasn't yet been tested in a research study.",
+
+  // Result text. The English lives with the scoring (lib/early-check.ts, lib/adult-check.ts) and is what
+  // tests and docs refer to; only the French and Portuguese are written here.
+  "check.early.result.soon.title": LEVEL_TEXT.soon.title,
+  "check.early.result.soon.body": LEVEL_TEXT.soon.body,
+  "check.early.result.check.title": LEVEL_TEXT.check.title,
+  "check.early.result.check.body": LEVEL_TEXT.check.body,
+  "check.early.result.watch.title": LEVEL_TEXT.watch.title,
+  "check.early.result.watch.body": LEVEL_TEXT.watch.body,
+  // These four must match the reasons in evaluate() (lib/early-check.ts) word for word: the page finds the
+  // translation by the English text, and shows the English if it finds none.
+  "check.early.result.reason.lostSkills": "Your child has lost words or skills they used to have.",
+  "check.early.result.reason.words": "No words yet at 16 months or older.",
+  "check.early.result.reason.phrases": "Not joining two words together at 24 months or older.",
+  "check.early.result.reason.nameShare": "Not responding to their name, and not pointing or showing things to share.",
+  "check.adult.area.autism.label": AREAS.autism.label,
+  "check.adult.area.autism.explore": AREAS.autism.explore,
+  "check.adult.area.adhd.label": AREAS.adhd.label,
+  "check.adult.area.adhd.explore": AREAS.adhd.explore,
+  "check.adult.area.reading.label": AREAS.reading.label,
+  "check.adult.area.reading.explore": AREAS.reading.explore,
+  "check.adult.area.numbers.label": AREAS.numbers.label,
+  "check.adult.area.numbers.explore": AREAS.numbers.explore,
+  "check.adult.area.coordination.label": AREAS.coordination.label,
+  "check.adult.area.coordination.explore": AREAS.coordination.explore,
+  "check.adult.area.tics.label": AREAS.tics.label,
+  "check.adult.area.tics.explore": AREAS.tics.explore,
+  "check.adult.area.wellbeing.label": AREAS.wellbeing.label,
+  "check.adult.area.wellbeing.explore": AREAS.wellbeing.explore,
 }
 
 type Draft = Partial<Record<keyof typeof en, string>>
@@ -201,6 +234,41 @@ export const fr: Draft = {
   "check.adult.longerBefore": "Pour une auto-évaluation plus longue et plus détaillée, essayez",
   "check.adult.neuRafikiLink": "l'évaluation pour adultes de NeuRafiki",
   "check.adult.disclaimer": "Information générale, pas un diagnostic. Ce bilan n'a pas encore été testé dans une étude scientifique.",
+
+  "check.early.result.soon.title": "Veuillez consulter rapidement un professionnel de santé",
+  "check.early.result.soon.body":
+    "Certaines de vos réponses sont des signes qu'un enfant devrait être vu rapidement. Cela ne veut pas dire que votre enfant est autiste ou qu'il a un trouble : beaucoup de choses peuvent les expliquer. Mais une aide précoce fait une vraie différence, alors n'attendez pas, s'il vous plaît.",
+  "check.early.result.check.title": "Une consultation auprès d'un professionnel serait une bonne idée",
+  "check.early.result.check.body":
+    "Plusieurs de vos réponses méritent d'être regardées de plus près par une personne formée au développement de l'enfant. Ce n'est pas un diagnostic. Prenez rendez-vous pour une consultation dès que vous le pouvez et, en attendant, continuez à jouer, à parler et à chanter avec votre enfant.",
+  "check.early.result.watch.title": "Rien ici ne demande une attention urgente",
+  "check.early.result.watch.body":
+    "Vos réponses n'indiquent pas de préoccupation urgente. Les enfants se développent à des rythmes différents. Refaites ce bilan dans environ 3 mois, et parlez à un agent de santé chaque fois que vous êtes inquiet.",
+  "check.early.result.reason.lostSkills": "Votre enfant a perdu des mots ou des compétences qu'il avait auparavant.",
+  "check.early.result.reason.words": "Pas encore de mots à 16 mois ou plus.",
+  "check.early.result.reason.phrases": "N'associe pas deux mots à 24 mois ou plus.",
+  "check.early.result.reason.nameShare": "Ne réagit pas à son prénom, et ne pointe pas du doigt ni ne montre des choses pour partager.",
+  "check.adult.area.autism.label": "Communication sociale, sens et routines (autisme)",
+  "check.adult.area.autism.explore":
+    "Vos réponses correspondent à des schémas fréquents chez les adultes autistes. Une évaluation par un psychiatre ou un psychologue clinicien ayant l'expérience des adultes peut vous en dire plus.",
+  "check.adult.area.adhd.label": "Attention, agitation et impulsivité (TDAH)",
+  "check.adult.area.adhd.explore":
+    "Vos réponses correspondent à des schémas fréquents chez les adultes ayant un TDAH. Une évaluation portera aussi sur votre enfance, car le TDAH commence dans l'enfance.",
+  "check.adult.area.reading.label": "Lecture et orthographe (dyslexie)",
+  "check.adult.area.reading.explore":
+    "Vos réponses correspondent à des schémas fréquents dans la dyslexie. Un psychologue de l'éducation, ou un service de soutien à l'apprentissage d'une université ou d'un établissement d'enseignement supérieur, peut l'évaluer.",
+  "check.adult.area.numbers.label": "Nombres et calculs du quotidien (dyscalculie)",
+  "check.adult.area.numbers.explore":
+    "Vos réponses correspondent à des schémas fréquents dans la dyscalculie. Un psychologue de l'éducation peut l'évaluer.",
+  "check.adult.area.coordination.label": "Mouvement et coordination (dyspraxie)",
+  "check.adult.area.coordination.explore":
+    "Vos réponses correspondent à des schémas fréquents dans la dyspraxie (trouble développemental de la coordination). Un médecin peut vous orienter vers un ergothérapeute ou un kinésithérapeute.",
+  "check.adult.area.tics.label": "Tics",
+  "check.adult.area.tics.explore":
+    "Des tics qui durent depuis plus d'un an peuvent faire partie du syndrome de Gilles de la Tourette ou d'un trouble des tics. Un médecin ou un neurologue peut l'évaluer.",
+  "check.adult.area.wellbeing.label": "Humeur basse ou anxiété",
+  "check.adult.area.wellbeing.explore":
+    "Vous vous sentez déprimé ou anxieux la plupart des jours. C'est fréquent, cela se soigne, et cela accompagne souvent la neurodivergence. Veuillez en parler à un agent de santé.",
 }
 
 export const pt: Draft = {
@@ -301,4 +369,39 @@ export const pt: Draft = {
   "check.adult.longerBefore": "Para uma autoavaliação mais longa e mais detalhada, experimente",
   "check.adult.neuRafikiLink": "a avaliação para adultos do NeuRafiki",
   "check.adult.disclaimer": "Informação geral, não um diagnóstico. Esta verificação ainda não foi testada num estudo científico.",
+
+  "check.early.result.soon.title": "Por favor, consulte um profissional de saúde em breve",
+  "check.early.result.soon.body":
+    "Algumas das suas respostas são sinais de que uma criança deve ser vista em breve. Isto não significa que a criança seja autista ou tenha uma condição: muitas coisas podem explicá-los. Mas a ajuda precoce faz uma diferença real, por isso, por favor, não espere.",
+  "check.early.result.check.title": "Uma consulta com um profissional seria uma boa ideia",
+  "check.early.result.check.body":
+    "Várias das suas respostas merecem ser vistas com mais atenção por alguém com formação em desenvolvimento infantil. Isto não é um diagnóstico. Marque uma consulta quando puder e, entretanto, continue a brincar, a falar e a cantar com a criança.",
+  "check.early.result.watch.title": "Nada aqui exige atenção urgente",
+  "check.early.result.watch.body":
+    "As suas respostas não sugerem uma preocupação urgente. As crianças desenvolvem-se a ritmos diferentes. Repita esta verificação daqui a cerca de 3 meses e fale com um profissional de saúde sempre que estiver preocupado.",
+  "check.early.result.reason.lostSkills": "A criança perdeu palavras ou competências que já tinha.",
+  "check.early.result.reason.words": "Ainda não diz palavras aos 16 meses ou mais.",
+  "check.early.result.reason.phrases": "Não junta duas palavras aos 24 meses ou mais.",
+  "check.early.result.reason.nameShare": "Não reage ao próprio nome, e não aponta nem mostra coisas para partilhar.",
+  "check.adult.area.autism.label": "Comunicação social, sentidos e rotinas (autismo)",
+  "check.adult.area.autism.explore":
+    "As suas respostas correspondem a padrões comuns em adultos autistas. Uma avaliação por um psiquiatra ou psicólogo clínico com experiência com adultos pode dizer-lhe mais.",
+  "check.adult.area.adhd.label": "Atenção, inquietação e impulsividade (PHDA)",
+  "check.adult.area.adhd.explore":
+    "As suas respostas correspondem a padrões comuns em adultos com PHDA. Uma avaliação também fará perguntas sobre a sua infância, porque a PHDA começa na infância.",
+  "check.adult.area.reading.label": "Leitura e ortografia (dislexia)",
+  "check.adult.area.reading.explore":
+    "As suas respostas correspondem a padrões comuns na dislexia. Um psicólogo educacional, ou um serviço de apoio à aprendizagem de uma universidade ou instituto superior, pode avaliar isto.",
+  "check.adult.area.numbers.label": "Números e matemática do dia a dia (discalculia)",
+  "check.adult.area.numbers.explore":
+    "As suas respostas correspondem a padrões comuns na discalculia. Um psicólogo educacional pode avaliar isto.",
+  "check.adult.area.coordination.label": "Movimento e coordenação (dispraxia)",
+  "check.adult.area.coordination.explore":
+    "As suas respostas correspondem a padrões comuns na dispraxia (perturbação do desenvolvimento da coordenação). Um médico pode encaminhá-lo para um terapeuta ocupacional ou fisioterapeuta.",
+  "check.adult.area.tics.label": "Tiques",
+  "check.adult.area.tics.explore":
+    "Tiques que duram há mais de um ano podem fazer parte da síndrome de Tourette ou de uma perturbação de tiques. Um médico ou neurologista pode avaliar isto.",
+  "check.adult.area.wellbeing.label": "Humor em baixo ou ansiedade",
+  "check.adult.area.wellbeing.explore":
+    "Tem-se sentido em baixo ou ansioso na maior parte dos dias. Isto é comum, tem tratamento e acompanha muitas vezes a neurodivergência. Por favor, fale com um profissional de saúde.",
 }

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button"
 import { PrintButton } from "@/components/print-button"
 import { useT } from "@/components/language-provider"
 import { useSpeech } from "@/lib/use-speech"
-import { ADULT_QUESTIONS, AREAS, evaluateAdult, FREQ_OPTIONS, type Freq } from "@/lib/adult-check"
+import { ADULT_QUESTIONS, evaluateAdult, FREQ_OPTIONS, type Freq } from "@/lib/adult-check"
 
 // Everything stays in this page's memory: nothing is sent to ANDA or stored.
-// The statements, the answer buttons and the area names and text stay in English
-// (docs/TRANSLATIONS.md), marked lang="en"; only the page around them is translated.
+// The statements and the answer buttons stay in English (docs/TRANSLATIONS.md), marked lang="en";
+// the area names, their text and the page around them are translated.
 
 export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
   const tr = useT()
@@ -120,8 +120,8 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
 
       {result.wellbeing && (
         <section role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-5 space-y-2 text-sm">
-          <h2 lang="en" className="text-lg font-semibold">{AREAS.wellbeing.label}</h2>
-          <p lang="en">{AREAS.wellbeing.explore}</p>
+          <h2 className="text-lg font-semibold">{tr("check.adult.area.wellbeing.label")}</h2>
+          <p>{tr("check.adult.area.wellbeing.explore")}</p>
           <p>
             {tr("check.adult.crisis")}{" "}
             <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">
@@ -139,8 +139,8 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
           </p>
           {areas.map((a) => (
             <div key={a} className="rounded-lg border p-4 space-y-1">
-              <h2 lang="en" className="text-lg font-semibold">{AREAS[a].label}</h2>
-              <p lang="en" className="text-sm">{AREAS[a].explore}</p>
+              <h2 className="text-lg font-semibold">{tr(`check.adult.area.${a}.label`)}</h2>
+              <p className="text-sm">{tr(`check.adult.area.${a}.explore`)}</p>
               <p className="text-xs text-muted-foreground">
                 {tr("check.adult.answeredOften", { present: result.counts[a].present, asked: result.counts[a].asked })}
               </p>

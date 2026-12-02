@@ -9,6 +9,8 @@ import { DISCLAIMER, hasActiveConsent } from "@/lib/companion"
 import { buildNudges, matchResources, type NudgeGoal, type ResourceLike } from "@/lib/companion-nudges"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { CompanionChat } from "./companion-chat"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // The companion is two things:
 //  1. For everyone: suggestions built only from the learner's own data
@@ -54,47 +56,48 @@ export default async function CompanionPage() {
 
   const canChat = entitlement.can("ai_companion")
   const configured = aiProvider() !== null
+  const lang = await getSiteLanguage()
+  const [emptyBefore, emptyAfter] = t("companion.empty", {}, lang).split("{link}")
+  const [groundingBefore, groundingAfter] = t("companion.grounding", {}, lang).split("{link}")
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl mx-auto space-y-10">
           <header>
-            <h1 className="text-4xl font-bold text-balance mb-2">Companion</h1>
-            <p className="text-muted-foreground">
-              Gentle prompts and next steps, worked out from your own check-ins. No AI is used here, and nothing leaves
-              ANDA.
-            </p>
+            <h1 className="text-4xl font-bold text-balance mb-2">{t("companion.title", {}, lang)}</h1>
+            <p className="text-muted-foreground">{t("companion.intro", {}, lang)}</p>
           </header>
 
           {people.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-muted-foreground">
+                {emptyBefore}
                 <Link href="/iep/generate" className="text-primary hover:underline">
-                  Create a plan
-                </Link>{" "}
-                to get suggestions here.
+                  {t("iep.builder.cta", {}, lang)}
+                </Link>
+                {emptyAfter}
               </CardContent>
             </Card>
           ) : (
             people.map((p) => (
               <Card key={p.id}>
                 <CardHeader>
-                  <CardTitle>For {p.name}</CardTitle>
+                  <CardTitle>{t("companion.forName", { name: p.name }, lang)}</CardTitle>
                   <CardDescription>
                     <Link href={`/journey/${p.id}#working-on`} className="text-primary hover:underline">
-                      Open {p.name}&apos;s journey to log a check-in
+                      {t("companion.openJourney", { name: p.name }, lang)}
                     </Link>
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6 text-sm">
                   {p.nudges.length === 0 ? (
-                    <p className="text-muted-foreground">Nothing needs attention right now.</p>
+                    <p className="text-muted-foreground">{t("companion.nothingNow", {}, lang)}</p>
                   ) : (
                     <ul className="space-y-3">
                       {p.nudges.map((n, i) => (
-                        <li key={i} className="rounded-lg border p-3">
+                        <li key={i} lang="en" className="rounded-lg border p-3">
                           {n.text}
                         </li>
                       ))}
@@ -102,7 +105,7 @@ export default async function CompanionPage() {
                   )}
                   {p.resources.length > 0 && (
                     <div>
-                      <h3 className="font-semibold mb-2">From ANDA&apos;s Learning directory</h3>
+                      <h3 className="font-semibold mb-2">{t("companion.fromDirectory", {}, lang)}</h3>
                       <ul className="space-y-1">
                         {p.resources.map((r) => (
                           <li key={r.id}>
@@ -126,25 +129,25 @@ export default async function CompanionPage() {
 
           <section aria-labelledby="chat-heading" className="space-y-4">
             <h2 id="chat-heading" className="text-2xl font-semibold">
-              Ask the AI companion
+              {t("companion.chatHeading", {}, lang)}
             </h2>
             <p role="note" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-              {DISCLAIMER} Conversations aren&apos;t saved: closing or refreshing this page clears them. Built with Llama.
+              <span lang="en">{DISCLAIMER}</span> {t("companion.notSaved", {}, lang)} <span lang="en">Built with Llama.</span>
             </p>
             <p className="text-sm">
-              Replies draw on{" "}
+              {groundingBefore}
               <Link href="/ask" className="text-primary hover:underline">
-                ANDA&apos;s reviewed answers
-              </Link>{" "}
-              where one covers your question, and name it. You can also send a question to an ANDA expert there (free).
+                {t("companion.reviewedAnswers", {}, lang)}
+              </Link>
+              {groundingAfter}
             </p>
             {!canChat ? (
               <UpgradePrompt
-                message="Free-text chat with ANDA's AI companion. Everything above stays free."
+                message={t("companion.upsell", {}, lang)}
                 requiredTier={FEATURE_MIN_TIER.ai_companion}
               />
             ) : !configured ? (
-              <p className="text-muted-foreground">AI chat isn&apos;t switched on yet. Please check back soon.</p>
+              <p className="text-muted-foreground">{t("companion.notOn", {}, lang)}</p>
             ) : (
               <CompanionChat learners={people.map(({ id, name, consented }) => ({ id, name, consented }))} />
             )}

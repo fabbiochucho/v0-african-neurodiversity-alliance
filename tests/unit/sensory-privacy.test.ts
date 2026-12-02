@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
+import { t } from "@/lib/i18n"
 import {
   DEFAULT_PREFERENCES,
   fromRow,
@@ -89,7 +90,8 @@ describe("scripts/043", () => {
 describe("privacy page wording", () => {
   it("makes no compliance claims", () => {
     const page = readFileSync("app/account/privacy/page.tsx", "utf8")
-    expect(page).toContain("designed to support applicable data-protection")
+    expect(page).toContain('"account.privacy.intro"')
+    expect(t("account.privacy.intro")).toContain("designed to support applicable data-protection")
     expect(page).not.toMatch(/\b(GDPR|POPIA|NDPR)[- ]compliant\b|fully compliant/i)
   })
 })

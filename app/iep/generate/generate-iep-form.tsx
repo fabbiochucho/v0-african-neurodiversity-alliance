@@ -15,25 +15,21 @@ import { mapRemoteAssessmentResult, goalDomainForDiagnosisDomain } from "@/lib/f
 import { GOAL_DOMAINS } from "@/lib/constants/iep"
 import type { DiagnosisDomain, GeneratedGoal, GoalDomain, LearnerProfile, SubscriptionTier } from "@/lib/types/iep"
 import { calmMessage } from "@/lib/calm"
+import { useT } from "@/components/language-provider"
 
 type LearnerDraft = Pick<LearnerProfile, "name" | "age" | "gender" | "country" | "diagnosis_domains">
 type WizardGoal = GeneratedGoal & { fromSuggestion: boolean }
 type Step = "person" | "areas" | "goals" | "review"
 
-const STEPS: { id: Step; label: string }[] = [
-  { id: "person", label: "Person" },
-  { id: "areas", label: "Support areas" },
-  { id: "goals", label: "Goals" },
-  { id: "review", label: "Review" },
-]
+const STEPS: { id: Step }[] = [{ id: "person" }, { id: "areas" }, { id: "goals" }, { id: "review" }]
 
-const DIAGNOSIS_OPTIONS: { id: DiagnosisDomain; hint: string }[] = [
-  { id: "ASD", hint: "Autism" },
-  { id: "ADHD", hint: "Attention and activity" },
-  { id: "Dyslexia", hint: "Reading and language processing" },
-  { id: "Dyspraxia", hint: "Motor coordination and planning" },
-  { id: "Sensory", hint: "Sensory processing differences" },
-  { id: "Cognitive", hint: "Thinking and executive function" },
+const DIAGNOSIS_OPTIONS: { id: DiagnosisDomain }[] = [
+  { id: "ASD" },
+  { id: "ADHD" },
+  { id: "Dyslexia" },
+  { id: "Dyspraxia" },
+  { id: "Sensory" },
+  { id: "Cognitive" },
 ]
 
 const MEASUREMENTS = [
@@ -42,6 +38,8 @@ const MEASUREMENTS = [
   "Observation notes from home or school",
   "Samples of work",
 ]
+// The sentences above are saved with the goal; these are their display labels.
+const MEASUREMENT_KEYS = ["iepapp.g.measure.0", "iepapp.g.measure.1", "iepapp.g.measure.2", "iepapp.g.measure.3"] as const
 
 const field = "w-full px-3 py-2 border rounded-lg bg-background"
 
@@ -65,6 +63,11 @@ interface Props {
 }
 
 export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, learnerLimit, upgradeTier }: Props) {
+  const tr = useT()
+  const measureLabel = (m?: string) => {
+    const key = MEASUREMENT_KEYS[MEASUREMENTS.indexOf(m ?? "")]
+    return key ? tr(key) : (m ?? "")
+  }
   const [step, setStep] = useState<Step>("person")
   const [learnerId, setLearnerId] = useState<string | "new">(
     initialLearnerId ?? (learners.length > 0 ? learners[0].id : "new"),
@@ -118,9 +121,9 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
     try {
       const res = await fetch("/api/federation/import-assessment", { method: "POST" })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Failed to import assessment results")
+      if (!res.ok) throw new Error(data.error || tr("iepapp.g.importFailed"))
       const mapped = mapRemoteAssessmentResult(data)
-      if (mapped.length === 0) throw new Error("NeuRafiki didn't return any recognized assessment domains.")
+      if (mapped.length === 0) throw new Error(tr("iepapp.g.importNone"))
 
       setAreas(Array.from(new Set([...areas, ...mapped.map((m) => m.domain)])))
       setGoals((prev) => [
@@ -138,9 +141,9 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
             : `Imported from NeuRafiki assessment (${profileName}).`,
         })),
       ])
-      setImportMessage({ ok: true, text: `Imported ${mapped.length} area${mapped.length === 1 ? "" : "s"} and draft goals. Check each goal's baseline.` })
+      setImportMessage({ ok: true, text: tr(mapped.length === 1 ? "iepapp.g.importedOne" : "iepapp.g.importedOther", { n: mapped.length }) })
     } catch (err) {
-      setImportMessage({ ok: false, text: calmMessage(err) })
+      setImportMessage({ ok: false, text: calmMessage(err, tr("state.saveFailed")) })
     } finally {
       setImporting(false)
     }
@@ -150,7 +153,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
   const suggestions = draft ? IEPService.suggestionsFor(areas, draft.domain) : []
 
   // The goal builder's own steps: area -> goal -> baseline -> target & measurement.
-  const draftSteps = ["Area", "Goal", "Where are they now?", "Target and measurement"]
+  const draftSteps = [tr("iepapp.g.draft.area"), tr("iepapp.g.draft.goal"), tr("iepapp.g.draft.baseline"), tr("iepapp.g.draft.target")]
   const draftStepReady = !draft
     ? false
     : [true, Boolean(draft.goal_description.trim()), Boolean(draft.baseline?.trim()), Boolean(draft.target_metric.trim() && draft.measurement)][
@@ -169,7 +172,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
           body: JSON.stringify({ ...profile, diagnosis_domains: profile.diagnosis_domains || [] }),
         })
         const learner = await res.json()
-        if (!res.ok) throw new Error(learner.error || "Failed to create learner profile")
+        if (!res.ok) throw new Error(learner.error || tr("iepapp.g.createLearnerFailed"))
         id = learner.id
       }
 
@@ -188,11 +191,11 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
         }),
       })
       const iep = await res.json()
-      if (!res.ok) throw new Error(iep.error || "Failed to create IEP")
+      if (!res.ok) throw new Error(iep.error || tr("iepapp.g.createPlanFailed"))
 
       window.location.href = `/journey/${id}`
     } catch (err) {
-      setSubmitError(calmMessage(err))
+      setSubmitError(calmMessage(err, tr("state.saveFailed")))
       setIsSubmitting(false)
     }
   }
@@ -203,18 +206,18 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
               <Icons.ArrowLeft className="h-4 w-4" />
-              Dashboard
+              {tr("iepapp.g.dashboard")}
             </Link>
-            <h1 className="text-4xl font-bold text-balance mb-2">Create a plan</h1>
-            <p className="text-lg text-muted-foreground">One step at a time. You can change goals later.</p>
+            <h1 className="text-4xl font-bold text-balance mb-2">{tr("iepapp.g.title")}</h1>
+            <p className="text-lg text-muted-foreground">{tr("iepapp.g.intro")}</p>
           </div>
 
-          <ol aria-label="Plan steps" className="flex gap-2 mb-10 overflow-x-auto pb-2">
+          <ol aria-label={tr("iepapp.g.stepsAria")} className="flex gap-2 mb-10 overflow-x-auto pb-2">
             {STEPS.map((s, i) => (
               <li key={s.id} aria-current={step === s.id ? "step" : undefined} className="flex items-center gap-2 shrink-0">
                 <span
@@ -225,7 +228,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                 >
                   {i + 1}
                 </span>
-                <span className="text-sm font-medium">{s.label}</span>
+                <span className="text-sm font-medium">{tr(`iepapp.g.step.${s.id}`)}</span>
               </li>
             ))}
           </ol>
@@ -233,11 +236,11 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
           {step === "person" && (
             <Card>
               <CardHeader>
-                <CardTitle>Who is this plan for?</CardTitle>
+                <CardTitle>{tr("iepapp.g.whoFor")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <fieldset className="space-y-2">
-                  <legend className="sr-only">Person</legend>
+                  <legend className="sr-only">{tr("iepapp.g.step.person")}</legend>
                   {learners.map((l) => (
                     <label key={l.id} className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer">
                       <input type="radio" name="learner" checked={learnerId === l.id} onChange={() => setLearnerId(l.id)} />
@@ -252,13 +255,13 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                       disabled={!canAddLearner}
                       onChange={() => setLearnerId("new")}
                     />
-                    <span className="font-medium">Someone new</span>
+                    <span className="font-medium">{tr("iepapp.g.someoneNew")}</span>
                   </label>
                 </fieldset>
 
                 {!canAddLearner && (
                   <UpgradePrompt
-                    message={`Your plan includes ${learnerLimit} learner profile${learnerLimit === 1 ? "" : "s"}. You can still add a new plan for someone above.`}
+                    message={tr(learnerLimit === 1 ? "iepapp.g.limitOne" : "iepapp.g.limitOther", { n: learnerLimit })}
                     requiredTier={upgradeTier}
                   />
                 )}
@@ -266,11 +269,11 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                 {learnerId === "new" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label className="text-sm font-medium space-y-2">
-                      <span>Name</span>
+                      <span>{tr("iepapp.g.name")}</span>
                       <input className={field} value={profile.name || ""} onChange={(e) => setProfile({ ...profile, name: e.target.value })} required />
                     </label>
                     <label className="text-sm font-medium space-y-2">
-                      <span>Age</span>
+                      <span>{tr("iepapp.g.age")}</span>
                       <input
                         className={field}
                         type="number"
@@ -281,23 +284,23 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                       />
                     </label>
                     <label className="text-sm font-medium space-y-2">
-                      <span>Gender (optional)</span>
+                      <span>{tr("iepapp.g.gender")}</span>
                       <select className={field} value={profile.gender || ""} onChange={(e) => setProfile({ ...profile, gender: e.target.value })}>
-                        <option value="">Prefer not to say</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Non-binary">Non-binary</option>
+                        <option value="">{tr("iepapp.g.gender.none")}</option>
+                        <option value="Male">{tr("iepapp.g.gender.male")}</option>
+                        <option value="Female">{tr("iepapp.g.gender.female")}</option>
+                        <option value="Non-binary">{tr("iepapp.g.gender.nonBinary")}</option>
                       </select>
                     </label>
                     <label className="text-sm font-medium space-y-2">
-                      <span>Country</span>
+                      <span>{tr("iepapp.g.country")}</span>
                       <input className={field} value={profile.country || ""} onChange={(e) => setProfile({ ...profile, country: e.target.value })} required />
                     </label>
                   </div>
                 )}
 
                 <Button onClick={() => setStep("areas")} disabled={!personReady}>
-                  Next: support areas
+                  {tr("iepapp.g.nextAreas")}
                 </Button>
               </CardContent>
             </Card>
@@ -308,8 +311,8 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
               {canImport && (
                 <Card className="border-dashed">
                   <CardHeader>
-                    <CardTitle>Import from NeuRafiki</CardTitle>
-                    <CardDescription>Pre-fill support areas and draft goals from a completed assessment.</CardDescription>
+                    <CardTitle>{tr("iepapp.g.importTitle")}</CardTitle>
+                    <CardDescription>{tr("iepapp.g.importDesc")}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {importMessage && (
@@ -318,7 +321,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                       </p>
                     )}
                     <Button variant="outline" onClick={importFromNeuRafiki} disabled={importing}>
-                      {importing ? "Importing..." : "Import assessment"}
+                      {importing ? tr("iepapp.g.importing") : tr("iepapp.g.importButton")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -326,12 +329,12 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Which areas need support?</CardTitle>
-                  <CardDescription>This only shapes the goal suggestions. Choose any that fit, or none.</CardDescription>
+                  <CardTitle>{tr("iepapp.g.areasTitle")}</CardTitle>
+                  <CardDescription>{tr("iepapp.g.areasDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {DIAGNOSIS_OPTIONS.map(({ id, hint }) => {
+                    {DIAGNOSIS_OPTIONS.map(({ id }) => {
                       const selected = areas.includes(id)
                       return (
                         <button
@@ -342,16 +345,16 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                           className={`text-left p-4 border-2 rounded-lg transition-colors ${selected ? "border-primary bg-primary/5" : "border-muted hover:border-primary/50"}`}
                         >
                           <span className="font-semibold block">{id}</span>
-                          <span className="text-sm text-muted-foreground">{hint}</span>
+                          <span className="text-sm text-muted-foreground">{tr(`iepapp.g.hint.${id}`)}</span>
                         </button>
                       )
                     })}
                   </div>
                   <div className="flex gap-3">
                     <Button variant="outline" onClick={() => setStep("person")}>
-                      Back
+                      {tr("iepapp.g.back")}
                     </Button>
-                    <Button onClick={() => setStep("goals")}>Next: goals</Button>
+                    <Button onClick={() => setStep("goals")}>{tr("iepapp.g.nextGoals")}</Button>
                   </div>
                 </CardContent>
               </Card>
@@ -363,7 +366,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
               {goals.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Goals so far</CardTitle>
+                    <CardTitle>{tr("iepapp.g.goalsSoFar")}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {goals.map((g, i) => (
@@ -371,23 +374,23 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <Badge variant="secondary" className="capitalize mb-1">
-                              {g.domain}
+                              {tr(`iepapp.domain.${g.domain}`)}
                             </Badge>
                             <p className="font-semibold">{g.goal_description}</p>
                           </div>
                           <Button size="sm" variant="ghost" onClick={() => setGoals(goals.filter((_, j) => j !== i))}>
-                            Remove
+                            {tr("iepapp.g.remove")}
                           </Button>
                         </div>
                         <p>
-                          <span className="text-muted-foreground">Now:</span> {g.baseline || "Not set"}
+                          <span className="text-muted-foreground">{tr("iepapp.g.now")}</span> {g.baseline || tr("iepapp.g.notSet")}
                         </p>
                         <p>
-                          <span className="text-muted-foreground">Target:</span> {g.target_metric || "Not set"}
+                          <span className="text-muted-foreground">{tr("iepapp.g.target")}</span> {g.target_metric || tr("iepapp.g.notSet")}
                         </p>
                         <p>
-                          <span className="text-muted-foreground">Measured by:</span> {g.measurement}
-                          {g.target_date ? ` · by ${g.target_date}` : ""}
+                          <span className="text-muted-foreground">{tr("iepapp.g.measuredBy")}</span> {measureLabel(g.measurement)}
+                          {g.target_date ? ` · ${tr("iepapp.g.byDate", { date: g.target_date })}` : ""}
                         </p>
                       </div>
                     ))}
@@ -399,14 +402,14 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                 <Card>
                   <CardHeader>
                     <CardDescription>
-                      New goal · step {draftStep + 1} of {draftSteps.length}
+                      {tr("iepapp.g.newGoalStep", { n: draftStep + 1, total: draftSteps.length })}
                     </CardDescription>
                     <CardTitle>{draftSteps[draftStep]}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {draftStep === 0 && (
                       <label className="block text-sm font-medium space-y-2">
-                        <span>Which area is this goal about?</span>
+                        <span>{tr("iepapp.g.whichArea")}</span>
                         <select
                           className={field}
                           value={draft.domain}
@@ -414,7 +417,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                         >
                           {GOAL_DOMAINS.map((d) => (
                             <option key={d} value={d} className="capitalize">
-                              {d}
+                              {tr(`iepapp.domain.${d}`)}
                             </option>
                           ))}
                         </select>
@@ -425,7 +428,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                       <div className="space-y-4">
                         {suggestions.length > 0 && (
                           <fieldset className="space-y-2">
-                            <legend className="text-sm font-medium mb-1">Suggestions</legend>
+                            <legend className="text-sm font-medium mb-1">{tr("iepapp.g.suggestions")}</legend>
                             {suggestions.map((s) => (
                               <label key={s.suggestion} className="flex items-start gap-3 rounded-lg border p-3 cursor-pointer text-sm">
                                 <input
@@ -437,19 +440,19 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                                     setDraft({ ...draft, goal_description: s.suggestion, target_metric: draft.target_metric || s.metric, fromSuggestion: true })
                                   }
                                 />
-                                <span>{s.suggestion}</span>
+                                <span lang="en">{s.suggestion}</span>
                               </label>
                             ))}
                           </fieldset>
                         )}
                         <label className="block text-sm font-medium space-y-2">
-                          <span>{suggestions.length > 0 ? "Or write your own" : "Describe the goal"}</span>
+                          <span>{suggestions.length > 0 ? tr("iepapp.g.orWriteOwn") : tr("iepapp.g.describeGoal")}</span>
                           <textarea
                             className={field}
                             rows={2}
                             value={draft.goal_description}
                             onChange={(e) => setDraft({ ...draft, goal_description: e.target.value, fromSuggestion: false })}
-                            placeholder="e.g. Ask for a break using a card when overwhelmed"
+                            placeholder={tr("iepapp.g.goalPlaceholder")}
                           />
                         </label>
                       </div>
@@ -457,13 +460,13 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
 
                     {draftStep === 2 && (
                       <label className="block text-sm font-medium space-y-2">
-                        <span>What happens now? This is the baseline you&apos;ll compare against.</span>
+                        <span>{tr("iepapp.g.baselineLabel")}</span>
                         <textarea
                           className={field}
                           rows={3}
                           value={draft.baseline}
                           onChange={(e) => setDraft({ ...draft, baseline: e.target.value })}
-                          placeholder="e.g. Asks for a break about once a week, usually after becoming upset"
+                          placeholder={tr("iepapp.g.baselinePlaceholder")}
                         />
                       </label>
                     )}
@@ -471,25 +474,25 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                     {draftStep === 3 && (
                       <div className="space-y-4">
                         <label className="block text-sm font-medium space-y-2">
-                          <span>What does success look like?</span>
+                          <span>{tr("iepapp.g.successLabel")}</span>
                           <textarea
                             className={field}
                             rows={2}
                             value={draft.target_metric}
                             onChange={(e) => setDraft({ ...draft, target_metric: e.target.value })}
-                            placeholder="e.g. Asks for a break before becoming upset, most days"
+                            placeholder={tr("iepapp.g.successPlaceholder")}
                           />
                         </label>
                         <label className="block text-sm font-medium space-y-2">
-                          <span>How will you measure it?</span>
+                          <span>{tr("iepapp.g.measureLabel")}</span>
                           <select className={field} value={draft.measurement} onChange={(e) => setDraft({ ...draft, measurement: e.target.value })}>
                             {MEASUREMENTS.map((m) => (
-                              <option key={m}>{m}</option>
+                              <option key={m} value={m}>{measureLabel(m)}</option>
                             ))}
                           </select>
                         </label>
                         <label className="block text-sm font-medium space-y-2">
-                          <span>Review by (optional)</span>
+                          <span>{tr("iepapp.g.reviewBy")}</span>
                           <input type="date" className={field} value={draft.target_date} onChange={(e) => setDraft({ ...draft, target_date: e.target.value })} />
                         </label>
                       </div>
@@ -497,11 +500,11 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
 
                     <div className="flex flex-wrap gap-3 pt-2">
                       <Button variant="outline" onClick={() => (draftStep === 0 ? setDraft(null) : setDraftStep(draftStep - 1))}>
-                        {draftStep === 0 ? "Cancel" : "Back"}
+                        {draftStep === 0 ? tr("iepapp.g.cancel") : tr("iepapp.g.back")}
                       </Button>
                       {draftStep < draftSteps.length - 1 ? (
                         <Button onClick={() => setDraftStep(draftStep + 1)} disabled={!draftStepReady}>
-                          Next
+                          {tr("iepapp.g.next")}
                         </Button>
                       ) : (
                         <Button
@@ -511,7 +514,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                             setDraft(null)
                           }}
                         >
-                          Add goal
+                          {tr("iepapp.g.addGoal")}
                         </Button>
                       )}
                     </div>
@@ -527,16 +530,16 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                   }}
                 >
                   <Icons.Plus className="h-4 w-4 mr-2" />
-                  {goals.length === 0 ? "Add the first goal" : "Add another goal"}
+                  {goals.length === 0 ? tr("iepapp.g.addFirst") : tr("iepapp.g.addAnother")}
                 </Button>
               )}
 
               <div className="flex gap-3">
                 <Button variant="outline" onClick={() => setStep("areas")}>
-                  Back
+                  {tr("iepapp.g.back")}
                 </Button>
                 <Button onClick={() => setStep("review")} disabled={goals.length === 0 || draft !== null}>
-                  Review plan
+                  {tr("iepapp.g.reviewPlan")}
                 </Button>
               </div>
             </div>
@@ -545,10 +548,10 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
           {step === "review" && (
             <Card>
               <CardHeader>
-                <CardTitle>Review {person.name}&apos;s plan</CardTitle>
+                <CardTitle>{tr("iepapp.g.reviewTitle", { name: person.name ?? "" })}</CardTitle>
                 <CardDescription>
-                  {goals.length} goal{goals.length === 1 ? "" : "s"}
-                  {areas.length > 0 ? ` · support areas: ${areas.join(", ")}` : ""}
+                  {tr(goals.length === 1 ? "iepapp.g.goalsOne" : "iepapp.g.goalsOther", { n: goals.length })}
+                  {areas.length > 0 ? ` · ${tr("iepapp.g.supportAreasList", { areas: areas.join(", ") })}` : ""}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -557,7 +560,7 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
                     <li key={i} className="rounded-lg border p-4">
                       <p className="font-semibold">{g.goal_description}</p>
                       <p className="text-muted-foreground">
-                        From &ldquo;{g.baseline}&rdquo; to &ldquo;{g.target_metric}&rdquo; · {g.measurement}
+                        {tr("iepapp.g.fromTo", { from: g.baseline ?? "", to: g.target_metric, measurement: measureLabel(g.measurement) })}
                       </p>
                     </li>
                   ))}
@@ -571,10 +574,10 @@ export function GenerateIEPForm({ learners, initialLearnerId, canAddLearner, lea
 
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setStep("goals")}>
-                    Back
+                    {tr("iepapp.g.back")}
                   </Button>
                   <Button onClick={createPlan} disabled={isSubmitting}>
-                    {isSubmitting ? "Creating..." : "Create plan"}
+                    {isSubmitting ? tr("iepapp.g.creating") : tr("iepapp.g.createPlan")}
                   </Button>
                 </div>
               </CardContent>

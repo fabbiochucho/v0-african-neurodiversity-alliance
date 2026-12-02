@@ -6,11 +6,14 @@ import { PrintButton } from "@/components/print-button"
 import { DataKindBadge } from "@/components/data-kind-badge"
 import { loadJourneys } from "@/lib/journey-data"
 import { allGoals, summarisePerson } from "@/lib/journey"
-import { PROGRESS_STATUS_LABELS, progressStatus } from "@/lib/progress-status"
+import { progressStatus } from "@/lib/progress-status"
 import { quantitativeSupported } from "@/lib/report-builder"
 import { SUPPORT_PROFILE_FIELDS, type DataKind, type SupportProfile } from "@/lib/learner-records"
-import { termsFor } from "@/lib/i18n"
+import { t, termsFor, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import type { LearnerProfile } from "@/lib/types/iep"
+
+const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 // "Prepare for review" (brief §14): one printable pack of the person's
 // profile, current goals with progress, recent records and what's next,
@@ -18,6 +21,7 @@ import type { LearnerProfile } from "@/lib/types/iep"
 export default async function ReviewPackPage(props: { params: Promise<{ learnerId: string }> }) {
   const params = await props.params;
   const supabase = await createClient()
+  const lang = await getSiteLanguage()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -27,7 +31,7 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
   if (!learner) notFound()
 
   const [journey] = await loadJourneys(supabase, [learner as LearnerProfile])
-  const terms = termsFor(learner.education_context)
+  const terms = termsFor(learner.education_context, lang)
   const goals = allGoals(journey.input).filter((g) => g.status === "in_progress")
   const records = journey.input.records ?? []
   const profile = records.find((r) => r.record_type === "support_profile")?.fields as SupportProfile | undefined
@@ -39,38 +43,38 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
       <Navigation />
       <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl space-y-8">
         <Link href={`/journey/${learner.id}`} className="text-primary hover:underline text-sm print:hidden">
-          Back to {learner.name}&apos;s journey
+          {t("journey.back", { name: learner.name }, lang)}
         </Link>
         <header>
-          <h1 className="text-3xl font-bold">Review pack: {learner.name}</h1>
+          <h1 className="text-3xl font-bold">{t("journey.pack.title", { name: learner.name }, lang)}</h1>
           <p className="text-muted-foreground">
-            Prepared {new Date().toLocaleDateString()} for a {terms.planShort} review. {summary.headline}
+            {t("journey.pack.prepared", { date: new Date().toLocaleDateString(DATE_LOCALES[lang]), plan: terms.planShort }, lang)} {summary.headline}
           </p>
         </header>
 
         <section className="space-y-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold">About {learner.name}</h2>
-            <DataKindBadge kind="observation" />
+            <h2 className="text-xl font-semibold">{t("journey.about", { name: learner.name }, lang)}</h2>
+            <DataKindBadge kind="observation" lang={lang} />
           </div>
           {profile ? (
             <dl className="space-y-2 text-sm">
               {SUPPORT_PROFILE_FIELDS.filter((f) => profile[f.key]).map((f) => (
                 <div key={f.key}>
-                  <dt className="font-medium">{f.label}</dt>
+                  <dt className="font-medium">{t(`journey.field.${f.key}` as MessageKey, {}, lang)}</dt>
                   <dd className="whitespace-pre-line">{profile[f.key]}</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="text-sm text-muted-foreground">No support profile written yet.</p>
+            <p className="text-sm text-muted-foreground">{t("journey.pack.noProfile", {}, lang)}</p>
           )}
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Current goals and progress</h2>
+          <h2 className="text-xl font-semibold">{t("journey.pack.goals", {}, lang)}</h2>
           {goals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No goals in the plan yet.</p>
+            <p className="text-sm text-muted-foreground">{t("journey.pack.noGoals", {}, lang)}</p>
           ) : (
             goals.map((g) => {
               const s = progressStatus(g.progress_logs ?? [])
@@ -78,12 +82,19 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
                 <div key={g.id} className="rounded-lg border p-3 text-sm space-y-1">
                   <p className="font-semibold">{g.goal_text}</p>
                   <p>
-                    {PROGRESS_STATUS_LABELS[s.status]}
-                    {quantitativeSupported(g) && s.recent !== null ? ` · 30-day average ${s.recent.toFixed(1)}/5` : ""}
+                    {t(`journey.status.${s.status}` as MessageKey, {}, lang)}
+                    {quantitativeSupported(g) && s.recent !== null ? ` · ${t("journey.pack.average", { n: s.recent.toFixed(1) }, lang)}` : ""}
                   </p>
                   <p className="text-muted-foreground">
-                    Started from: {g.baseline ?? "not recorded"} · Aiming for: {g.target ?? "not recorded"}
-                    {g.review_date ? ` · Review by ${g.review_date}` : ""}
+                    {t(
+                      "journey.pack.goalLine",
+                      {
+                        baseline: g.baseline ?? t("journey.pack.notRecorded", {}, lang),
+                        target: g.target ?? t("journey.pack.notRecorded", {}, lang),
+                      },
+                      lang,
+                    )}
+                    {g.review_date ? ` · ${t("journey.pack.reviewBy", { date: g.review_date }, lang)}` : ""}
                   </p>
                 </div>
               )
@@ -92,14 +103,14 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">Recent assessments, input and check-ins</h2>
+          <h2 className="text-xl font-semibold">{t("journey.pack.recent", {}, lang)}</h2>
           {recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+            <p className="text-sm text-muted-foreground">{t("journey.nothingAdded", {}, lang)}</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {recent.map((r) => (
                 <li key={r.id}>
-                  <DataKindBadge kind={r.kind as DataKind} /> {r.title}
+                  <DataKindBadge kind={r.kind as DataKind} lang={lang} /> {r.title}
                   {typeof r.fields?.summary === "string" ? `: ${r.fields.summary}` : ""}
                 </li>
               ))}
@@ -108,9 +119,9 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xl font-semibold">Questions and next steps to discuss</h2>
+          <h2 className="text-xl font-semibold">{t("journey.pack.discuss", {}, lang)}</h2>
           <ul className="list-disc pl-5 text-sm">
-            {summary.nextSteps.length === 0 ? <li>Keep going with regular check-ins.</li> : summary.nextSteps.map((s) => <li key={s.label}>{s.label}</li>)}
+            {summary.nextSteps.length === 0 ? <li>{t("journey.pack.keepGoing", {}, lang)}</li> : summary.nextSteps.map((s) => <li key={s.label}>{s.label}</li>)}
           </ul>
         </section>
 

@@ -4,9 +4,11 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { calmMessage } from "@/lib/calm"
+import { useT } from "@/components/language-provider"
 
 export function ConnectActions({ token }: { token: string }) {
   const router = useRouter()
+  const tr = useT()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -24,12 +26,12 @@ export function ConnectActions({ token }: { token: string }) {
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to connect account")
+        throw new Error(data.error || tr("connect.failed"))
       }
 
       router.push("/settings/connections")
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
       setSubmitting(false)
     }
   }
@@ -46,10 +48,10 @@ export function ConnectActions({ token }: { token: string }) {
           onClick={() => router.push("/dashboard")}
           disabled={submitting}
         >
-          Cancel
+          {tr("comm.cancel")}
         </Button>
         <Button onClick={handleAccept} disabled={submitting} className="bg-primary hover:bg-primary/90">
-          {submitting ? "Connecting..." : "Connect Account"}
+          {submitting ? tr("connect.connecting") : tr("connect.submit")}
         </Button>
       </div>
     </div>

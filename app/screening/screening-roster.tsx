@@ -8,6 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { SCREENING_OPTIONS, SCREENING_QUESTIONS, screeningFlag } from "@/lib/screening"
 import { mapRemoteAssessmentResult } from "@/lib/federation/map-assessment-domains"
 import { calmMessage } from "@/lib/calm"
+import { useLang, useT } from "@/components/language-provider"
+
+const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 interface Screening {
   id: string
@@ -31,6 +34,8 @@ export function ScreeningRoster({
   canImportInDepth: boolean
   inDepthUpsell: boolean
 }) {
+  const tr = useT()
+  const lang = useLang()
   const router = useRouter()
   const [open, setOpen] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -43,7 +48,7 @@ export function ScreeningRoster({
     setError(null)
     try {
       const res = await fetch("/api/screening", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't save")
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || tr("roster.saveError"))
       setOpen(null)
       setAnswers({})
       router.refresh()
@@ -60,7 +65,7 @@ export function ScreeningRoster({
     try {
       const res = await fetch("/api/federation/import-assessment", { method: "POST" })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Couldn't reach NeuRafiki")
+      if (!res.ok) throw new Error(data.error || tr("roster.reachError"))
       // Keep NeuRafiki's own reported risk level next to each area rather
       // than filtering by it here (that would be inventing a cut-off).
       const byProfile = new Map<string, { areas: string[]; parts: string[] }>()
@@ -89,16 +94,16 @@ export function ScreeningRoster({
       {canImportInDepth && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Button variant="outline" size="sm" disabled={busy} onClick={loadNeuRafiki}>
-            Load in-depth results from NeuRafiki
+            {tr("roster.load")}
           </Button>
-          {imported && <span className="text-muted-foreground">{imported.length} assessment profile(s) found. Attach one to a learner below.</span>}
+          {imported && <span className="text-muted-foreground">{tr("roster.found", { n: imported.length })}</span>}
         </div>
       )}
       {inDepthUpsell && (
         <p className="text-sm text-muted-foreground">
-          Premium and above can bring in-depth NeuRafiki assessment results into each learner&apos;s record.{" "}
+          {tr("roster.upsell")}{" "}
           <Link href="/iep/settings/subscription" className="text-primary hover:underline">
-            See plans
+            {tr("roster.seePlans")}
           </Link>
         </p>
       )}
@@ -117,20 +122,30 @@ export function ScreeningRoster({
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               {latest.length === 0 ? (
-                <p className="text-muted-foreground">Not screened yet.</p>
+                <p className="text-muted-foreground">{tr("roster.notScreened")}</p>
               ) : (
                 <ul className="space-y-1">
                   {latest.slice(0, 3).map((s) => (
                     <li key={s.id}>
                       <span className="text-muted-foreground">
-                        {new Date(s.created_at).toLocaleDateString()} ·{" "}
-                        {s.kind === "neurafiki" ? `NeuRafiki assessment${s.source_note ? ` (${s.source_note})` : ""}` : "Quick check-in"}:
+                        {new Date(s.created_at).toLocaleDateString(DATE_LOCALES[lang])} ·{" "}
+                        {s.kind === "neurafiki" ? `${tr("roster.neurafikiAssessment")}${s.source_note ? ` (${s.source_note})` : ""}` : tr("roster.quick")}:
                       </span>{" "}
                       {s.kind === "neurafiki"
-                        ? "Recorded as reported by NeuRafiki (area: risk level). Discuss these with a qualified professional."
+                        ? tr("roster.asReported")
                         : s.areas.length > 0
-                          ? `Areas to look into: ${s.areas.join(", ")}. Consider a professional assessment.`
-                          : "Nothing was marked as coming up often."}
+                          ? tr("roster.areas")
+                              .split(/(\{areas\})/)
+                              .map((part, i) =>
+                                part === "{areas}" ? (
+                                  <span key={i} lang="en">
+                                    {s.areas.join(", ")}
+                                  </span>
+                                ) : (
+                                  part
+                                ),
+                              )
+                          : tr("roster.nothingOften")}
                     </li>
                   ))}
                 </ul>
@@ -146,10 +161,10 @@ export function ScreeningRoster({
                 >
                   {SCREENING_QUESTIONS.map((q) => (
                     <fieldset key={q.id}>
-                      <legend className="font-medium">{q.observerText}</legend>
+                      <legend lang="en" className="font-medium">{q.observerText}</legend>
                       <div className="flex gap-4 mt-1">
                         {SCREENING_OPTIONS.map((o) => (
-                          <label key={o.value} className="flex items-center gap-1.5">
+                          <label key={o.value} lang="en" className="flex items-center gap-1.5">
                             <input
                               type="radio"
                               name={`${l.id}-${q.id}`}
@@ -163,14 +178,14 @@ export function ScreeningRoster({
                     </fieldset>
                   ))}
                   {Object.keys(answers).length === SCREENING_QUESTIONS.length && (
-                    <p className="text-muted-foreground">{screeningFlag(answers).summary}</p>
+                    <p lang="en" className="text-muted-foreground">{screeningFlag(answers).summary}</p>
                   )}
                   <div className="flex gap-2">
                     <Button type="submit" size="sm" disabled={busy || Object.keys(answers).length < SCREENING_QUESTIONS.length}>
-                      Save
+                      {tr("roster.save")}
                     </Button>
                     <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(null)}>
-                      Cancel
+                      {tr("comm.cancel")}
                     </Button>
                   </div>
                 </form>
@@ -184,7 +199,7 @@ export function ScreeningRoster({
                       setOpen(l.id)
                     }}
                   >
-                    Quick check-in
+                    {tr("roster.quick")}
                   </Button>
                   {imported?.map((p) => (
                     <Button
@@ -194,7 +209,7 @@ export function ScreeningRoster({
                       disabled={busy}
                       onClick={() => post({ learner_id: l.id, kind: "neurafiki", areas: p.areas, source_note: p.note })}
                     >
-                      Attach &ldquo;{p.profileName}&rdquo; results
+                      {tr("roster.attach", { name: p.profileName })}
                     </Button>
                   ))}
                 </div>

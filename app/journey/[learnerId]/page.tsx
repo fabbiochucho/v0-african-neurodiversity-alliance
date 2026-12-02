@@ -9,42 +9,32 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Icons } from "@/lib/icons"
 import { getEntitlement } from "@/lib/entitlements"
 import { loadJourneys } from "@/lib/journey-data"
-import { allGoals, buildTimeline, goalTrend, summarisePerson, type TimelineKind } from "@/lib/journey"
+import { allGoals, buildTimeline, goalTrend, summarisePerson } from "@/lib/journey"
 import type { LearnerProfile } from "@/lib/types/iep"
-import { TeamManager } from "@/components/support-team"
+import { MembershipNote, TeamManager } from "@/components/support-team"
 import { WhatChanged } from "@/components/what-changed"
 import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { FEATURE_MIN_TIER } from "@/lib/entitlements"
-import { describePermissions, roleLabel, type SupportTeamMember } from "@/lib/support-team"
+import type { SupportTeamMember } from "@/lib/support-team"
 import { logAudit } from "@/lib/audit"
-import { termsFor } from "@/lib/i18n"
+import { t, termsFor, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { NeuRafikiActions } from "@/components/neurafiki-actions"
 import { getActiveLink } from "@/lib/federation/remote"
 import { getSiblingAppUrl } from "@/lib/federation/config"
 import { MicroLog } from "@/components/micro-log"
-import { PROGRESS_STATUS_LABELS, PROGRESS_STATUS_RULES, progressStatus } from "@/lib/progress-status"
+import { progressStatus } from "@/lib/progress-status"
 
-const KIND_LABEL: Record<TimelineKind, string> = {
-  plan: "Plan",
-  assessment: "Assessment",
-  goal: "Goal",
-  achieved: "Achieved",
-  progress: "Check-in",
-  report: "Report",
-  snapshot: "Snapshot",
-  check_in: "NeuRafiki check-in",
-  observation: "Observation",
-  professional_input: "Professional input",
-}
+const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+function formatDate(iso: string, lang: string) {
+  return new Date(iso).toLocaleDateString(DATE_LOCALES[lang], { year: "numeric", month: "short", day: "numeric" })
 }
 
 export default async function JourneyPage(props: { params: Promise<{ learnerId: string }> }) {
   const params = await props.params;
   const supabase = await createClient()
+  const lang = await getSiteLanguage()
 
   const {
     data: { user },
@@ -83,6 +73,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
   const goals = allGoals(journey.input)
   const active = goals.filter((g) => g.status === "in_progress")
   const timeline = buildTimeline(journey.input)
+  const [noActiveBefore, noActiveAfter] = t("journey.noActive", {}, lang).split("{link}")
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,26 +84,21 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
           <header>
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
               <Icons.ArrowLeft className="h-4 w-4" />
-              Dashboard
+              {t("journey.dashboard", {}, lang)}
             </Link>
-            <h1 className="text-4xl font-bold text-balance mb-2">{learner.name}&apos;s journey</h1>
+            <h1 className="text-4xl font-bold text-balance mb-2">{t("journey.title", { name: learner.name }, lang)}</h1>
             <p className="text-lg text-muted-foreground">{summary.headline}</p>
-            {myMembership && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                You&apos;re on {learner.name}&apos;s support team as {roleLabel(myMembership.role)}.{" "}
-                {describePermissions(myPerms)}
-              </p>
-            )}
+            {myMembership && <MembershipNote name={learner.name} role={myMembership.role} permissions={myPerms} />}
             {isOwner && (
               <Link href={`/iep/generate?learner=${learner.id}`} className="inline-block mt-3 text-sm font-medium text-primary hover:underline">
-                Add goals in a new plan
+                {t("journey.addGoals", {}, lang)}
               </Link>
             )}
             <Link href={`/journey/${learner.id}/profile`} className="inline-block mt-3 ml-4 text-sm font-medium text-primary hover:underline">
-              Support profile and assessments
+              {t("journey.profileLink", {}, lang)}
             </Link>
             <Link href={`/plan/${learner.id}`} className="inline-block mt-3 ml-4 text-sm font-medium text-primary hover:underline">
-              Full {termsFor(learner.education_context).planShort}
+              {t("plan.fullPlan", { plan: termsFor(learner.education_context, lang).planShort }, lang)}
             </Link>
           </header>
 
@@ -122,14 +108,15 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
             nrUrl={getSiblingAppUrl()}
             linked={Boolean(await getActiveLink(supabase, user.id))}
             canReports={isOwner ? entitlement.can("reports") : can("generate_report")}
+            lang={lang}
           />
 
-          <SummaryCards summary={summary} />
+          <SummaryCards summary={summary} lang={lang} />
 
           {can("log_progress") && active.length > 0 && (
             <section aria-labelledby="today-heading" className="space-y-3">
               <h2 id="today-heading" className="text-2xl font-semibold">
-                Today
+                {t("journey.today", {}, lang)}
               </h2>
               <MicroLog
                 goals={active.map((g) => ({ id: g.id, goal_text: g.goal_text }))}
@@ -140,34 +127,34 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
             </section>
           )}
 
-          <nav aria-label="Reports" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <span className="font-medium">Reports:</span>
+          <nav aria-label={t("journey.reports", {}, lang)} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span className="font-medium">{t("journey.reportsColon", {}, lang)}</span>
             <Link href={`/journey/${learner.id}/report?kind=weekly`} className="text-primary hover:underline">
-              Weekly summary
+              {t("journey.report.weekly", {}, lang)}
             </Link>
             <Link href={`/journey/${learner.id}/report?kind=monthly`} className="text-primary hover:underline">
-              Monthly report
+              {t("journey.report.monthly", {}, lang)}
             </Link>
             <Link href={`/journey/${learner.id}/report?kind=quarterly`} className="text-primary hover:underline">
-              Quarterly IEP review
+              {t("journey.report.quarterly", {}, lang)}
             </Link>
             <Link href={`/journey/${learner.id}/report?kind=changes`} className="text-primary hover:underline">
-              What changed?
+              {t("journey.report.changes", {}, lang)}
             </Link>
           </nav>
 
           <section id="working-on" aria-labelledby="working-on-heading" className="space-y-4 scroll-mt-24">
             <h2 id="working-on-heading" className="text-2xl font-semibold">
-              What we&apos;re working on
+              {t("journey.workingOn", {}, lang)}
             </h2>
             {active.length === 0 ? (
               <Card>
                 <CardContent className="p-8 text-center text-muted-foreground">
-                  No active goals.{" "}
+                  {noActiveBefore}
                   <Link href="/iep/generate" className="text-primary hover:underline">
-                    Create a plan
-                  </Link>{" "}
-                  to set some.
+                    {t("journey.createPlan", {}, lang)}
+                  </Link>
+                  {noActiveAfter}
                 </CardContent>
               </Card>
             ) : (
@@ -184,11 +171,15 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
                           </Badge>
                         )}
                         {/* Plain words, neutral styling: no red/green (brief §21). */}
-                        <span className="rounded-full border px-2 py-0.5 text-xs font-medium" title={PROGRESS_STATUS_RULES[status.status]}>
-                          {PROGRESS_STATUS_LABELS[status.status]}
+                        <span className="rounded-full border px-2 py-0.5 text-xs font-medium" title={t(`journey.statusRule.${status.status}` as MessageKey, {}, lang)}>
+                          {t(`journey.status.${status.status}` as MessageKey, {}, lang)}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                          {trend.count === 0 ? "No check-ins yet" : `${trend.count} check-in${trend.count === 1 ? "" : "s"}`}
+                          {trend.count === 0
+                            ? t("journey.noCheckins", {}, lang)
+                            : trend.count === 1
+                              ? t("journey.checkinsOne", {}, lang)
+                              : t("journey.checkinsMany", { n: trend.count }, lang)}
                         </span>
                       </div>
                       <CardTitle className="text-lg">{goal.goal_text}</CardTitle>
@@ -197,16 +188,16 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
                       {(goal.baseline || goal.target || goal.measurement) && (
                         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                           <div>
-                            <dt className="text-muted-foreground">Started from</dt>
-                            <dd>{goal.baseline || "Not recorded"}</dd>
+                            <dt className="text-muted-foreground">{t("journey.startedFrom", {}, lang)}</dt>
+                            <dd>{goal.baseline || t("journey.notRecorded", {}, lang)}</dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Aiming for</dt>
-                            <dd>{goal.target || "Not recorded"}</dd>
+                            <dt className="text-muted-foreground">{t("journey.aimingFor", {}, lang)}</dt>
+                            <dd>{goal.target || t("journey.notRecorded", {}, lang)}</dd>
                           </div>
                           <div>
-                            <dt className="text-muted-foreground">Measured by</dt>
-                            <dd>{goal.measurement || "Check-ins"}</dd>
+                            <dt className="text-muted-foreground">{t("journey.measuredBy", {}, lang)}</dt>
+                            <dd>{goal.measurement || t("journey.checkins", {}, lang)}</dd>
                           </div>
                         </dl>
                       )}
@@ -220,7 +211,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
 
           <section aria-labelledby="changed-heading" className="space-y-4">
             <h2 id="changed-heading" className="text-2xl font-semibold">
-              What changed?
+              {t("journey.whatChanged", {}, lang)}
             </h2>
             <WhatChanged learnerId={learner.id} snapshots={journey.input.summaries} canSave={isOwner} />
           </section>
@@ -228,7 +219,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
           {isOwner && (
             <section aria-labelledby="team-heading" className="space-y-4">
               <h2 id="team-heading" className="text-2xl font-semibold">
-                Support team
+                {t("journey.team", {}, lang)}
               </h2>
               {entitlement.can("support_team") ? (
                 <TeamManager
@@ -239,7 +230,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
                 />
               ) : (
                 <UpgradePrompt
-                  message={`Invite caregivers, teachers and therapists to follow and contribute to ${learner.name}'s plan.`}
+                  message={t("journey.teamUpgrade", { name: learner.name }, lang)}
                   requiredTier={FEATURE_MIN_TIER.support_team}
                 />
               )}
@@ -248,10 +239,10 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
 
           <section aria-labelledby="timeline-heading" className="space-y-4">
             <h2 id="timeline-heading" className="text-2xl font-semibold">
-              Timeline
+              {t("journey.timeline", {}, lang)}
             </h2>
             {timeline.length === 0 ? (
-              <p className="text-muted-foreground">Nothing has happened yet. Plans, check-ins and reports appear here.</p>
+              <p className="text-muted-foreground">{t("journey.timelineEmpty", {}, lang)}</p>
             ) : (
               <ol className="relative border-l border-border ml-2 space-y-6">
                 {timeline.map((event) => (
@@ -261,7 +252,7 @@ export default async function JourneyPage(props: { params: Promise<{ learnerId: 
                       className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-background bg-primary"
                     />
                     <p className="text-xs text-muted-foreground">
-                      <time dateTime={event.date}>{formatDate(event.date)}</time> · {KIND_LABEL[event.kind]}
+                      <time dateTime={event.date}>{formatDate(event.date, lang)}</time> · {t(`journey.tl.${event.kind}` as MessageKey, {}, lang)}
                     </p>
                     <p className="font-medium">{event.title}</p>
                     {event.detail && <p className="text-sm text-muted-foreground whitespace-pre-line">{event.detail}</p>}

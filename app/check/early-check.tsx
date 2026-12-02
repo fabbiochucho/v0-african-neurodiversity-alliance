@@ -5,14 +5,14 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintButton } from "@/components/print-button"
 import { useT } from "@/components/language-provider"
-import type { MessageKey } from "@/lib/i18n"
+import { t, type MessageKey } from "@/lib/i18n"
 import { useSpeech } from "@/lib/use-speech"
-import { evaluate, LEVEL_TEXT, MAX_MONTHS, MIN_MONTHS, questionsForAge, type Answer } from "@/lib/early-check"
+import { evaluate, MAX_MONTHS, MIN_MONTHS, questionsForAge, type Answer } from "@/lib/early-check"
 
 // Everything stays in this page's memory: nothing is sent to ANDA or stored (children's data).
 // Read aloud uses the phone's or computer's own voice (speechSynthesis): no download, no vendor.
-// The questions, their notes, the answer buttons, area names and result text stay in English
-// (docs/TRANSLATIONS.md), marked lang="en"; only the page around them is translated.
+// The questions, their notes, the answer buttons and area names stay in English
+// (docs/TRANSLATIONS.md), marked lang="en"; the result text and the page around them are translated.
 
 const ANSWERS: { value: Answer; label: string }[] = [
   { value: "yes", label: "Yes" },
@@ -29,6 +29,14 @@ const WHO: MessageKey[] = [
   "check.early.who.nanny",
   "check.early.who.teacher",
   "check.early.who.other",
+]
+
+// evaluate() gives each reason in English; a reason without a matching key is shown as it is.
+const REASONS: MessageKey[] = [
+  "check.early.result.reason.lostSkills",
+  "check.early.result.reason.words",
+  "check.early.result.reason.phrases",
+  "check.early.result.reason.nameShare",
 ]
 
 const AGES = Array.from({ length: MAX_MONTHS - MIN_MONTHS + 1 }, (_, i) => MIN_MONTHS + i)
@@ -179,7 +187,10 @@ export function EarlyCheck() {
   }
 
   const result = evaluate(months ?? MIN_MONTHS, answers)
-  const text = LEVEL_TEXT[result.level]
+  const reasonText = (r: string) => {
+    const key = REASONS.find((k) => t(k) === r)
+    return key ? tr(key) : r
+  }
   const tone =
     result.level === "soon" ? "border-destructive/50 bg-destructive/5" : result.level === "check" ? "border-primary/40 bg-primary/5" : "border-secondary"
 
@@ -188,13 +199,13 @@ export function EarlyCheck() {
       <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold outline-none">
         {tr("check.early.nextSteps")}
       </h1>
-      <section lang="en" className={`rounded-lg border-2 p-5 space-y-2 ${tone}`}>
-        <h2 className="text-xl font-semibold">{text.title}</h2>
-        <p>{text.body}</p>
+      <section className={`rounded-lg border-2 p-5 space-y-2 ${tone}`}>
+        <h2 className="text-xl font-semibold">{tr(`check.early.result.${result.level}.title`)}</h2>
+        <p>{tr(`check.early.result.${result.level}.body`)}</p>
         {result.reasons.length > 0 && (
           <ul className="list-disc pl-5">
             {result.reasons.map((r) => (
-              <li key={r}>{r}</li>
+              <li key={r}>{reasonText(r)}</li>
             ))}
           </ul>
         )}

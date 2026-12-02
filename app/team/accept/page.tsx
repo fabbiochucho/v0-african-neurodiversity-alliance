@@ -4,6 +4,8 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { describePermissions, roleLabel } from "@/lib/support-team"
 import { AcceptInviteButton } from "./accept-invite-button"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Landing page for emailed invite links. Accepting is a deliberate POST
 // (button), never a side effect of opening the link, so email link
@@ -30,32 +32,46 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
         .maybeSingle()
     : { data: null }
 
+  const lang = await getSiteLanguage()
+  const [notFoundBefore, notFoundAfter] = t("teamdash.accept.notFound", {}, lang).split("{email}")
   const expired = row?.invite_expires_at ? new Date(row.invite_expires_at) <= new Date() : false
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main id="main-content" lang="en" className="container mx-auto px-4 py-12 max-w-xl">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-xl">
         <Card>
           <CardHeader>
-            <CardTitle>Support team invitation</CardTitle>
+            <CardTitle>{t("teamdash.accept.title", {}, lang)}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             {!row || !token ? (
               <p>
-                We couldn&apos;t find this invitation for <strong>{user.email}</strong>. Make sure you&apos;re signed in
-                with the email address it was sent to, or ask for a new invite.
+                {notFoundBefore}
+                <strong>{user.email}</strong>
+                {notFoundAfter}
               </p>
             ) : row.status === "active" ? (
-              <p>You&apos;ve already accepted this invitation. Find {row.learner_name} on your dashboard.</p>
+              <p>{t("teamdash.accept.already", { name: row.learner_name }, lang)}</p>
             ) : expired ? (
-              <p>This invitation has expired. Ask the person who invited you to send it again.</p>
+              <p>{t("teamdash.accept.expired", {}, lang)}</p>
             ) : (
               <>
                 <p>
-                  Join <strong>{row.learner_name}</strong>&apos;s support team as a{" "}
-                  {roleLabel(row.role)}.{" "}
-                  {describePermissions(row.permissions)}
+                  {t("teamdash.accept.join", {}, lang)
+                    .split(/(\{name\}|\{role\})/)
+                    .map((part, i) =>
+                      part === "{name}" ? (
+                        <strong key={i}>{row.learner_name}</strong>
+                      ) : part === "{role}" ? (
+                        <span key={i} lang="en">
+                          {roleLabel(row.role)}
+                        </span>
+                      ) : (
+                        part
+                      ),
+                    )}{" "}
+                  <span lang="en">{describePermissions(row.permissions)}</span>
                 </p>
                 <AcceptInviteButton inviteId={row.id} token={token} />
               </>
