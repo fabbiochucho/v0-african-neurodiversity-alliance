@@ -20,6 +20,7 @@ export async function GET(request: Request) {
   if (error) return NextResponse.json({ error: "Couldn't load accounts to purge." }, { status: 500 })
 
   let purged = 0
+  let failed = 0
   for (const row of due ?? []) {
     try {
       await deleteAccountData(db, row.user_id)
@@ -31,7 +32,9 @@ export async function GET(request: Request) {
       })
     } catch (e) {
       console.error("Purge failed for one account:", e)
+      failed++
     }
   }
-  return NextResponse.json({ due: due?.length ?? 0, purged })
+  // An account that could not be deleted answers 500, so the run shows as failed in Vercel.
+  return NextResponse.json({ due: due?.length ?? 0, purged, failed }, { status: failed ? 500 : 200 })
 }
