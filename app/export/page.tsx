@@ -23,7 +23,7 @@ export default async function ExportPage() {
         <header>
           <h1 className="text-4xl font-bold mb-2">Export your data</h1>
           <p className="text-muted-foreground">
-            Download the learners you created, with their goals, check-ins, reports and records, as one file, on any
+            Download the learners you created, with their goals, plan items, check-ins, reports and records, and your community posts and replies, as one file, on any
             plan. Learners shared with you through a support team aren&apos;t included; their owner can export them.
           </p>
         </header>
@@ -36,7 +36,7 @@ export default async function ExportPage() {
           {csv && PERSONAL_EXPORT_TABLES.map((t) => (
             <li key={t}>
               <a href={`/api/export?format=csv&table=${t}`} className="text-primary hover:underline capitalize">
-                {t} (CSV)
+                {t.replace(/_/g, " ")} (CSV)
               </a>
             </li>
           ))}

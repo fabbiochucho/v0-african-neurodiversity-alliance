@@ -35,7 +35,16 @@ export async function deleteAccountData(service: Service, uid: string): Promise<
   await service.from("ai_learner_consent_events").delete().eq("user_id", uid)
   await service.from("ai_companion_usage").delete().eq("user_id", uid)
 
-  // 4. The login itself. profiles and everything referencing it cascade;
+  // 4. Mailing lists. The rows are keyed by email and would otherwise outlive the account.
+  const { data: auth } = await service.auth.admin.getUserById(uid)
+  const email = auth?.user?.email?.toLowerCase()
+  await service.from("newsletter_subscribers").delete().eq("user_id", uid)
+  if (email) {
+    await service.from("newsletter_subscribers").delete().eq("email", email)
+    await service.from("digest_subscribers").delete().eq("email", email)
+  }
+
+  // 5. The login itself. profiles and everything referencing it cascade;
   //    subscriptions keep their rows with user_id set to null.
   const { error: authError } = await service.auth.admin.deleteUser(uid)
   if (authError) throw authError

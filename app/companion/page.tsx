@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { DISCLAIMER, hasActiveConsent } from "@/lib/companion"
 import { buildNudges, matchResources, type NudgeGoal, type ResourceLike } from "@/lib/companion-nudges"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
+import { isOfficialGoal } from "@/lib/journey"
 import { CompanionChat } from "./companion-chat"
 
 // The companion is two things:
@@ -33,14 +34,14 @@ export default async function CompanionPage() {
     ids.length > 0
       ? await supabase
           .from("ieps")
-          .select("learner_id, iep_goals(id, goal_text, domain, status, target_completion_date, progress_logs(rating, logged_date))")
+          .select("learner_id, iep_goals(id, goal_text, domain, status, approval_status, target_completion_date, progress_logs(rating, logged_date))")
           .in("learner_id", ids)
       : { data: [] }
 
   const people = (learners ?? []).map((l) => {
     const goals = (ieps ?? [])
       .filter((i) => i.learner_id === l.id)
-      .flatMap((i) => (i.iep_goals ?? []) as NudgeGoal[])
+      .flatMap((i) => (i.iep_goals ?? []).filter(isOfficialGoal) as NudgeGoal[])
     const firstName = l.name.trim().split(/\s+/)[0]
     const areas = Array.from(new Set(goals.filter((g) => g.status === "in_progress").map((g) => g.domain ?? "")))
     return {
