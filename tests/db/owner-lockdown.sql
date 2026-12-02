@@ -70,4 +70,6 @@ begin
 end;
 $$;
 
+-- Plans first: ieps.created_by has no cascade, so deleting the user with a plan still attached is refused.
+delete from public.ieps where id = 00000000-0000-4000-8000-0000000000b2;
 delete from auth.users where id in ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b');
