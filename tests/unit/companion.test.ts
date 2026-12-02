@@ -21,6 +21,13 @@ describe("detectCrisis", () => {
     "my daughter is being abused at school",
     "her uncle beats her",
     "he is not breathing",
+    // Verb endings other than the bare form used to slip past.
+    "I feel like hurting myself",
+    "I keep thinking about killing myself",
+    "she has been cutting herself",
+    "I harmed myself last night",
+    "he is starving himself",
+    "she hung herself",
   ])("flags %j", (text) => {
     expect(detectCrisis(text)).toBe(true)
   })
