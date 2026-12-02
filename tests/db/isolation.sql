@@ -104,14 +104,14 @@ begin
   insert into public.subscriptions (id, user_id, tier, status)
     values ('00000000-0000-4000-8000-0000000001a4', '00000000-0000-4000-8000-0000000001a0', 'premium', 'pending');
 
-  -- ...and its owner cannot switch it on.
-  blocked := false;
+  -- ...and its owner cannot switch it on. Users have no update access at all (012), and 022's
+  -- trigger refuses if they ever get it back: either way the row must stay pending.
   begin
     update public.subscriptions set status = 'active', renewal_date = now() + interval '30 days'
       where id = '00000000-0000-4000-8000-0000000001a4';
-  exception when raise_exception then blocked := true;
+  exception when raise_exception or insufficient_privilege then null;
   end;
-  if not blocked then
+  if (select status from public.subscriptions where id = '00000000-0000-4000-8000-0000000001a4') <> 'pending' then
     raise exception 'FAIL: a user switched on their own subscription';
   end if;
 
