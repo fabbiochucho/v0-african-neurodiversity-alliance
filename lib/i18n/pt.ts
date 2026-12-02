@@ -15,6 +15,12 @@ import * as iep from "./messages/iep"
 import * as blog from "./messages/blog"
 import * as ask from "./messages/ask"
 import * as check from "./messages/check"
+import * as planflow from "./messages/planflow"
+import * as iepapp from "./messages/iepapp"
+import * as account from "./messages/account"
+import * as journey from "./messages/journey"
+import * as companion from "./messages/companion"
+import * as misc from "./messages/misc"
 
 // Portuguese (European spelling, as used in Angola, Mozambique, Cabo Verde,
 // Guinea-Bissau and São Tomé). Draft machine translation (2026-10-21): have a
@@ -180,4 +186,10 @@ export const pt: Partial<Record<MessageKey, string>> = {
   ...blog.pt,
   ...ask.pt,
   ...check.pt,
+  ...planflow.pt,
+  ...iepapp.pt,
+  ...account.pt,
+  ...journey.pt,
+  ...companion.pt,
+  ...misc.pt,
 }

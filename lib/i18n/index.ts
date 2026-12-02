@@ -37,6 +37,26 @@ export function isSiteLanguage(v: unknown): v is SiteLanguage {
   return typeof v === "string" && SITE_LANGUAGES.some((l) => l.code === v)
 }
 
+// Countries where French or Portuguese is the better first guess than English.
+// Only the two-letter country code from the host is used; the IP is never read.
+const FRENCH_COUNTRIES = new Set("BJ BF BI CM CF TD KM CG CD CI DJ GA GN MG ML NE SN TG DZ MA TN MR FR".split(" "))
+const PORTUGUESE_COUNTRIES = new Set("AO MZ CV GW ST PT BR".split(" "))
+
+/**
+ * Which language to show. The person's own choice (the picker's cookie) always
+ * wins. On a first visit: the browser's first language if it is French or
+ * Portuguese, then the country the visit comes from, then English.
+ */
+export function pickLanguage(chosen?: string | null, acceptLanguage?: string | null, country?: string | null): SiteLanguage {
+  if (isSiteLanguage(chosen)) return chosen
+  const browser = (acceptLanguage ?? "").split(",")[0].trim().slice(0, 2).toLowerCase()
+  if (browser === "fr" || browser === "pt") return browser
+  const c = (country ?? "").trim().toUpperCase()
+  if (FRENCH_COUNTRIES.has(c)) return "fr"
+  if (PORTUGUESE_COUNTRIES.has(c)) return "pt"
+  return "en"
+}
+
 const DICTIONARIES: Record<SiteLanguage, Partial<Record<MessageKey, string>>> = { en, fr, pt }
 
 /** t("plan.disclaimer", { plan: "IEP" }) -- falls back to English, then the key. */

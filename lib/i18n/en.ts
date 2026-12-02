@@ -16,6 +16,12 @@ import * as iep from "./messages/iep"
 import * as blog from "./messages/blog"
 import * as ask from "./messages/ask"
 import * as check from "./messages/check"
+import * as planflow from "./messages/planflow"
+import * as iepapp from "./messages/iepapp"
+import * as account from "./messages/account"
+import * as journey from "./messages/journey"
+import * as companion from "./messages/companion"
+import * as misc from "./messages/misc"
 export const en = {
   "plan.disclaimer":
     "This {plan} is a planning and tracking tool. It isn't a legal document and doesn't replace your school's or education authority's official plan or process.",
@@ -174,6 +180,12 @@ export const en = {
   ...blog.en,
   ...ask.en,
   ...check.en,
+  ...planflow.en,
+  ...iepapp.en,
+  ...account.en,
+  ...journey.en,
+  ...companion.en,
+  ...misc.en,
 } as const
 
 export type MessageKey = keyof typeof en

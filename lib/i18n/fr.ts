@@ -15,6 +15,12 @@ import * as iep from "./messages/iep"
 import * as blog from "./messages/blog"
 import * as ask from "./messages/ask"
 import * as check from "./messages/check"
+import * as planflow from "./messages/planflow"
+import * as iepapp from "./messages/iepapp"
+import * as account from "./messages/account"
+import * as journey from "./messages/journey"
+import * as companion from "./messages/companion"
+import * as misc from "./messages/misc"
 
 // French. Draft machine translation (2026-10-21): have a native speaker
 // review it before relying on it. Missing keys fall back to English.
@@ -179,4 +185,10 @@ export const fr: Partial<Record<MessageKey, string>> = {
   ...blog.fr,
   ...ask.fr,
   ...check.fr,
+  ...planflow.fr,
+  ...iepapp.fr,
+  ...account.fr,
+  ...journey.fr,
+  ...companion.fr,
+  ...misc.fr,
 }

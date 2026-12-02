@@ -1,8 +1,8 @@
-import { cookies } from "next/headers"
-import { isSiteLanguage, SITE_LANGUAGE_COOKIE, type SiteLanguage } from "@/lib/i18n"
+import { cookies, headers } from "next/headers"
+import { pickLanguage, SITE_LANGUAGE_COOKIE, type SiteLanguage } from "@/lib/i18n"
 
-/** The visitor's chosen site language (cookie set by the language picker). */
+/** The visitor's site language: their own choice (the picker's cookie), else a first guess from the browser language and country. */
 export async function getSiteLanguage(): Promise<SiteLanguage> {
-  const value = (await cookies()).get(SITE_LANGUAGE_COOKIE)?.value
-  return isSiteLanguage(value) ? value : "en"
+  const h = await headers()
+  return pickLanguage((await cookies()).get(SITE_LANGUAGE_COOKIE)?.value, h.get("accept-language"), h.get("x-vercel-ip-country"))
 }

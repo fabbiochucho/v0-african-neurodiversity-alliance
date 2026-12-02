@@ -1,6 +1,6 @@
 # Translations
 
-ANDA's public pages can be shown in English, French and Portuguese. Visitors choose with the language picker in the header; the choice is kept in the `anda-lang` cookie.
+ANDA's public pages can be shown in English, French and Portuguese. On a first visit the language is guessed from the browser language, then the country the visit comes from (`pickLanguage` in `lib/i18n/index.ts`). Visitors can change it with the language picker in the header; that choice is kept in the `anda-lang` cookie and always wins.
 
 ## Where the text lives
 
