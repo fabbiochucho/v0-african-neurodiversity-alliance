@@ -51,7 +51,8 @@ export default async function AccountPage() {
           <header>
             <h1 className="text-4xl font-bold mb-2">{t("account.title", {}, lang)}</h1>
             <p className="text-muted-foreground">
-              {t("account.signedInAs", { email: user.email ?? "" }, lang)}
+              {/* The isolate marks keep a Latin email address in one piece inside right-to-left text. */}
+              {t("account.signedInAs", { email: `2068${user.email ?? ""}2069` }, lang)}
             </p>
           </header>
 

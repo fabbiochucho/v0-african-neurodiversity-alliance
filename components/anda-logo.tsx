@@ -99,7 +99,7 @@ export function AndaLogo({ className = "", showText = true }: AndaLogoProps) {
       {showText && (
         <div className="flex min-w-0 flex-col">
           <span className="text-xl font-bold text-foreground">ANDA</span>
-          <span className="text-xs text-muted-foreground leading-tight truncate">African Neurodiversity Alliance</span>
+          <span dir="ltr" className="text-xs text-muted-foreground leading-tight truncate rtl:text-right">African Neurodiversity Alliance</span>
         </div>
       )}
     </div>

@@ -56,7 +56,7 @@ export function SiteFooter({ lang = "en" }: { lang?: SiteLanguage }) {
             </p>
             <p className="text-sm text-muted-foreground">
               {tr("footer.contact")}{" "}
-              <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="underline hover:text-foreground break-all">
+              <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="underline hover:text-foreground inline-block max-w-full [overflow-wrap:anywhere]">
                 {LEGAL_CONTACT_EMAIL}
               </a>
             </p>
