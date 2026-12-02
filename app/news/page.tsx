@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ExternalLink, FlaskConical, Newspaper } from "lucide-react"
 import { NEWS_WINDOW_DAYS, TOPICS } from "@/lib/feeds"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Next 14 caches server-side fetches (including supabase-js reads) forever
@@ -24,7 +24,6 @@ const DIGEST_MESSAGES: Record<string, MessageKey> = {
   invalid: "news.digest.invalid",
 }
 
-const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 export default async function NewsPage(props: { searchParams: Promise<{ digest?: string; topic?: string }> }) {
   const searchParams = await props.searchParams;
@@ -33,7 +32,7 @@ export default async function NewsPage(props: { searchParams: Promise<{ digest?:
   // Topic names are stored and filtered in English; only the label is translated.
   const topicLabel = (name: string) => (TOPICS.some((x) => x.name === name) ? tr(`news.topic.${name}` as MessageKey) : name)
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" }) : ""
+    d ? new Date(d).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric" }) : ""
   // Plain anon client (no cookies) so the page can be cached; RLS hides
   // anything an admin has hidden.
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)

@@ -17,8 +17,8 @@ import type { Branding } from "@/lib/branding"
 import type { LearnerProfile, Report } from "@/lib/types/iep"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
+import { dateLocale } from "@/lib/i18n"
 
-const DATE_LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 type ReportRow = Report & { learner_profiles: { name: string } | null }
 
@@ -242,7 +242,7 @@ export function ReportsClient({
                           })}
                         </CardTitle>
                         <CardDescription>
-                          {report.report_period} &middot; {new Date(report.created_at).toLocaleDateString(DATE_LOCALES[lang])}
+                          {report.report_period} &middot; {new Date(report.created_at).toLocaleDateString(dateLocale(lang))}
                         </CardDescription>
                       </div>
                       {report.email_sent ? (

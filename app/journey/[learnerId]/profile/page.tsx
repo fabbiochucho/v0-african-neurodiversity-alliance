@@ -5,12 +5,11 @@ import { Navigation } from "@/components/navigation"
 import { DataKindBadge } from "@/components/data-kind-badge"
 import { ExistingAssessmentForm, SupportProfileForm, VoiceForm } from "@/components/support-profile-form"
 import { LocalisationForm } from "@/components/localisation-form"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ASSESSMENT_TYPES, SUPPORT_PROFILE_FIELDS, type DataKind, type SupportProfile } from "@/lib/learner-records"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 interface RecordRow {
   id: string
@@ -87,7 +86,7 @@ export default async function LearnerProfilePage(
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground">
-                  {t("journey.profile.version", { n: profiles.length, date: new Date(profiles[0].created_at).toLocaleDateString(DATE_LOCALES[lang]) }, lang)}
+                  {t("journey.profile.version", { n: profiles.length, date: new Date(profiles[0].created_at).toLocaleDateString(dateLocale(lang)) }, lang)}
                 </p>
               </dl>
             ) : (
@@ -123,7 +122,7 @@ export default async function LearnerProfilePage(
                     <p className="mt-2 text-xs text-muted-foreground">
                       {r.fields.speaker === "learner" ? learner.name : t("journey.voice.family", {}, lang)}
                       {" · "}
-                      {r.record_date ?? new Date(r.created_at).toLocaleDateString(DATE_LOCALES[lang])}
+                      {r.record_date ?? new Date(r.created_at).toLocaleDateString(dateLocale(lang))}
                     </p>
                   </li>
                 ))}

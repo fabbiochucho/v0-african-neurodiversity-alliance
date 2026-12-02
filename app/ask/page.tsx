@@ -2,12 +2,12 @@ import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
-import { CRISIS_RESPONSE, detectCrisis } from "@/lib/companion"
+import { detectCrisis } from "@/lib/companion"
 import { headers } from "next/headers"
 import { findReviewedAnswers, MAX_QUESTION_CHARS, withContext } from "@/lib/reviewed-answers"
 import { AFRICAN_COUNTRIES, countryName, resolveCountry } from "@/lib/country"
-import { t } from "@/lib/i18n"
-import { apiText } from "@/lib/i18n/api-text"
+import { dateLocale, t } from "@/lib/i18n"
+import { crisisText } from "@/lib/i18n/api-text"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import { AnswerFeedback, AskExpert } from "./ask-client"
 
@@ -28,7 +28,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
   const country = resolveCountry(params.country, await headers())
   const place = countryName(country)
   // Country names as shown, in the site language. `place` stays English: the directory is filtered by it.
-  const regionNames = lang === "en" ? null : new Intl.DisplayNames([lang === "pt" ? "pt-PT" : lang], { type: "region" })
+  const regionNames = lang === "en" ? null : new Intl.DisplayNames([dateLocale(lang)], { type: "region" })
   const shownName = (code: string) => regionNames?.of(code) ?? AFRICAN_COUNTRIES[code]
   const shownPlace = country && place ? shownName(country) : null
   const supabase = await createClient()
@@ -89,7 +89,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
 
           {crisis && (
             <div role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
-              {apiText(CRISIS_RESPONSE, lang)}
+              {crisisText(lang)}
             </div>
           )}
 

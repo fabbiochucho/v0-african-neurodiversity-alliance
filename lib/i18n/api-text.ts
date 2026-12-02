@@ -1,10 +1,12 @@
-// Error and status sentences that API routes send back, in French and Portuguese.
+// Error and status sentences that API routes send back, in French and Portuguese
+// (the other languages keep theirs in lib/i18n/locales/<code>.json under "api.<textId>").
 // Keyed by the exact English sentence, so a route keeps its English wording as the argument:
 //   { error: await te("Please sign in again.") }
 // A sentence with no entry is sent in English. Codes the browser compares against
 // ("consent_required", code: "upgrade_required") never go through here.
 
 import { CRISIS_RESPONSE } from "@/lib/companion"
+import { extraText, SAFETY_REVIEWED_LANGUAGES, textId } from "@/lib/i18n"
 
 type Vars = Record<string, string | number>
 
@@ -213,8 +215,24 @@ export const API_TEXT: Record<"fr" | "pt", Record<string, string>> = {
 
 /** The sentence in `lang`, or the English when there is no entry. `{name}` placeholders are filled from `vars`. */
 export function apiText(english: string, lang: string, vars?: Vars): string {
-  const text = (lang === "fr" || lang === "pt" ? API_TEXT[lang][english] : undefined) ?? english
+  const text = (lang === "fr" || lang === "pt" ? API_TEXT[lang][english] : extraText(lang, `api.${textId(english)}`)) ?? english
   return vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : text
+}
+
+/**
+ * The crisis message in a language. Until a clinician and a native speaker have
+ * signed that language off, the English original follows the translation, so a
+ * mistranslated step can never be the only thing a person in danger sees.
+ */
+export function crisisText(lang: string): string {
+  const text = apiText(CRISIS_RESPONSE, lang)
+  return text === CRISIS_RESPONSE || (SAFETY_REVIEWED_LANGUAGES as string[]).includes(lang) ? text : `${text}\n\n— English —\n${CRISIS_RESPONSE}`
+}
+
+/** The crisis message for a route handler, in the visitor's site language. */
+export async function crisisReply(): Promise<string> {
+  const { getSiteLanguage } = await import("@/lib/i18n/server")
+  return crisisText(await getSiteLanguage())
 }
 
 /** For route handlers: the sentence in the visitor's site language. */

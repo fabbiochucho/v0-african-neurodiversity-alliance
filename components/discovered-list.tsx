@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ExternalLink } from "lucide-react"
 import { useLang, useT } from "@/components/language-provider"
+import { dateLocale } from "@/lib/i18n"
 
 interface Row {
   id: string
@@ -27,7 +28,6 @@ const COPY = {
   app: { heading: "news.discovered.app.heading", note: "news.discovered.app.note", action: "news.discovered.viewAppStore" },
 } as const
 
-const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 // Books and apps from public.discovered_resources (scripts/047), newest first.
 export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
@@ -41,7 +41,7 @@ export function DiscoveredList({ kind }: { kind: keyof typeof COPY }) {
     kind === "video"
       ? d.slice(0, 4)
       : kind === "app"
-        ? tr("news.discovered.updated", { date: new Date(d).toLocaleDateString(LOCALES[lang], { month: "short", year: "numeric" }) })
+        ? tr("news.discovered.updated", { date: new Date(d).toLocaleDateString(dateLocale(lang), { month: "short", year: "numeric" }) })
         : tr("news.discovered.published", { year: d.slice(0, 4) })
 
   async function load(offset: number) {

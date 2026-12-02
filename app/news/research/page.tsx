@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { RESEARCH_WINDOW_DAYS, TOPICS } from "@/lib/feeds"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Feed tables change once a day; refresh at most every 5 minutes (Next 14
@@ -21,7 +21,6 @@ const PAGE_SIZE = 30
 
 type Params = { q?: string; scope?: string; topic?: string; year?: string; page?: string }
 
-const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 export default async function ResearchLibraryPage(props: { searchParams: Promise<Params> }) {
   const searchParams = await props.searchParams;
@@ -30,7 +29,7 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
   // Topic names are stored and filtered in English; only the label is translated.
   const topicLabel = (name: string) => (TOPICS.some((x) => x.name === name) ? tr(`news.topic.${name}` as MessageKey) : name)
   const formatDate = (d: string | null) =>
-    d ? new Date(d).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short", year: "numeric" }) : ""
+    d ? new Date(d).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric" }) : ""
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
   const thisYear = new Date().getUTCFullYear()
@@ -132,7 +131,7 @@ export default async function ResearchLibraryPage(props: { searchParams: Promise
         ) : (
           <>
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {tr(total === 1 ? "news.lib.countOne" : "news.lib.count", { n: total.toLocaleString(LOCALES[lang]), page, pages })}
+              {tr(total === 1 ? "news.lib.countOne" : "news.lib.count", { n: total.toLocaleString(dateLocale(lang)), page, pages })}
             </p>
             <ul className="divide-y rounded-lg border bg-card">
               {papers.map((r) => (

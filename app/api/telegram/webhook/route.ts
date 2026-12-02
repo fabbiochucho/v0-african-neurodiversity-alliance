@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
+import { loadLanguage, pickLanguage } from "@/lib/i18n"
+import { crisisText } from "@/lib/i18n/api-text"
 import { timingSafeEqual } from "node:crypto"
 import { createServiceClient } from "@/lib/supabase/service"
-import { CRISIS_RESPONSE, detectCrisis } from "@/lib/companion"
+import { detectCrisis } from "@/lib/companion"
 import { findReviewedAnswers, MAX_QUESTION_CHARS } from "@/lib/reviewed-answers"
 import { queueExpertQuestion } from "@/lib/expert-queue"
 import { answerMessage, EXPERT_BUTTON, HELP, LINK_FIRST, linkCodeHash, parseCommand, parseFeedback, sendTelegram, telegramApi } from "@/lib/telegram"
@@ -17,7 +19,7 @@ function secretMatches(given: string | null): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function onMessage(chatId: string, text: string) {
+async function onMessage(chatId: string, text: string, languageCode?: string) {
   const db = createServiceClient()
   const cmd = parseCommand(text)
   const { data: link } = await db.from("telegram_links").select("user_id").eq("chat_id", chatId).maybeSingle()
@@ -55,7 +57,12 @@ async function onMessage(chatId: string, text: string) {
   // A question. The crisis screen comes before anything else.
   const question = cmd.arg.slice(0, MAX_QUESTION_CHARS)
   if (question.length < 3) return sendTelegram(chatId, HELP)
-  if (detectCrisis(question)) return sendTelegram(chatId, CRISIS_RESPONSE)
+  if (detectCrisis(question)) {
+    // A chat has no site language; Telegram tells us the language of the person's app.
+    const lang = pickLanguage(null, languageCode, null)
+    await loadLanguage(lang)
+    return sendTelegram(chatId, crisisText(lang))
+  }
   const answers = await findReviewedAnswers(db, question, 2)
   for (const a of answers) {
     const m = answerMessage(a)
@@ -96,7 +103,7 @@ export async function POST(request: Request) {
     const callback = update?.callback_query
     // Private chats only: in a group, other members would see questions and answers.
     if (message?.chat?.type === "private" && typeof message.text === "string") {
-      await onMessage(String(message.chat.id), message.text)
+      await onMessage(String(message.chat.id), message.text, message.from?.language_code)
     } else if (callback?.message?.chat?.type === "private") {
       await onButton(String(callback.message.chat.id), String(callback.id), String(callback.data ?? ""))
     }

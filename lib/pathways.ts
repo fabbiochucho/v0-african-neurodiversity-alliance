@@ -1,5 +1,6 @@
 // Home-page pathways (brief §45). Every step links to a feature that exists.
 import { fr as pathwaysFr, pt as pathwaysPt } from "@/lib/i18n/messages/pathways"
+import { extraText } from "@/lib/i18n"
 
 export interface Pathway {
   slug: "individual" | "family" | "professional"
@@ -51,9 +52,9 @@ export function findPathway(slug: string): Pathway | undefined {
 
 /** PATHWAYS in the site language; anything not yet translated stays in English. */
 export function localizePathways(lang: string): Pathway[] {
+  if (lang === "en") return PATHWAYS
   const dict = lang === "fr" ? pathwaysFr : lang === "pt" ? pathwaysPt : null
-  if (!dict) return PATHWAYS
-  const tr = (key: string, fallback: string) => dict[key] ?? fallback
+  const tr = (key: string, fallback: string) => (dict ? dict[key] : extraText(lang, `pathways.${key}`)) ?? fallback
   return PATHWAYS.map((p) => ({
     ...p,
     title: tr(`${p.slug}.title`, p.title),

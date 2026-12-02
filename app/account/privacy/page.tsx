@@ -8,10 +8,9 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { hasActiveConsent } from "@/lib/companion"
 import { WithdrawButton, DeleteAccount } from "./privacy-actions"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 // Brief §42. Wording: "designed to support applicable data-protection
 // requirements" -- no compliance claims.
@@ -53,7 +52,7 @@ export default async function PrivacyPage() {
   const myTeams = (team ?? []).filter((m) => m.member_user_id === user.id && m.status === "active")
   const lang = await getSiteLanguage()
   const tr = (key: MessageKey, vars?: Record<string, string | number>) => t(key, vars, lang)
-  const date = (iso: string) => new Date(iso).toLocaleDateString(DATE_LOCALES[lang])
+  const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang))
 
   return (
     <div className="min-h-screen bg-background">
@@ -200,7 +199,7 @@ export default async function PrivacyPage() {
               <ul className="space-y-1">
                 {(audit ?? []).map((a) => (
                   <li key={a.id}>
-                    <span className="text-muted-foreground">{new Date(a.created_at).toLocaleString(DATE_LOCALES[lang])}</span> ·{" "}
+                    <span className="text-muted-foreground">{new Date(a.created_at).toLocaleString(dateLocale(lang))}</span> ·{" "}
                     {a.actor_id === user.id ? tr("account.privacy.audit.you") : tr("account.privacy.audit.member")} · {a.action}: {a.resource}
                     {a.learner_id && names.get(a.learner_id) ? ` (${names.get(a.learner_id)})` : ""}
                   </li>

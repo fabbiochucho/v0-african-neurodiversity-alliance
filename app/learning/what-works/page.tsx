@@ -3,7 +3,7 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertTriangle, CheckCircle2, CircleHelp, CircleMinus, CircleSlash, ExternalLink, ShieldAlert } from "lucide-react"
 import { RATINGS, REVIEWED_ON, SECTIONS, type Rating } from "@/lib/what-works"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 export async function generateMetadata() {
@@ -31,7 +31,6 @@ function RatingPill({ rating, lang }: { rating: Rating; lang: string }) {
   )
 }
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 export default async function WhatWorksPage() {
   const lang = await getSiteLanguage()
@@ -39,7 +38,7 @@ export default async function WhatWorksPage() {
   const reviewed = new Date(`1 ${REVIEWED_ON}`)
   const reviewedOn = Number.isNaN(reviewed.getTime())
     ? REVIEWED_ON
-    : reviewed.toLocaleDateString(DATE_LOCALES[lang], { month: "long", year: "numeric" })
+    : reviewed.toLocaleDateString(dateLocale(lang), { month: "long", year: "numeric" })
   return (
     <div className="min-h-screen bg-background">
       <Navigation />

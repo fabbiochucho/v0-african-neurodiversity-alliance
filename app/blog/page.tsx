@@ -3,7 +3,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CONTENT_KINDS, isContentKind, type ContentKind } from "@/lib/content"
-import { t } from "@/lib/i18n"
+import { dateLocale, t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Posts written on /admin/content. Refreshed when staff publish, and every 5 minutes.
@@ -13,12 +13,11 @@ export async function generateMetadata() {
   return { title: t("blog.metaTitle", {}, lang), description: t("blog.metaDescription", {}, lang) }
 }
 
-const DATE_LOCALE = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 export default async function BlogPage(props: { searchParams: Promise<{ kind?: string }> }) {
   const { kind } = await props.searchParams
   const lang = await getSiteLanguage()
-  const date = (d: string | null) => (d ? new Date(d).toLocaleDateString(DATE_LOCALE[lang], { day: "numeric", month: "short", year: "numeric" }) : "")
+  const date = (d: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "short", year: "numeric" }) : "")
   // Plain anon client: RLS shows published posts only.
   const supabase = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
   let q = supabase

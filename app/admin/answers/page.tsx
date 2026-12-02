@@ -40,7 +40,7 @@ async function save(formData: FormData) {
   const staff = await staffForAction("answers.write")
   if (!staff) return
   const id = text(formData, "id", 36)
-  const lang = ["en", "fr", "pt"].includes(text(formData, "lang", 2)) ? text(formData, "lang", 2) : "en"
+  const lang = ["en", "fr", "pt"].includes(text(formData, "lang", 2)) /* answers are written in these three only */ ? text(formData, "lang", 2) : "en"
   const fields = {
     question: text(formData, "question", 300),
     other_phrasings: text(formData, "other_phrasings", 2000),

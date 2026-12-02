@@ -17,7 +17,7 @@ import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { FEATURE_MIN_TIER } from "@/lib/entitlements"
 import type { SupportTeamMember } from "@/lib/support-team"
 import { logAudit } from "@/lib/audit"
-import { t, termsFor, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, termsFor, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import { NeuRafikiActions } from "@/components/neurafiki-actions"
 import { getActiveLink } from "@/lib/federation/remote"
@@ -25,10 +25,9 @@ import { getSiblingAppUrl } from "@/lib/federation/config"
 import { MicroLog } from "@/components/micro-log"
 import { progressStatus } from "@/lib/progress-status"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 function formatDate(iso: string, lang: string) {
-  return new Date(iso).toLocaleDateString(DATE_LOCALES[lang], { year: "numeric", month: "short", day: "numeric" })
+  return new Date(iso).toLocaleDateString(dateLocale(lang), { year: "numeric", month: "short", day: "numeric" })
 }
 
 export default async function JourneyPage(props: { params: Promise<{ learnerId: string }> }) {

@@ -1,7 +1,7 @@
 // Support Team members. Access is per-member permissions (lib/team-permissions.ts,
 // enforced by public.has_permission() in scripts/044); the role is a preset label.
 import { isPreset, type Permission } from "@/lib/team-permissions"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 
 export interface SupportTeamMember {
   id: string
@@ -15,7 +15,6 @@ export interface SupportTeamMember {
   invite_expires_at?: string | null
 }
 
-const LOCALES: Record<string, string> = { fr: "fr-FR", pt: "pt-PT" }
 
 // The words are the team.role.* and team.perm.* messages; their English is the same as PRESET_LABELS and PERMISSION_LABELS.
 export function roleLabel(role: string, lang: string = "en"): string {
@@ -26,7 +25,7 @@ export function roleLabel(role: string, lang: string = "en"): string {
 export function describePermissions(perms: Permission[] | null | undefined, lang: string = "en"): string {
   const list = (perms ?? []).map((p) => t(`team.perm.${p}` as MessageKey, {}, lang).toLowerCase())
   if (list.length === 0) return t("team.noAccess", {}, lang)
-  return t("team.can", { list: new Intl.ListFormat(LOCALES[lang] ?? "en-GB", { type: "conjunction" }).format(list) }, lang)
+  return t("team.can", { list: new Intl.ListFormat(dateLocale(lang), { type: "conjunction" }).format(list) }, lang)
 }
 
 /** Lower-cased, trimmed email if it looks like one; null otherwise. */

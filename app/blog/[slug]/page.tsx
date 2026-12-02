@@ -4,12 +4,11 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 import { Navigation } from "@/components/navigation"
 import { ContentBody } from "@/components/content-body"
 import type { ContentKind } from "@/lib/content"
-import { t } from "@/lib/i18n"
+import { dateLocale, t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 export const revalidate = 300
 
-const DATE_LOCALE = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 const client = () => createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
@@ -43,7 +42,7 @@ export default async function PostPage(props: { params: Promise<{ slug: string }
         <h1 lang="en" className="text-4xl font-bold text-balance">{post.title}</h1>
         {post.published_at && (
           <p className="text-sm text-muted-foreground">
-            {new Date(post.published_at).toLocaleDateString(DATE_LOCALE[lang], { day: "numeric", month: "long", year: "numeric" })}
+            {new Date(post.published_at).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "long", year: "numeric" })}
           </p>
         )}
         {post.cover_image_url && (

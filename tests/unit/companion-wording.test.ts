@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { t } from "@/lib/i18n"
 import { PROVIDERS } from "@/lib/ai"
 import { CONSENT_FIELDS, CONSENT_TEXT, CRISIS_RESPONSE, DISCLAIMER, NOT_SHARED } from "@/lib/companion"
-import { apiText } from "@/lib/i18n/api-text"
+import { apiText, crisisText } from "@/lib/i18n/api-text"
+import { loadLanguage, SAFETY_REVIEWED_LANGUAGES, SITE_LANGUAGES } from "@/lib/i18n"
 import { fr, pt } from "@/lib/i18n/messages/companion"
 
 describe("AI notice and consent wording", () => {
@@ -19,17 +20,23 @@ describe("AI notice and consent wording", () => {
     }
   })
 
-  it("the crisis message keeps every step in French and Portuguese", () => {
+  it("the crisis message keeps every step in every language", async () => {
     expect(apiText(CRISIS_RESPONSE, "en")).toBe(CRISIS_RESPONSE)
+    expect(crisisText("en")).toBe(CRISIS_RESPONSE)
     const steps = (s: string) => s.split("\n").filter((l) => l.startsWith("- ")).length
-    for (const lang of ["fr", "pt"]) {
+    for (const { code: lang } of SITE_LANGUAGES) {
+      if (lang === "en") continue
+      await loadLanguage(lang)
       const text = apiText(CRISIS_RESPONSE, lang)
-      expect(text).not.toBe(CRISIS_RESPONSE)
-      expect(steps(text)).toBe(steps(CRISIS_RESPONSE))
-      expect(text).toContain("https://findahelpline.com")
-      expect(text).toContain("/directory")
-      expect(text).toMatch(/une IA|uma IA/)
+      expect(text, lang).not.toBe(CRISIS_RESPONSE)
+      expect(steps(text), lang).toBe(steps(CRISIS_RESPONSE))
+      expect(text, lang).toContain("https://findahelpline.com")
+      expect(text, lang).toContain("/directory")
+      // Until a clinician signs the language off, the English original follows the translation.
+      expect(crisisText(lang).endsWith(CRISIS_RESPONSE), lang).toBe(!SAFETY_REVIEWED_LANGUAGES.includes(lang))
     }
+    expect(apiText(CRISIS_RESPONSE, "fr")).toMatch(/une IA/)
+    expect(apiText(CRISIS_RESPONSE, "pt")).toMatch(/uma IA/)
   })
 
   it("French and Portuguese still say it is an AI, not a person, and not a diagnostic tool", () => {

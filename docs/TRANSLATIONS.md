@@ -1,29 +1,49 @@
 # Translations
 
-ANDA's public pages can be shown in English, French and Portuguese. On a first visit the language is guessed from the browser language, then the country the visit comes from (`pickLanguage` in `lib/i18n/index.ts`). Visitors can change it with the language picker in the header; that choice is kept in the `anda-lang` cookie and always wins.
+ANDA can be shown in thirteen languages: English, French, Portuguese, Swahili, Arabic, Amharic, Hausa, Yoruba, Igbo, Nigerian Pidgin, Spanish, Chinese and Russian (`SITE_LANGUAGES` in `lib/i18n/index.ts`). That covers the six UN languages. On a first visit the language is guessed from the browser language, then the country the visit comes from (`pickLanguage`). A visit from Nigeria starts in English, because a country cannot tell Hausa, Yoruba, Igbo and Pidgin apart. Visitors can change the language with the picker in the header; that choice is kept in the `anda-lang` cookie and always wins.
+
+**Every language other than English is a machine draft.** Nobody who speaks the language has checked it yet. The drafts for Hausa, Yoruba, Igbo, Nigerian Pidgin and Amharic are the least reliable. Each page says so in a notice until the language is reviewed.
 
 ## Where the text lives
 
 - `lib/i18n/messages/<area>.ts`: one file per page or area, with English, French and Portuguese side by side.
 - `lib/i18n/en.ts`, `fr.ts`, `pt.ts`: the navigation, footer and home page, plus the list of area files.
 - `lib/i18n/messages/pathways.ts`: French and Portuguese for the three pathways. The English is in `lib/pathways.ts`.
+- `lib/i18n/api-text.ts`: French and Portuguese for the sentences API routes send back.
+- `lib/i18n/locales/<code>.json`: one file per other language holding all of the above. Keys are the message keys, `pathways.*`, and `api.<id>` for API sentences (`textId` of the English sentence). These files are loaded only when someone uses that language, so they add nothing to other visitors' pages.
 - Anything without a translation falls back to English.
 
-French and Portuguese started as drafts written by an AI (October 2026). Portuguese uses European spelling, as in Angola, Mozambique, Cabo Verde, Guinea-Bissau and São Tomé and Príncipe.
+Portuguese uses European spelling, as in Angola, Mozambique, Cabo Verde, Guinea-Bissau and São Tomé and Príncipe. Arabic is Modern Standard Arabic and the page reads right to left. Chinese is Simplified.
 
 ## Getting a translation reviewed
 
-1. Sign in as an admin and open **/admin/translations**. Select **Download CSV for translators**.
-2. Send the CSV to a native speaker. They check each line and write any changes in the `french_corrected` or `portuguese_corrected` column, leaving it empty when the draft is right. Placeholders such as `{n}` or `{name}` must stay exactly as they are.
-3. Apply the corrections to the files above (or give the CSV to Claude to apply).
-4. When a language has been fully reviewed, add it to `REVIEWED_LANGUAGES` in `lib/i18n/index.ts`. That removes the "translated automatically" notice in that language.
+There are two sign-offs per language.
+
+1. Sign in as an admin and open **/admin/translations**. Choose the language, then **Download the CSV for reviewers**.
+2. **Safety text first.** The rows marked `safety_text` come first: the crisis message, the AI consent wording and the "AI, not a person" notice. Send these to a native speaker **and a clinician** (or a crisis-line professional) who works in that language. A wrong word here can hurt someone.
+3. Send the whole CSV to a native speaker. They write any changes in the `corrected` column, leaving it empty when the draft is right. Placeholders such as `{n}` or `{name}`, links and line breaks must stay exactly as they are.
+4. Apply the corrections to the files above (or give the CSV to Claude to apply).
+5. When the safety rows are signed off, add the language to `SAFETY_REVIEWED_LANGUAGES` in `lib/i18n/index.ts`. Until then the crisis message is always sent in that language **with the English original underneath**, on the site and on Telegram, and the consent screen says the English wording applies.
+6. When the whole language has been reviewed, add it to `REVIEWED_LANGUAGES`. That removes the "translated automatically" notice in that language.
+
+If a language cannot be reviewed, remove it from `SITE_LANGUAGES` rather than leave a draft up for good.
 
 ## What stays in English
 
 - **Legal pages** (privacy policy, terms, community guidelines, accessibility statement). They show a note in the visitor's language that the English version applies. A translated legal text needs a lawyer's review.
-- **Signed-in pages** such as the dashboard and plans. Translate them the same way, one area file at a time.
-- **Screening questions.** Questions adapted from validated screening tools must not be machine-translated. A screening tool needs a reviewed translation to stay meaningful.
+- **Screening questions**, answer options and saved area names. Questions adapted from validated screening tools must not be machine-translated. A screening tool needs a reviewed translation to stay meaningful.
+- Evidence entries on What works, the staff panel, emails, and anything saved or sent to another system.
+- The Telegram bot's own messages, apart from the crisis message.
+
+## Known gaps
+
+- Arabic: the page direction is right to left, but the layout was built left to right. Some spacing, icons and arrows will look mirrored the wrong way until someone goes through the pages in Arabic.
+- The site's fonts cover Latin letters (with the marks Hausa, Yoruba and Igbo need); the body font also covers Russian. Arabic, Amharic and Chinese use the fonts on the visitor's device, and so do Russian headings.
 
 ## Adding a string
 
-Add the English to the right area file, add the French and Portuguese drafts next to it, and use it with `tr("key")` (client components: `const tr = useT()`; server components: `t(key, vars, await getSiteLanguage())`). The unit tests check that placeholders match English and that every string has a French and Portuguese version.
+Add the English to the right area file, add the French and Portuguese drafts next to it, add the key to every file in `lib/i18n/locales`, and use it with `tr("key")` (client components: `const tr = useT()`; server components: `t(key, vars, await getSiteLanguage())`). The unit tests check that every language has every string and that placeholders match English.
+
+## Adding a language
+
+Add it to `SITE_LANGUAGES`, `DATE_LOCALES` and `LOADERS` in `lib/i18n/index.ts`, add `lib/i18n/locales/<code>.json` with every key (`englishPack()` in `lib/i18n/review.ts` lists them), and have it reviewed as above.

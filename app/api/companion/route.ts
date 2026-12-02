@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { te } from "@/lib/i18n/api-text"
+import { crisisReply, te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { FEATURE_OFF_MESSAGE, isEnabled } from "@/lib/features"
 import { aiProvider, generate } from "@/lib/ai"
@@ -10,7 +10,6 @@ import { AI_DAILY_MESSAGES, FEATURE_MIN_TIER, getEntitlement } from "@/lib/entit
 import {
   buildLearnerContext,
   checkRateLimit,
-  CRISIS_RESPONSE,
   detectCrisis,
   hasActiveConsent,
   sanitizeHistory,
@@ -51,7 +50,7 @@ export async function POST(request: Request) {
   // Safety gate first: crisis messages never go to the model and don't
   // count against the user's limit.
   if (detectCrisis(history[history.length - 1].content)) {
-    return NextResponse.json({ reply: await te(CRISIS_RESPONSE), crisis: true })
+    return NextResponse.json({ reply: await crisisReply(), crisis: true })
   }
 
   const { data: usage, error: usageError } = await supabase

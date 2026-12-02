@@ -9,11 +9,10 @@ import { allGoals, summarisePerson } from "@/lib/journey"
 import { progressStatus } from "@/lib/progress-status"
 import { quantitativeSupported } from "@/lib/report-builder"
 import { SUPPORT_PROFILE_FIELDS, type DataKind, type SupportProfile } from "@/lib/learner-records"
-import { t, termsFor, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, termsFor, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import type { LearnerProfile } from "@/lib/types/iep"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 // "Prepare for review" (brief §14): one printable pack of the person's
 // profile, current goals with progress, recent records and what's next,
@@ -48,7 +47,7 @@ export default async function ReviewPackPage(props: { params: Promise<{ learnerI
         <header>
           <h1 className="text-3xl font-bold">{t("journey.pack.title", { name: learner.name }, lang)}</h1>
           <p className="text-muted-foreground">
-            {t("journey.pack.prepared", { date: new Date().toLocaleDateString(DATE_LOCALES[lang]), plan: terms.planShort }, lang)} {summary.headline}
+            {t("journey.pack.prepared", { date: new Date().toLocaleDateString(dateLocale(lang)), plan: terms.planShort }, lang)} {summary.headline}
           </p>
         </header>
 

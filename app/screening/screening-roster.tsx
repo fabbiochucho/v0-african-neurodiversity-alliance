@@ -9,8 +9,8 @@ import { SCREENING_OPTIONS, SCREENING_QUESTIONS, screeningFlag } from "@/lib/scr
 import { mapRemoteAssessmentResult } from "@/lib/federation/map-assessment-domains"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
+import { dateLocale } from "@/lib/i18n"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 interface Screening {
   id: string
@@ -128,7 +128,7 @@ export function ScreeningRoster({
                   {latest.slice(0, 3).map((s) => (
                     <li key={s.id}>
                       <span className="text-muted-foreground">
-                        {new Date(s.created_at).toLocaleDateString(DATE_LOCALES[lang])} ·{" "}
+                        {new Date(s.created_at).toLocaleDateString(dateLocale(lang))} ·{" "}
                         {s.kind === "neurafiki" ? `${tr("roster.neurafikiAssessment")}${s.source_note ? ` (${s.source_note})` : ""}` : tr("roster.quick")}:
                       </span>{" "}
                       {s.kind === "neurafiki"

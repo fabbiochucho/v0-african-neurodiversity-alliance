@@ -15,8 +15,8 @@ import type { Subscription, SubscriptionTier } from "@/lib/types/iep"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
 import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 type SubscriptionWithPayments = Subscription & SubscriptionRow
 
@@ -146,7 +146,7 @@ export default function SubscriptionSettingsPage() {
                   </Badge>
                   {subscription?.renewal_date && (
                     <span className="text-sm text-muted-foreground">
-                      {tr("billing.paidUntil", { date: new Date(subscription.renewal_date).toLocaleDateString(DATE_LOCALES[lang]) })}
+                      {tr("billing.paidUntil", { date: new Date(subscription.renewal_date).toLocaleDateString(dateLocale(lang)) })}
                     </span>
                   )}
                 </div>

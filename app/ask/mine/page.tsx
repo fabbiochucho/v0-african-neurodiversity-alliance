@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { Navigation } from "@/components/navigation"
 import { Badge } from "@/components/ui/badge"
 import { createClient } from "@/lib/supabase/server"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
 export const dynamic = "force-dynamic"
@@ -12,7 +12,6 @@ export async function generateMetadata() {
 }
 
 const STATUS: Record<string, MessageKey> = { open: "askmine.status.open", answered: "askmine.status.answered", closed: "askmine.status.closed" }
-const DATE_LOCALE = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 export default async function MyQuestionsPage() {
   const supabase = await createClient()
@@ -52,7 +51,7 @@ export default async function MyQuestionsPage() {
                 <li key={q.id} className="rounded-lg border p-5 space-y-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <Badge variant={q.status === "answered" ? "default" : "outline"}>{STATUS[q.status] && t(STATUS[q.status], {}, lang)}</Badge>
-                    <span>{t("askmine.sent", { date: new Date(q.created_at).toLocaleDateString(DATE_LOCALE[lang]) }, lang)}</span>
+                    <span>{t("askmine.sent", { date: new Date(q.created_at).toLocaleDateString(dateLocale(lang)) }, lang)}</span>
                   </div>
                   <p className="font-medium whitespace-pre-wrap">{q.question}</p>
                   {q.answer && (

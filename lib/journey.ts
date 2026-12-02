@@ -2,14 +2,12 @@
 // goals, progress logs, reports, progress snapshots) into a person-centred
 // view: how is this person doing, what are we working on, what's next, and
 // a chronological timeline. No new tables; everything here is derived.
-import { t as tr } from "@/lib/i18n"
+import { dateLocale, t as tr } from "@/lib/i18n"
 
-const DATE_LOCALES: Record<string, string> = { fr: "fr-FR", pt: "pt-PT" }
-
-/** A YYYY-MM-DD date inside a generated sentence: unchanged in English, the local format in French or Portuguese. */
+/** A YYYY-MM-DD date inside a generated sentence: unchanged in English, the local format in other languages. */
 export function sentenceDate(isoDate: string, lang: string): string {
   const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`)
-  return DATE_LOCALES[lang] && !isNaN(d.getTime()) ? d.toLocaleDateString(DATE_LOCALES[lang], { timeZone: "UTC" }) : isoDate
+  return lang !== "en" && !isNaN(d.getTime()) ? d.toLocaleDateString(dateLocale(lang), { timeZone: "UTC" }) : isoDate
 }
 
 export interface JourneyLog {

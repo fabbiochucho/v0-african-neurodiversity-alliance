@@ -10,9 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { isFederationEnabled, getSiblingAppUrl, describeScope } from "@/lib/federation/config"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 // Row shape returned from public.linked_accounts (see
 // scripts/010_create_linked_accounts.sql).
@@ -38,7 +37,7 @@ export default function ConnectionsSettingsPage() {
   const router = useRouter()
   const tr = useT()
   const lang = useLang()
-  const date = (iso: string) => new Date(iso).toLocaleDateString(DATE_LOCALES[lang])
+  const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang))
   // Database values: shown translated when we have wording for them, as they are otherwise.
   const known = (key: string, fallback: string) => (t(key as MessageKey, {}, lang) === key ? fallback : t(key as MessageKey, {}, lang))
   const [accounts, setAccounts] = useState<LinkedAccount[]>([])

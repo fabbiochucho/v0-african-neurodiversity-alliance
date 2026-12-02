@@ -25,6 +25,14 @@ describe("site languages", () => {
     expect(pickLanguage(undefined, "en-US", "mz")).toBe("pt")
     expect(pickLanguage("de", "en-GB", "NG")).toBe("en")
     expect(pickLanguage(null, null, null)).toBe("en")
+    // Other languages: the browser (or a Telegram language code), then the country.
+    expect(pickLanguage(undefined, "sw-TZ,sw;q=0.9,en;q=0.8", "KE")).toBe("sw")
+    expect(pickLanguage(undefined, "pcm", "NG")).toBe("pcm")
+    expect(pickLanguage(undefined, "zh-Hans-CN", null)).toBe("zh")
+    expect(pickLanguage(undefined, "en-US", "ET")).toBe("am")
+    expect(pickLanguage(undefined, "en-US", "EG")).toBe("ar")
+    expect(pickLanguage(undefined, "en-NG", "NG")).toBe("en")
+    expect(pickLanguage(undefined, "de-DE", "DE")).toBe("en")
   })
 
   it("keeps the same placeholders as English", () => {

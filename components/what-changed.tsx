@@ -7,15 +7,15 @@ import { compareSnapshots, SNAPSHOT_WINDOW_DAYS, type JourneySnapshot } from "@/
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
 import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
 
-const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 /** Compare two progress snapshots; owners can also save a new one. */
 export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: string; snapshots: JourneySnapshot[]; canSave: boolean }) {
   const router = useRouter()
   const tr = useT()
   const lang = useLang()
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(LOCALES[lang], { year: "numeric", month: "short", day: "numeric" })
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang), { year: "numeric", month: "short", day: "numeric" })
   const sorted = [...snapshots].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const [fromId, setFromId] = useState(sorted[sorted.length - 2]?.id ?? "")
   const [toId, setToId] = useState(sorted[sorted.length - 1]?.id ?? "")

@@ -17,8 +17,8 @@ import {
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
 import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
 
-const LOCALES = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" } as const
 
 /** Role and permission wording in the site language. */
 function useTeamWords() {
@@ -29,7 +29,7 @@ function useTeamWords() {
   const can = (perms: Permission[] | null | undefined) =>
     perms?.length
       ? tr("team.can", {
-          list: new Intl.ListFormat(LOCALES[lang], { type: "conjunction" }).format(
+          list: new Intl.ListFormat(dateLocale(lang), { type: "conjunction" }).format(
             perms.map((p) => tr(`team.perm.${p}` as MessageKey).toLowerCase()),
           ),
         })

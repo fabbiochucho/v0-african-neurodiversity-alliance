@@ -60,7 +60,7 @@ export default function PrivacyPage() {
                   <strong>Your country, for local information:</strong> on Ask a question and in the AI companion, our
                   hosting provider tells us which country a visit comes from, so we can show local laws, services and
                   emergency numbers. On a first visit we also use it, with your browser&apos;s language, to show the site
-                  in English, French or Portuguese; the language menu changes that at any time and your choice is
+                  in one of the languages we offer; the language menu changes that at any time and your choice is
                   remembered in a cookie. We don&apos;t see or keep your IP address and don&apos;t store the country;
                   you can choose another country or none.
                 </li>
@@ -174,7 +174,8 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Telegram:</strong> only if you use ANDA on Telegram. Your questions, the answers and your
                   Telegram chat number pass through Telegram, under Telegram&apos;s own privacy policy. We send reviewed
-                  answers and expert replies there, never plans, records or reports. Unlinking (on Your account, or /stop
+                  answers and expert replies there, never plans, records or reports. If a message suggests someone may be
+                  in danger, we use the language of your Telegram app to reply in that language; we don&apos;t keep it. Unlinking (on Your account, or /stop
                   in the chat) stops it.
                 </li>
               </ul>

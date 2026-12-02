@@ -1,12 +1,14 @@
 "use client"
 
-import { createContext, useContext } from "react"
+import { createContext, use, useContext } from "react"
 import { useRouter } from "next/navigation"
-import { REVIEWED_LANGUAGES, SITE_LANGUAGE_COOKIE, SITE_LANGUAGES, t, type MessageKey, type SiteLanguage } from "@/lib/i18n"
+import { languageLoaded, loadLanguage, REVIEWED_LANGUAGES, SITE_LANGUAGE_COOKIE, SITE_LANGUAGES, t, type MessageKey, type SiteLanguage } from "@/lib/i18n"
 
 const LanguageContext = createContext<SiteLanguage>("en")
 
 export function LanguageProvider({ lang, children }: { lang: SiteLanguage; children: React.ReactNode }) {
+  // Languages other than English, French and Portuguese arrive as their own file; wait for it.
+  if (!languageLoaded(lang)) use(loadLanguage(lang))
   return <LanguageContext.Provider value={lang}>{children}</LanguageContext.Provider>
 }
 

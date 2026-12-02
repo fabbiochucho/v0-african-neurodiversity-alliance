@@ -10,7 +10,7 @@ import { PreferencesSync } from "@/components/preferences-sync"
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/preferences"
 import { LanguageProvider } from "@/components/language-provider"
 import { getSiteLanguage } from "@/lib/i18n/server"
-import { t } from "@/lib/i18n"
+import { RTL_LANGUAGES, t } from "@/lib/i18n"
 import "./globals.css"
 
 // Variable fonts, self-hosted by next/font (no third-party request at
@@ -56,7 +56,7 @@ export default async function RootLayout(
   const nonce = (await headers()).get("x-nonce") ?? undefined
   const lang = await getSiteLanguage()
   return (
-    <html lang={lang} className={`${fraunces.variable} ${sourceSans.variable}`} suppressHydrationWarning>
+    <html lang={lang} dir={RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"} className={`${fraunces.variable} ${sourceSans.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies saved display preferences before first paint (no flash). */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />

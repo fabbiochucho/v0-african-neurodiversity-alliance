@@ -6,10 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CONSENT_FIELDS, CONSENT_VERSION, hasActiveConsent } from "@/lib/companion"
 import { aiProvider } from "@/lib/ai"
 import { ConsentButtons } from "./consent-buttons"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 
 export default async function CompanionConsentPage(props: { params: Promise<{ learnerId: string }> }) {
   const params = await props.params;
@@ -60,7 +59,7 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
                 (
                 {t(
                   latest.action === "granted" ? "companion.consent.lastAgreed" : "companion.consent.lastWithdrawn",
-                  { date: new Date(latest.created_at).toLocaleString(DATE_LOCALES[lang]) },
+                  { date: new Date(latest.created_at).toLocaleString(dateLocale(lang)) },
                   lang,
                 )}
                 {latest.action === "granted" && latest.consent_version !== CONSENT_VERSION

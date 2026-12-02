@@ -7,10 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Icons } from "@/lib/icons"
-import { t, type MessageKey } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 
-const DATE_LOCALES: Record<string, string> = { en: "en-GB", fr: "fr-FR", pt: "pt-PT" }
 const DOMAINS = ["communication", "sensory", "academic", "motor", "attention", "behavior", "general"]
 
 interface GoalWithLogs {
@@ -171,7 +170,7 @@ export default async function IEPProgressPage() {
                               <div className="text-right">
                                 <Badge variant="outline">{log.rating}/5</Badge>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                  {new Date(log.logged_date).toLocaleDateString(DATE_LOCALES[lang])}
+                                  {new Date(log.logged_date).toLocaleDateString(dateLocale(lang))}
                                 </p>
                               </div>
                             </div>
