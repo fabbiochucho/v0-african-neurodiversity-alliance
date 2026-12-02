@@ -38,7 +38,7 @@ export function AskExpert({ question }: { question: string }) {
     return (
       <div className="space-y-3">
       {crisis && (
-        <div role="alert" lang="en" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
+        <div role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
           {crisis}
         </div>
       )}

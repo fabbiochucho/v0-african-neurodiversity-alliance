@@ -65,7 +65,7 @@ export function CompanionChat({ learners }: { learners: { id: string; name: stri
             }`}
           >
             <span className="sr-only">{turn.role === "user" ? tr("companion.chat.youSaid") : tr("companion.chat.companionSaid")}</span>
-            {turn.crisis ? <span lang="en">{turn.content}</span> : turn.content}
+            {turn.content}
             {turn.sources && turn.sources.length > 0 && (
               <span className="mt-3 block border-t pt-2 text-xs text-muted-foreground">
                 {tr("companion.chat.sources")}{" "}

@@ -7,6 +7,7 @@ import { headers } from "next/headers"
 import { findReviewedAnswers, MAX_QUESTION_CHARS, withContext } from "@/lib/reviewed-answers"
 import { AFRICAN_COUNTRIES, countryName, resolveCountry } from "@/lib/country"
 import { t } from "@/lib/i18n"
+import { apiText } from "@/lib/i18n/api-text"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import { AnswerFeedback, AskExpert } from "./ask-client"
 
@@ -87,8 +88,8 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
           </form>
 
           {crisis && (
-            <div role="alert" lang="en" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
-              {CRISIS_RESPONSE}
+            <div role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-4 text-sm whitespace-pre-wrap">
+              {apiText(CRISIS_RESPONSE, lang)}
             </div>
           )}
 

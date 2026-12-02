@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   // Safety gate first: crisis messages never go to the model and don't
   // count against the user's limit.
   if (detectCrisis(history[history.length - 1].content)) {
-    return NextResponse.json({ reply: CRISIS_RESPONSE, crisis: true })
+    return NextResponse.json({ reply: await te(CRISIS_RESPONSE), crisis: true })
   }
 
   const { data: usage, error: usageError } = await supabase
@@ -119,8 +119,9 @@ export async function POST(request: Request) {
   if (!result.ok) {
     if (result.reason === "refused") {
       return NextResponse.json({
-        reply:
+        reply: await te(
           "I can't help with that one. If this is about someone's safety, please contact local emergency services or find a crisis line at https://findahelpline.com.",
+        ),
       })
     }
     if (result.reason === "busy") {

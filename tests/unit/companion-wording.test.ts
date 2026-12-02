@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { t } from "@/lib/i18n"
 import { PROVIDERS } from "@/lib/ai"
-import { CONSENT_FIELDS, CONSENT_TEXT, DISCLAIMER, NOT_SHARED } from "@/lib/companion"
+import { CONSENT_FIELDS, CONSENT_TEXT, CRISIS_RESPONSE, DISCLAIMER, NOT_SHARED } from "@/lib/companion"
+import { apiText } from "@/lib/i18n/api-text"
 import { fr, pt } from "@/lib/i18n/messages/companion"
 
 describe("AI notice and consent wording", () => {
@@ -15,6 +16,19 @@ describe("AI notice and consent wording", () => {
     for (const id of ["cloudflare", "anthropic"] as const) {
       expect(t(`companion.consent.recipient.${id}`)).toBe(PROVIDERS[id].recipient)
       expect(t(`companion.consent.storage.${id}`)).toBe(PROVIDERS[id].storage)
+    }
+  })
+
+  it("the crisis message keeps every step in French and Portuguese", () => {
+    expect(apiText(CRISIS_RESPONSE, "en")).toBe(CRISIS_RESPONSE)
+    const steps = (s: string) => s.split("\n").filter((l) => l.startsWith("- ")).length
+    for (const lang of ["fr", "pt"]) {
+      const text = apiText(CRISIS_RESPONSE, lang)
+      expect(text).not.toBe(CRISIS_RESPONSE)
+      expect(steps(text)).toBe(steps(CRISIS_RESPONSE))
+      expect(text).toContain("https://findahelpline.com")
+      expect(text).toContain("/directory")
+      expect(text).toMatch(/une IA|uma IA/)
     }
   })
 

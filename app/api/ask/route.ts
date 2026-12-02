@@ -14,5 +14,5 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
   const result = await queueExpertQuestion(user.id, body?.question)
   if (!result.ok) return NextResponse.json({ error: await te(result.error) }, { status: result.status })
-  return NextResponse.json({ ok: true, ...(result.crisis ? { crisis: CRISIS_RESPONSE } : {}) })
+  return NextResponse.json({ ok: true, ...(result.crisis ? { crisis: await te(CRISIS_RESPONSE) } : {}) })
 }

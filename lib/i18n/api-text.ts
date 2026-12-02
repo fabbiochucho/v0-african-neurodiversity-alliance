@@ -4,12 +4,18 @@
 // A sentence with no entry is sent in English. Codes the browser compares against
 // ("consent_required", code: "upgrade_required") never go through here.
 
+import { CRISIS_RESPONSE } from "@/lib/companion"
+
 type Vars = Record<string, string | number>
 
 const SAVE = "Something didn't save. Your information is still here. Try again."
 
 export const API_TEXT: Record<"fr" | "pt", Record<string, string>> = {
   fr: {
+    // Safety text: machine draft, to be checked by a native speaker and a clinician.
+    [CRISIS_RESPONSE]: "Il semble que quelqu'un soit peut-être en danger ou traverse quelque chose de très difficile. Je suis une IA et je ne peux pas aider en toute sécurité dans cette situation, mais des personnes le peuvent :\n\n- Si quelqu'un est en danger immédiat, appelez votre numéro d'urgence local ou rendez-vous immédiatement à l'hôpital le plus proche.\n- Trouvez une ligne d'écoute gratuite et confidentielle pour votre pays sur https://findahelpline.com.\n- Parlez à une personne de confiance près de vous et dites-lui ce qui se passe.\n- L'annuaire « Trouver de l'aide » d'ANDA (/directory) répertorie des organisations locales qui peuvent peut-être vous aider.\n\nVous n'avez pas à affronter cela seul(e).",
+    "I can't help with that one. If this is about someone's safety, please contact local emergency services or find a crisis line at https://findahelpline.com.":
+      "Je ne peux pas vous aider sur ce point. S'il s'agit de la sécurité de quelqu'un, contactez les services d'urgence locaux ou trouvez une ligne d'écoute sur https://findahelpline.com.",
     // Same wording as state.saveFailed / error.title + error.body.
     [SAVE]: "Une information n'a pas été enregistrée. Vos données sont toujours là. Réessayez.",
     "That didn't save. Try again.": "L'enregistrement n'a pas abouti. Réessayez.",
@@ -106,6 +112,10 @@ export const API_TEXT: Record<"fr" | "pt", Record<string, string>> = {
     "Questions are unavailable right now.": "Les questions sont indisponibles pour le moment.",
   },
   pt: {
+    // Safety text: machine draft, to be checked by a native speaker and a clinician.
+    [CRISIS_RESPONSE]: "Parece que alguém pode estar em perigo ou a passar por algo muito difícil. Sou uma IA e não consigo ajudar com segurança nesta situação, mas há pessoas que podem:\n\n- Se alguém estiver em perigo imediato, contacte o número de emergência local ou dirija-se já ao hospital mais próximo.\n- Encontre uma linha de apoio gratuita e confidencial para o seu país em https://findahelpline.com.\n- Fale com alguém de confiança perto de si e conte-lhe o que se está a passar.\n- O diretório «Encontrar apoio» da ANDA (/directory) lista organizações locais que talvez possam ajudar.\n\nNão tem de lidar com isto sozinho(a).",
+    "I can't help with that one. If this is about someone's safety, please contact local emergency services or find a crisis line at https://findahelpline.com.":
+      "Não posso ajudar com isso. Se estiver em causa a segurança de alguém, contacte os serviços de emergência locais ou encontre uma linha de apoio em https://findahelpline.com.",
     [SAVE]: "Algo não foi guardado. As suas informações continuam aqui. Tente novamente.",
     "That didn't save. Try again.": "Não foi possível guardar. Tente novamente.",
     "Please sign in again.": "Inicie sessão novamente.",
