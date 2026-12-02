@@ -179,6 +179,8 @@ export default function DirectoryPage() {
   const cond = (c: string) => tr(`dir.cond.${c}` as MessageKey)
   const [resources, setResources] = useState<Resource[]>([])
   const [loading, setLoading] = useState(true)
+  // What went wrong, if anything: the list did not load, or a suggestion or rating did not save.
+  const [failed, setFailed] = useState<"" | "load" | "save">("")
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCountry, setSelectedCountry] = useState("All Countries")
   const [selectedType, setSelectedType] = useState("all")
@@ -236,6 +238,7 @@ export default function DirectoryPage() {
       accurate_and_public: submission.accurate,
     })
     setSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setSubmitDone(true)
       setSubmission(emptySubmission)
@@ -252,6 +255,7 @@ export default function DirectoryPage() {
       comment: ratingComment.trim() || null,
     })
     setRatingSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setRatedIds((prev) => new Set(prev).add(ratingResource.id))
       setRatingResource(null)
@@ -263,7 +267,7 @@ export default function DirectoryPage() {
   useEffect(() => {
     async function loadResources() {
       const supabase = createClient()
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("resources")
         .select("*")
         .eq("is_published", true)
@@ -271,6 +275,7 @@ export default function DirectoryPage() {
 
       setResources(((data as ResourceRow[]) || []).map(mapResourceRow))
       setLoading(false)
+      if (error) setFailed("load")
     }
     loadResources()
   }, [])
@@ -557,7 +562,14 @@ export default function DirectoryPage() {
           </TabsList>
 
           <TabsContent value="list" className="space-y-6">
-            {loading ? (
+            {failed === "load" ? (
+            <p role="alert" className="text-center text-destructive">
+              {tr("state.loadFailed")}{" "}
+              <button type="button" className="underline" onClick={() => window.location.reload()}>
+                {tr("state.tryAgain")}
+              </button>
+            </p>
+          ) : loading ? (
               <Card>
                 <CardContent className="p-12 text-center text-muted-foreground">{tr("dir.loading")}</CardContent>
               </Card>
@@ -1163,6 +1175,11 @@ export default function DirectoryPage() {
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
                   {tr("dir.cancel")}
                 </Button>
+                {failed === "save" && (
+                  <p role="alert" className="w-full text-sm text-destructive">
+                    {tr("state.saveFailed")}
+                  </p>
+                )}
                 <Button onClick={handleSubmitResource} disabled={submitting || !submission.name.trim() || !submission.accurate}>
                   {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>
@@ -1207,6 +1224,11 @@ export default function DirectoryPage() {
             <Button variant="outline" onClick={() => setRatingResource(null)}>
               {tr("dir.cancel")}
             </Button>
+            {failed === "save" && (
+              <p role="alert" className="w-full text-sm text-destructive">
+                {tr("state.saveFailed")}
+              </p>
+            )}
             <Button onClick={handleSubmitRating} disabled={ratingSubmitting || ratingValue < 1}>
               {ratingSubmitting ? tr("dir.submitting") : tr("dir.submitRating")}
             </Button>

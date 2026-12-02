@@ -39,6 +39,7 @@ const SECTIONS: { href: string; label: string; permission: Permission }[] = [
   { href: "/admin/features", label: "Feature switches", permission: "features.edit" },
   { href: "/admin/health", label: "System health", permission: "health.read" },
   { href: "/admin/submissions", label: "Directory suggestions", permission: "directory.moderate" },
+  { href: "/admin/suggestions", label: "App, course and research suggestions", permission: "directory.moderate" },
   { href: "/admin/questions", label: "Questions for an expert", permission: "answers.write" },
   { href: "/admin/answers", label: "Reviewed answers", permission: "answers.write" },
   { href: "/admin/feeds", label: "Moderate feeds", permission: "feeds.moderate" },

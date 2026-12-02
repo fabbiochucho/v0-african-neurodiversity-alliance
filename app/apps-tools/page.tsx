@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { DiscoveredList } from "@/components/discovered-list"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
@@ -141,6 +142,8 @@ const emptySubmission = {
 export default function AppsToolsPage() {
   const [items, setItems] = useState<AppTool[]>([])
   const [loading, setLoading] = useState(true)
+  // What went wrong, if anything: the list did not load, or a suggestion or rating did not save.
+  const [failed, setFailed] = useState<"" | "load" | "save">("")
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedPlatform, setSelectedPlatform] = useState("all")
@@ -160,7 +163,7 @@ export default function AppsToolsPage() {
   useEffect(() => {
     async function load() {
       const supabase = createClient()
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("apps_tools")
         .select("*")
         .eq("is_published", true)
@@ -168,6 +171,7 @@ export default function AppsToolsPage() {
 
       setItems(((data as AppToolRow[]) || []).map(mapRow))
       setLoading(false)
+      if (error) setFailed("load")
     }
     load()
   }, [])
@@ -192,6 +196,7 @@ export default function AppsToolsPage() {
       submitted_by_email: submission.submittedByEmail.trim() || null,
     })
     setSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setSubmitDone(true)
       setSubmission(emptySubmission)
@@ -208,6 +213,7 @@ export default function AppsToolsPage() {
       comment: ratingComment.trim() || null,
     })
     setRatingSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setRatedIds((prev) => new Set(prev).add(ratingItem.id))
       setRatingItem(null)
@@ -361,7 +367,14 @@ export default function AppsToolsPage() {
                 </p>
               </div>
 
-              {loading ? (
+              {failed === "load" ? (
+            <p role="alert" className="text-center text-destructive">
+              {t("state.loadFailed")}{" "}
+              <button type="button" className="underline" onClick={() => window.location.reload()}>
+                {t("state.tryAgain")}
+              </button>
+            </p>
+          ) : loading ? (
                 <p className="text-center text-muted-foreground">Loading...</p>
               ) : filtered.length === 0 ? (
                 <Card>
@@ -765,6 +778,11 @@ export default function AppsToolsPage() {
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
                   Cancel
                 </Button>
+                {failed === "save" && (
+                  <p role="alert" className="w-full text-sm text-destructive">
+                    {t("state.saveFailed")}
+                  </p>
+                )}
                 <Button onClick={handleSubmit} disabled={submitting || !submission.name.trim()}>
                   {submitting ? "Submitting..." : "Submit"}
                 </Button>
@@ -800,6 +818,11 @@ export default function AppsToolsPage() {
             <Button variant="outline" onClick={() => setRatingItem(null)}>
               Cancel
             </Button>
+            {failed === "save" && (
+              <p role="alert" className="w-full text-sm text-destructive">
+                {t("state.saveFailed")}
+              </p>
+            )}
             <Button onClick={handleSubmitRating} disabled={ratingSubmitting || ratingValue < 1}>
               {ratingSubmitting ? "Submitting..." : "Submit Rating"}
             </Button>

@@ -38,6 +38,17 @@ export default async function LearnerProfilePage(
   const { data: learner } = await supabase.from("learner_profiles").select("*").eq("id", params.learnerId).maybeSingle()
   if (!learner) notFound()
   const isOwner = learner.user_id === user.id
+  // Team members with "add observation" may add a support profile (scripts/044); the form was owner-only.
+  const { data: membership } = isOwner
+    ? { data: null }
+    : await supabase
+        .from("support_team_members")
+        .select("permissions")
+        .eq("learner_id", params.learnerId)
+        .eq("member_user_id", user.id)
+        .eq("status", "active")
+        .maybeSingle()
+  const canObserve = isOwner || ((membership?.permissions ?? []) as string[]).includes("add_observation")
 
   const { data } = await supabase
     .from("learner_records")
@@ -89,7 +100,7 @@ export default async function LearnerProfilePage(
             ) : (
               <p className="text-sm text-muted-foreground">No support profile yet.</p>
             )}
-            {isOwner && (
+            {canObserve && (
               <details className="rounded-lg border p-4">
                 <summary className="cursor-pointer font-medium">{current ? "Update the support profile" : "Write the support profile"}</summary>
                 <div className="mt-4">
