@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Reading and language",
  "screen.1f86d048": "E dey hard you to plan ahead, keep your things in order, or change smoothly from one work to another?",
  "screen.59a32e50": "E dey hard dis person to plan ahead, keep im things in order, or change smoothly from one work to another?",
- "screen.9110633d": "Planning and how to arrange things"
+ "screen.9110633d": "Planning and how to arrange things",
+ "email.answered.subject": "ANDA expert don answer your question",
+ "email.answered.title": "Your question don get answer",
+ "email.answered.body": "Pesin for ANDA (African Neurodiversity Alliance) don reply di question wey you send.",
+ "email.answered.button": "Read di answer",
+ "email.answered.note": "You go need sign in. ANDA answers na general guidance, e no be diagnosis or treatment plan.",
+ "email.reset.subject": "Set new password for ANDA",
+ "email.reset.title": "Set new password",
+ "email.reset.body": "Our team don ask you to set new password for your ANDA account. We don sign you out for all your devices.",
+ "email.reset.note": "Di link dey work only one time. If you no expect dis one, contact {email}.",
+ "tg.replied": "ANDA expert don reply your question:",
+ "tg.notDiagnosis": "General guidance, e no be diagnosis.",
+ "tg.repliedOnSite": "ANDA expert don reply di question wey you send for di website. Sign in to ANDA to read am (Ask question → Your questions).",
+ "tg.cmd.mine": "Your questions for expert",
+ "tg.cmd.help": "How dis one dey work",
+ "tg.cmd.stop": "Unlink dis chat"
 }

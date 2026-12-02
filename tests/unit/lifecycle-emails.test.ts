@@ -38,3 +38,14 @@ describe("emails in the reader's language", () => {
     expect(t("account.privacy.news.consent", {}, "en")).toBe(NEWSLETTER_CONSENT)
   })
 })
+
+describe("the answered-question email", () => {
+  it("is written in the language given and escapes the link", async () => {
+    const { answeredEmail } = await import("@/lib/reviewed-answers")
+    expect(answeredEmail("https://x.test/ask/mine").html).toContain("Your question has an answer")
+    const fr = answeredEmail('https://x.test/"><b>', "fr")
+    expect(fr.html).toContain('lang="fr" dir="ltr"')
+    expect(fr.html).not.toContain("Your question has an answer")
+    expect(fr.html).toContain("&quot;&gt;&lt;b&gt;")
+  })
+})

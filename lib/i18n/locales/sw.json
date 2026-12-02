@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Kusoma na lugha",
  "screen.1f86d048": "Je, unapata shida kupanga mambo mapema, kuweka mambo yako kwa mpangilio, au kuhama kwa urahisi kutoka kazi moja hadi nyingine?",
  "screen.59a32e50": "Je, anapata shida kupanga mambo mapema, kuweka mambo yake kwa mpangilio, au kuhama kwa urahisi kutoka kazi moja hadi nyingine?",
- "screen.9110633d": "Kupanga na mpangilio"
+ "screen.9110633d": "Kupanga na mpangilio",
+ "email.answered.subject": "Mtaalamu wa ANDA amejibu swali lako",
+ "email.answered.title": "Swali lako limepata jibu",
+ "email.answered.body": "Mtu wa ANDA (African Neurodiversity Alliance) amejibu swali ulilotuma.",
+ "email.answered.button": "Soma jibu",
+ "email.answered.note": "Utahitaji kuingia. Majibu ya ANDA ni mwongozo wa jumla, si utambuzi wa kitaalamu (diagnosis) wala mpango wa matibabu.",
+ "email.reset.subject": "Weka nenosiri jipya la ANDA",
+ "email.reset.title": "Weka nenosiri jipya",
+ "email.reset.body": "Timu yetu imekuomba uweke nenosiri jipya la akaunti yako ya ANDA. Umeondolewa kwenye akaunti katika vifaa vyako vyote.",
+ "email.reset.note": "Kiungo kinafanya kazi mara moja tu. Ikiwa hukutarajia ujumbe huu, wasiliana na {email}.",
+ "tg.replied": "Mtaalamu wa ANDA amejibu swali lako:",
+ "tg.notDiagnosis": "Mwongozo wa jumla, si utambuzi wa kitaalamu (diagnosis).",
+ "tg.repliedOnSite": "Mtaalamu wa ANDA amejibu swali ulilotuma kwenye tovuti. Ingia kwenye ANDA ili ulisome (Uliza swali → Maswali yako).",
+ "tg.cmd.mine": "Maswali yako kwa mtaalamu",
+ "tg.cmd.help": "Jinsi inavyofanya kazi",
+ "tg.cmd.stop": "Tenganisha gumzo hili"
 }

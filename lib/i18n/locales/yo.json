@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Kíkàwé àti èdè",
  "screen.1f86d048": "Ṣé ó máa ń nira fún yín láti ṣètò sílẹ̀ ṣáájú, láti mú kí nǹkan yín wà létòlétò, tàbí láti kúrò nínú iṣẹ́ kan bọ́ sí òmíràn láìsí ìdíwọ́?",
  "screen.59a32e50": "Ṣé ó máa ń nira fún un láti ṣètò sílẹ̀ ṣáájú, láti mú kí nǹkan rẹ̀ wà létòlétò, tàbí láti kúrò nínú iṣẹ́ kan bọ́ sí òmíràn láìsí ìdíwọ́?",
- "screen.9110633d": "Ìṣètò àti ìtòlẹ́sẹẹsẹ"
+ "screen.9110633d": "Ìṣètò àti ìtòlẹ́sẹẹsẹ",
+ "email.answered.subject": "Onímọ̀ ANDA kan ti dáhùn ìbéèrè yín",
+ "email.answered.title": "Ìbéèrè yín ti ní ìdáhùn",
+ "email.answered.body": "Ẹnì kan ní ANDA (African Neurodiversity Alliance) ti dáhùn ìbéèrè tí ẹ fi ránṣẹ́.",
+ "email.answered.button": "Ka ìdáhùn náà",
+ "email.answered.note": "Ẹ máa ní láti wọlé. Ìtọ́sọ́nà gbogbogbò ni àwọn ìdáhùn ANDA, kì í ṣe diagnosis tàbí ètò ìtọ́jú.",
+ "email.reset.subject": "Ẹ ṣètò ọ̀rọ̀ aṣínà tuntun fún ANDA",
+ "email.reset.title": "Ṣètò ọ̀rọ̀ aṣínà tuntun",
+ "email.reset.body": "Ẹgbẹ́ wa ti ní kí ẹ ṣètò ọ̀rọ̀ aṣínà tuntun fún àkáǹtì ANDA yín. A ti yọ yín jáde lórí gbogbo ẹ̀rọ yín.",
+ "email.reset.note": "Ẹ̀ẹ̀kan ṣoṣo ni ìjápọ̀ náà máa ń ṣiṣẹ́. Tí ẹ kò bá retí èyí, ẹ kàn sí {email}.",
+ "tg.replied": "Onímọ̀ ANDA kan ti dáhùn ìbéèrè yín:",
+ "tg.notDiagnosis": "Ìtọ́sọ́nà gbogbogbò ni, kì í ṣe diagnosis.",
+ "tg.repliedOnSite": "Onímọ̀ ANDA kan ti dáhùn ìbéèrè tí ẹ fi ránṣẹ́ lórí ojú-òpó wẹ́ẹ̀bù. Ẹ wọlé sí ANDA láti kà á (Béèrè ìbéèrè → Àwọn ìbéèrè yín).",
+ "tg.cmd.mine": "Àwọn ìbéèrè yín fún onímọ̀",
+ "tg.cmd.help": "Bí èyí ṣe ń ṣiṣẹ́",
+ "tg.cmd.stop": "Yọ ìsopọ̀ ìjíròrò yìí kúrò"
 }

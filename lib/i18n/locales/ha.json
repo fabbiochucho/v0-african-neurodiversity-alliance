@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Karatu da harshe",
  "screen.1f86d048": "Shin kuna shan wahala wajen tsara abubuwa tun da wuri, kasancewa cikin tsari, ko sauyawa daga wani aiki zuwa wani cikin sauƙi?",
  "screen.59a32e50": "Shin yana shan wahala wajen tsara abubuwa tun da wuri, kasancewa cikin tsari, ko sauyawa daga wani aiki zuwa wani cikin sauƙi?",
- "screen.9110633d": "Tsarawa da shirya abubuwa"
+ "screen.9110633d": "Tsarawa da shirya abubuwa",
+ "email.answered.subject": "Ƙwararre na ANDA ya amsa tambayarku",
+ "email.answered.title": "Tambayarku ta sami amsa",
+ "email.answered.body": "Wani a ANDA (African Neurodiversity Alliance) ya amsa tambayar da kuka aiko.",
+ "email.answered.button": "Karanta amsar",
+ "email.answered.note": "Za ku buƙaci shiga. Amsoshin ANDA jagora ce ta gaba ɗaya, ba ganewar asali (diagnosis) ba, ba kuma tsarin magani ba.",
+ "email.reset.subject": "Ku saita sabuwar kalmar sirri ta ANDA",
+ "email.reset.title": "Saita sabuwar kalmar sirri",
+ "email.reset.body": "Tawagarmu ta nemi ku saita sabuwar kalmar sirri ta asusunku na ANDA. An fitar da ku daga asusun a dukkan na'urorinku.",
+ "email.reset.note": "Hanyar haɗin tana aiki sau ɗaya kawai. Idan ba ku yi tsammanin wannan ba, ku tuntuɓi {email}.",
+ "tg.replied": "Ƙwararre na ANDA ya amsa tambayarku:",
+ "tg.notDiagnosis": "Jagora ce ta gaba ɗaya, ba ganewar asali (diagnosis) ba.",
+ "tg.repliedOnSite": "Ƙwararre na ANDA ya amsa tambayar da kuka aiko a shafin yanar gizo. Ku shiga ANDA don karanta ta (Yi tambaya → Tambayoyinku).",
+ "tg.cmd.mine": "Tambayoyinku ga ƙwararre",
+ "tg.cmd.help": "Yadda wannan ke aiki",
+ "tg.cmd.stop": "Cire haɗin wannan hira"
 }

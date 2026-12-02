@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Lectura y lenguaje",
  "screen.1f86d048": "¿Le cuesta planificar con antelación, mantener la organización o pasar con facilidad de una tarea a otra?",
  "screen.59a32e50": "¿A esta persona le cuesta planificar con antelación, mantener la organización o pasar con facilidad de una tarea a otra?",
- "screen.9110633d": "Planificación y organización"
+ "screen.9110633d": "Planificación y organización",
+ "email.answered.subject": "Una persona experta de ANDA ha respondido a su pregunta",
+ "email.answered.title": "Su pregunta tiene respuesta",
+ "email.answered.body": "Alguien de ANDA (African Neurodiversity Alliance) ha respondido a la pregunta que envió.",
+ "email.answered.button": "Leer la respuesta",
+ "email.answered.note": "Tendrá que iniciar sesión. Las respuestas de ANDA son orientación general, no un diagnóstico ni un plan de tratamiento.",
+ "email.reset.subject": "Establezca una contraseña nueva para ANDA",
+ "email.reset.title": "Establecer una contraseña nueva",
+ "email.reset.body": "Nuestro equipo le ha pedido que establezca una contraseña nueva para su cuenta de ANDA. Se ha cerrado su sesión en todos sus dispositivos.",
+ "email.reset.note": "El enlace funciona una sola vez. Si no esperaba este mensaje, escriba a {email}.",
+ "tg.replied": "Una persona experta de ANDA ha respondido a su pregunta:",
+ "tg.notDiagnosis": "Orientación general, no un diagnóstico.",
+ "tg.repliedOnSite": "Una persona experta de ANDA ha respondido a la pregunta que envió en el sitio web. Inicie sesión en ANDA para leerla (Hacer una pregunta → Sus preguntas).",
+ "tg.cmd.mine": "Sus preguntas para una persona experta",
+ "tg.cmd.help": "Cómo funciona",
+ "tg.cmd.stop": "Desvincular este chat"
 }

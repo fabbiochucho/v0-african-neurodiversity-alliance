@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "阅读与语言",
  "screen.1f86d048": "您是否很难提前做计划、保持条理，或在不同任务之间顺利切换？",
  "screen.59a32e50": "这个人是否很难提前做计划、保持条理，或在不同任务之间顺利切换？",
- "screen.9110633d": "计划与条理"
+ "screen.9110633d": "计划与条理",
+ "email.answered.subject": "ANDA 专家已回答您的问题",
+ "email.answered.title": "您的问题有了回答",
+ "email.answered.body": "ANDA (African Neurodiversity Alliance) 的工作人员已回复您发送的问题。",
+ "email.answered.button": "阅读回答",
+ "email.answered.note": "您需要先登录。ANDA 的回答是一般性指导，不是诊断，也不是治疗方案。",
+ "email.reset.subject": "为 ANDA 设置新密码",
+ "email.reset.title": "设置新密码",
+ "email.reset.body": "我们的团队要求您为 ANDA 账户设置新密码。您已在所有设备上退出登录。",
+ "email.reset.note": "此链接只能使用一次。如果您没有预料到这封邮件，请联系 {email}。",
+ "tg.replied": "ANDA 专家回复了您的问题：",
+ "tg.notDiagnosis": "一般性指导，不是诊断。",
+ "tg.repliedOnSite": "ANDA 专家已回复您在网站上发送的问题。请登录 ANDA 阅读（提问 → 您的提问）。",
+ "tg.cmd.mine": "您向专家提出的问题",
+ "tg.cmd.help": "使用说明",
+ "tg.cmd.stop": "取消关联此聊天"
 }

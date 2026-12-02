@@ -77,8 +77,3 @@ export const ADAPTIVE_GOALS = {
     },
   ],
 }
-
-export const EMAIL_TEMPLATE = {
-  subject: "ANDA NeuroCare | Monthly IEP Progress Report for {childName}",
-  signature: "Sent via ANDA NeuroCare – Empowering Neurodivergent Futures Across Africa",
-}

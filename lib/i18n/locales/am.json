@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "ንባብ እና ቋንቋ",
  "screen.1f86d048": "አስቀድሞ ማቀድ፣ ነገሮችን በሥርዓት መያዝ ወይም ከአንድ ሥራ ወደ ሌላ በቀላሉ መሸጋገር ያስቸግርዎታል?",
  "screen.59a32e50": "አስቀድሞ ማቀድ፣ ነገሮችን በሥርዓት መያዝ ወይም ከአንድ ሥራ ወደ ሌላ በቀላሉ መሸጋገር ያስቸግራቸዋል?",
- "screen.9110633d": "ማቀድ እና ማደራጀት"
+ "screen.9110633d": "ማቀድ እና ማደራጀት",
+ "email.answered.subject": "የANDA ባለሙያ ለጥያቄዎ መልስ ሰጥተዋል",
+ "email.answered.title": "ጥያቄዎ መልስ አግኝቷል",
+ "email.answered.body": "በANDA (African Neurodiversity Alliance) ያለ ሰው ለላኩት ጥያቄ መልስ ሰጥቷል።",
+ "email.answered.button": "መልሱን ያንብቡ",
+ "email.answered.note": "መግባት ያስፈልግዎታል። የANDA መልሶች አጠቃላይ መመሪያ ናቸው፤ ዲያግኖሲስ ወይም የሕክምና ዕቅድ አይደሉም።",
+ "email.reset.subject": "ለANDA አዲስ የይለፍ ቃል ያዘጋጁ",
+ "email.reset.title": "አዲስ የይለፍ ቃል ያዘጋጁ",
+ "email.reset.body": "ቡድናችን ለANDA መለያዎ አዲስ የይለፍ ቃል እንዲያዘጋጁ ጠይቋል። ከሁሉም መሣሪያዎችዎ እንዲወጡ ተደርጓል።",
+ "email.reset.note": "አገናኙ አንድ ጊዜ ብቻ ይሠራል። ይህን ካልጠበቁ በ{email} ያነጋግሩን።",
+ "tg.replied": "የANDA ባለሙያ ለጥያቄዎ መልስ ሰጥተዋል፦",
+ "tg.notDiagnosis": "አጠቃላይ መመሪያ ነው፤ ዲያግኖሲስ አይደለም።",
+ "tg.repliedOnSite": "የANDA ባለሙያ በድረ-ገጹ ላይ ለላኩት ጥያቄ መልስ ሰጥተዋል። ለማንበብ ወደ ANDA ይግቡ (ጥያቄ ይጠይቁ → የእርስዎ ጥያቄዎች)።",
+ "tg.cmd.mine": "ለባለሙያ ያቀረቧቸው ጥያቄዎች",
+ "tg.cmd.help": "ይህ እንዴት እንደሚሠራ",
+ "tg.cmd.stop": "የዚህን ውይይት ግንኙነት አቋርጥ"
 }

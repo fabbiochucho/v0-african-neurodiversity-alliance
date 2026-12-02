@@ -4,6 +4,9 @@ import { createServiceClient } from "@/lib/supabase/service"
 import { appUrl, DIGEST_FROM, escapeHtml, getResend } from "@/lib/digest"
 import type { Staff } from "@/lib/admin"
 import { logAdminAction } from "@/lib/admin/audit"
+import { accountLanguage } from "@/lib/account-language"
+import { emailText } from "@/lib/email-text"
+import { ANDA_CONTACT_EMAIL } from "@/lib/legal"
 
 export type ActionResult = { ok: true; message: string } | { ok: false; message: string }
 
@@ -86,12 +89,15 @@ export async function forcePasswordReset(staff: Staff, uid: string): Promise<Act
   })
   const link = data?.properties?.action_link
   if (error || !link) return { ok: false, message: error?.message ?? "Couldn't create the reset link." }
+  // In the language saved on their account.
+  const lang = await accountLanguage(uid)
+  const { plain } = emailText(lang)
   const { error: sendError } = await resend.emails.send({
     from: DIGEST_FROM,
     to: email,
-    subject: "Set a new password for ANDA",
-    html: resetHtml(link),
-    text: `Our team has asked you to set a new password for your ANDA account.\n\nSet a new password: ${link}\n\nThe link works once. If you didn't expect this, contact anda@becomechange.institute.`,
+    subject: plain("email.reset.subject"),
+    html: resetHtml(link, lang),
+    text: `${plain("email.reset.body")}\n\n${plain("email.reset.title")}: ${link}\n\n${plain("email.reset.note", { email: ANDA_CONTACT_EMAIL })}`,
   })
   if (sendError) return { ok: false, message: `The email didn't send: ${sendError.message}` }
   const sessions = await revoke(uid)
@@ -148,18 +154,19 @@ export async function removeTag(staff: Staff, uid: string, rawTag: string, batch
   return { ok: true, message: `Removed "${tag}".` }
 }
 
-function resetHtml(link: string): string {
+function resetHtml(link: string, lang: string): string {
   const url = escapeHtml(link)
-  return `<!DOCTYPE html><html lang="en"><body style="margin:0;padding:0;background:#f5f5f4;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#1f2937;">
+  const { h, attrs } = emailText(lang)
+  return `<!DOCTYPE html><html ${attrs}><body style="margin:0;padding:0;background:#f5f5f4;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#1f2937;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;">
 <tr><td style="height:6px;line-height:6px;font-size:0;background:#2a7a69;">&nbsp;</td></tr>
 <tr><td style="padding:24px 32px 8px 32px;font-size:22px;font-weight:800;color:#2a7a69;">ANDA<span style="display:block;font-size:12px;font-weight:500;color:#6b7280;">African Neurodiversity Alliance</span></td></tr>
 <tr><td style="padding:16px 32px 24px 32px;">
-<h1 style="margin:0 0 12px 0;font-size:24px;color:#111827;">Set a new password</h1>
-<p style="margin:0 0 20px 0;font-size:16px;line-height:1.55;color:#374151;">Our team has asked you to set a new password for your ANDA account. You've been signed out on all your devices.</p>
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#2a7a69;"><a href="${url}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Set a new password</a></td></tr></table>
-<p style="margin:16px 0 0 0;font-size:13px;color:#6b7280;">The link works once. If you didn't expect this, contact anda@becomechange.institute.</p>
+<h1 style="margin:0 0 12px 0;font-size:24px;color:#111827;">${h("email.reset.title")}</h1>
+<p style="margin:0 0 20px 0;font-size:16px;line-height:1.55;color:#374151;">${h("email.reset.body")}</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#2a7a69;"><a href="${url}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">${h("email.reset.title")}</a></td></tr></table>
+<p style="margin:16px 0 0 0;font-size:13px;color:#6b7280;">${h("email.reset.note", { email: ANDA_CONTACT_EMAIL })}</p>
 </td></tr>
 <tr><td style="background:#1f2937;padding:20px 32px;"><p style="margin:0;font-size:12px;color:#9ca3af;">ANDA by DiBadili Institute &middot; P.O. Box 2550, Festac Town, Lagos, Nigeria &middot; <a href="${appUrl()}/privacy" style="color:#e5e7eb;">Privacy</a></p></td></tr>
 </table></td></tr></table></body></html>`

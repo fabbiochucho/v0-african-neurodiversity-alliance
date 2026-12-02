@@ -2207,5 +2207,20 @@
  "screen.7c26efa1": "Ịgụ ihe na asụsụ",
  "screen.1f86d048": "Ọ na-esiri gị ike ibu ụzọ mee atụmatụ, idobe ihe gị n'usoro, ma ọ bụ isi n'otu ọrụ gaa n'ọzọ n'enweghị nsogbu?",
  "screen.59a32e50": "Ọ na-esiri ya ike ibu ụzọ mee atụmatụ, idobe ihe ya n'usoro, ma ọ bụ isi n'otu ọrụ gaa n'ọzọ n'enweghị nsogbu?",
- "screen.9110633d": "Ime atụmatụ na nhazi"
+ "screen.9110633d": "Ime atụmatụ na nhazi",
+ "email.answered.subject": "Ọkachamara ANDA azala ajụjụ gị",
+ "email.answered.title": "Ajụjụ gị enwetala azịza",
+ "email.answered.body": "Otu onye na ANDA (African Neurodiversity Alliance) azala ajụjụ i zigara.",
+ "email.answered.button": "Gụọ azịza ahụ",
+ "email.answered.note": "Ị ga-achọ ịbanye. Azịza ANDA bụ ntuziaka n'ozuzu, ọ bụghị nchọpụta dọkịta (diagnosis) ma ọ bụ atụmatụ ọgwụgwọ.",
+ "email.reset.subject": "Tọọ okwuntughe ọhụrụ maka ANDA",
+ "email.reset.title": "Tọọ okwuntughe ọhụrụ",
+ "email.reset.body": "Ndị otu anyị arịọla gị ka ị tọọ okwuntughe ọhụrụ maka akaụntụ ANDA gị. E wepụla gị na akaụntụ gị na ngwaọrụ gị niile.",
+ "email.reset.note": "Njikọ a na-arụ ọrụ naanị otu ugboro. Ọ bụrụ na ị tụghị anya nke a, kpọtụrụ {email}.",
+ "tg.replied": "Ọkachamara ANDA azala ajụjụ gị:",
+ "tg.notDiagnosis": "Ntuziaka n'ozuzu, ọ bụghị nchọpụta dọkịta (diagnosis).",
+ "tg.repliedOnSite": "Ọkachamara ANDA azala ajụjụ i zigara na webụsaịtị. Banye na ANDA ka ị gụọ ya (Jụọ ajụjụ → Ajụjụ gị).",
+ "tg.cmd.mine": "Ajụjụ gị maka ọkachamara",
+ "tg.cmd.help": "Otu nke a si arụ ọrụ",
+ "tg.cmd.stop": "Wepụ njikọ mkparịta ụka a"
 }

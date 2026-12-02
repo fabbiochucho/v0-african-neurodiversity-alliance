@@ -49,3 +49,14 @@ Every language other than English is a machine draft (December 2026). These are 
 **Russian.** Names cannot be declined, so sentences with a name use a colon. Count strings use the form «Слово: {n}». Therapist is `терапевт`, which can read as a family doctor. Tier names Premium, Pro and Institutional stay in Latin letters. Some forms show both genders in brackets.
 
 French and Portuguese were drafted earlier and have no notes like these; review them the same way.
+
+## Emails and Telegram notices added later (all languages)
+
+The "an expert answered your question" email, the "set a new password" email, the Telegram reply notices and the bot's command menu (`email.answered.*`, `email.reset.*`, `tg.*`).
+
+- "Someone at ANDA" is "a staff member" in Russian, Chinese and Arabic, slightly more specific than the English.
+- "Signed out on all your devices" is paraphrased as "removed from the account" in Swahili, Hausa, Yoruba, Igbo and Amharic.
+- French "déconnecté(e)" uses a bracketed gender form. Portuguese "Desligar esta conversa" could read as "turn off".
+- Igbo's word for diagnosis ("nchọpụta dọkịta") contains "doctor"; it is the site's existing term, not a name for the expert.
+- Arabic: check which way the "→" points in Telegram.
+- Hausa, Yoruba and Igbo words for "chat", "link" and "website" are guesses.

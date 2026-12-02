@@ -3,6 +3,13 @@ import { staffForApi } from "@/lib/admin"
 import { logAdminAction } from "@/lib/admin/audit"
 import { appUrl } from "@/lib/app-url"
 import { telegramApi } from "@/lib/telegram"
+import { loadLanguage, SITE_LANGUAGES, t } from "@/lib/i18n"
+
+const commands = (lang: string) => [
+  { command: "mine", description: t("tg.cmd.mine", {}, lang) },
+  { command: "help", description: t("tg.cmd.help", {}, lang) },
+  { command: "stop", description: t("tg.cmd.stop", {}, lang) },
+]
 
 // GET /api/telegram/setup  What Telegram says about the bot and its webhook: use it after the
 // POST below, and again after sending the bot a message, to see that updates arrive without errors.
@@ -44,13 +51,15 @@ export async function POST() {
       secret_token: secret,
       allowed_updates: ["message", "callback_query"],
     })) &&
-    (await telegramApi("setMyCommands", {
-      commands: [
-        { command: "mine", description: "Your questions for an expert" },
-        { command: "help", description: "How this works" },
-        { command: "stop", description: "Unlink this chat" },
-      ],
-    }))
+    (await telegramApi("setMyCommands", { commands: commands("en") }))
+  // The same menu in each site language Telegram can address (two-letter codes only, so not Pidgin). Best effort.
+  if (ok) {
+    for (const { code } of SITE_LANGUAGES) {
+      if (code === "en" || code.length !== 2) continue
+      await loadLanguage(code)
+      await telegramApi("setMyCommands", { commands: commands(code), language_code: code })
+    }
+  }
   if (ok) await logAdminAction(staff, "telegram.setup", { type: "telegram", after: { webhook: `${appUrl()}/api/telegram/webhook` } })
   return NextResponse.json({ ok }, { status: ok ? 200 : 502 })
 }

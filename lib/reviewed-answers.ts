@@ -2,6 +2,7 @@
 // wrote and someone else approved, and sends anything the library doesn't cover to an expert.
 // Used by /ask, the AI companion and (later) Telegram. Pure helpers here; callers do the I/O.
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { emailText } from "@/lib/email-text"
 
 export const MAX_QUESTION_CHARS = 1000
 export const MAX_OPEN_QUESTIONS = 3 // per person, so the expert queue stays answerable
@@ -108,13 +109,14 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string)
 
 /** Email telling the person their question has an answer. The answer itself stays on ANDA, behind sign-in. */
-export function answeredEmail(link: string) {
-  const subject = "An ANDA expert has answered your question"
-  const html = `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;line-height:1.6;color:#2b2420;max-width:560px;margin:0 auto;padding:20px">
-<h1 style="font-size:20px">Your question has an answer</h1>
-<p>Someone at ANDA (African Neurodiversity Alliance) has replied to the question you sent.</p>
-<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#2a7a69;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Read the answer</a></p>
-<p style="font-size:13px;color:#6b5f57">You'll need to sign in. ANDA's answers are general guidance, not a diagnosis or treatment plan.</p>
+export function answeredEmail(link: string, lang: string = "en") {
+  const { h, plain, attrs } = emailText(lang)
+  const subject = plain("email.answered.subject")
+  const html = `<!DOCTYPE html><html ${attrs}><body style="font-family:Arial,sans-serif;line-height:1.6;color:#2b2420;max-width:560px;margin:0 auto;padding:20px">
+<h1 style="font-size:20px">${h("email.answered.title")}</h1>
+<p>${h("email.answered.body")}</p>
+<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#2a7a69;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${h("email.answered.button")}</a></p>
+<p style="font-size:13px;color:#6b5f57">${h("email.answered.note")}</p>
 </body></html>`
   return { subject, html }
 }
