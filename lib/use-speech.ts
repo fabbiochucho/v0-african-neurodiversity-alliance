@@ -7,12 +7,11 @@ export function useSpeech() {
   const [supported, setSupported] = useState(false)
   useEffect(() => setSupported(typeof window !== "undefined" && "speechSynthesis" in window), [])
   useEffect(() => () => (supported ? window.speechSynthesis.cancel() : undefined), [supported])
-  const speak = (text: string) => {
+  const speak = (text: string, lang: string = "en") => {
     if (!supported) return
     window.speechSynthesis.cancel()
-    // ponytail: questions are English only, so read them with an English voice; pass a language in when questions are translated.
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = "en"
+    utterance.lang = lang
     window.speechSynthesis.speak(utterance)
   }
   return { supported, speak }

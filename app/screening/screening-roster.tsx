@@ -9,6 +9,7 @@ import { SCREENING_OPTIONS, SCREENING_QUESTIONS, screeningFlag } from "@/lib/scr
 import { mapRemoteAssessmentResult } from "@/lib/federation/map-assessment-domains"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
+import { screeningLang, screeningText } from "@/lib/i18n/screening-text"
 import { dateLocale } from "@/lib/i18n"
 
 
@@ -36,6 +37,8 @@ export function ScreeningRoster({
 }) {
   const tr = useT()
   const lang = useLang()
+  const sLang = screeningLang(lang)
+  const st = (english: string) => screeningText(english, lang)
   const router = useRouter()
   const [open, setOpen] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -161,17 +164,17 @@ export function ScreeningRoster({
                 >
                   {SCREENING_QUESTIONS.map((q) => (
                     <fieldset key={q.id}>
-                      <legend lang="en" className="font-medium">{q.observerText}</legend>
+                      <legend lang={sLang} className="font-medium">{st(q.observerText)}</legend>
                       <div className="flex gap-4 mt-1">
                         {SCREENING_OPTIONS.map((o) => (
-                          <label key={o.value} lang="en" className="flex items-center gap-1.5">
+                          <label key={o.value} lang={sLang} className="flex items-center gap-1.5">
                             <input
                               type="radio"
                               name={`${l.id}-${q.id}`}
                               checked={answers[q.id] === o.value}
                               onChange={() => setAnswers({ ...answers, [q.id]: o.value })}
                             />
-                            {o.label}
+                            {st(o.label)}
                           </label>
                         ))}
                       </div>

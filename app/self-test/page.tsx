@@ -10,8 +10,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { SCREENING_OPTIONS, SCREENING_QUESTIONS } from "@/lib/screening"
+import { screeningLang, screeningText } from "@/lib/i18n/screening-text"
 import { isFederationEnabled, getSiblingAppUrl } from "@/lib/federation/config"
-import { useT } from "@/components/language-provider"
+import { useLang, useT } from "@/components/language-provider"
 import { Brain, ArrowLeft, ArrowRight, CheckCircle, Shield, ExternalLink } from "lucide-react"
 
 // This is a short, non-clinical teaser only. It is NOT a diagnostic
@@ -25,6 +26,9 @@ const options = SCREENING_OPTIONS
 
 export default function SelfTestPage() {
   const tr = useT()
+  const lang = useLang()
+  const sLang = screeningLang(lang)
+  const st = (english: string) => screeningText(english, lang)
   const [view, setView] = useState<"intro" | "quiz" | "done">("intro")
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -147,7 +151,7 @@ export default function SelfTestPage() {
                 <ArrowLeft className="rtl:rotate-180 h-4 w-4 me-2" aria-hidden="true" />
                 {tr("selftest.back")}
               </Button>
-              <Badge variant="secondary" lang="en">{question.domainLabel}</Badge>
+              <Badge variant="secondary" lang={sLang}>{st(question.domainLabel)}</Badge>
             </div>
 
             <div className="mb-8">
@@ -165,11 +169,11 @@ export default function SelfTestPage() {
                 <Badge variant="outline" className="mb-2 w-fit">
                   {tr("selftest.question", { n: currentQuestion + 1 })}
                 </Badge>
-                <CardTitle className="text-xl leading-relaxed" lang="en">{question.text}</CardTitle>
+                <CardTitle className="text-xl leading-relaxed" lang={sLang}>{st(question.text)}</CardTitle>
               </CardHeader>
               <CardContent>
                 <RadioGroup
-                  lang="en"
+                  lang={sLang}
                   value={answers[question.id] || ""}
                   onValueChange={(value) => handleAnswer(question.id, value)}
                   className="space-y-3"
@@ -178,7 +182,7 @@ export default function SelfTestPage() {
                     <div key={option.value} className="flex items-center space-x-2">
                       <RadioGroupItem value={option.value} id={`${question.id}-${option.value}`} />
                       <Label htmlFor={`${question.id}-${option.value}`} className="flex-1 cursor-pointer">
-                        {option.label}
+                        {st(option.label)}
                       </Label>
                     </div>
                   ))}

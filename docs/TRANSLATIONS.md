@@ -31,8 +31,17 @@ If a language cannot be reviewed, remove it from `SITE_LANGUAGES` rather than le
 ## What stays in English
 
 - **Legal pages** (privacy policy, terms, community guidelines, accessibility statement). They show a note in the visitor's language that the English version applies. A translated legal text needs a lawyer's review.
-- **Screening questions**, answer options and saved area names. Questions adapted from validated screening tools must not be machine-translated. A screening tool needs a reviewed translation to stay meaningful.
+- **Screening questions**, their notes, answer options and area names, until that language's screening rows are signed off (next section). Saved answer values and area names stay in English always: scoring depends on them.
 - Evidence entries on What works, the staff panel, the newsletter issues staff write, and anything saved or sent to another system.
+
+## Screening questions
+
+A wrongly worded question gives a wrong result, so a draft translation of a screening question is **never shown**. The drafts exist only so a translator has something to correct.
+
+- The rows are the `screen.` keys (`lib/i18n/messages/screening.ts` and the language files). They come first in each language's CSV on `/admin/translations`, marked as safety text.
+- Each language needs a translator **and** a clinician who works in that language. They check that every question asks exactly what the English asks, with the same "yes" and "no".
+- When both have signed off and the corrections are in, add the language to `SCREENING_REVIEWED_LANGUAGES` in `lib/i18n/screening-text.ts`. From then on the early check, the adult check, the self-test and roster screening show that language, and read-aloud uses its voice.
+- Changing the English of a question changes its key, so the old translations stop applying and the unit test fails until every language has the new row. That is on purpose: a changed question needs a new review.
 
 ## Emails
 

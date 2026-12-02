@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintButton } from "@/components/print-button"
-import { useT } from "@/components/language-provider"
+import { useLang, useT } from "@/components/language-provider"
 import { t, type MessageKey } from "@/lib/i18n"
+import { screeningLang, screeningText } from "@/lib/i18n/screening-text"
 import { useSpeech } from "@/lib/use-speech"
 import { evaluate, MAX_MONTHS, MIN_MONTHS, questionsForAge, type Answer } from "@/lib/early-check"
 
@@ -49,6 +50,9 @@ export function EarlyCheck() {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const { supported, speak } = useSpeech()
+  const lang = useLang()
+  const sLang = screeningLang(lang)
+  const st = (english: string) => screeningText(english, lang)
   const heading = useRef<HTMLHeadingElement>(null)
 
   const questions = months ? questionsForAge(months) : []
@@ -147,21 +151,21 @@ export function EarlyCheck() {
         </div>
         <fieldset className="space-y-4">
           <legend>
-            <h1 ref={heading} tabIndex={-1} lang="en" className="text-2xl font-semibold text-balance outline-none">
-              {q.text}
+            <h1 ref={heading} tabIndex={-1} lang={sLang} className="text-2xl font-semibold text-balance outline-none">
+              {st(q.text)}
             </h1>
           </legend>
           {q.note && (
-            <p lang="en" className="text-sm text-muted-foreground">
-              {q.note}
+            <p lang={sLang} className="text-sm text-muted-foreground">
+              {st(q.note)}
             </p>
           )}
           {supported && (
-            <Button type="button" variant="outline" size="sm" onClick={() => speak(`${q.text} ${q.note ?? ""}`)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => speak(`${st(q.text)} ${q.note ? st(q.note) : ""}`, sLang)}>
               {tr("check.readAloud")}
             </Button>
           )}
-          <div lang="en" className="grid grid-cols-2 gap-3">
+          <div lang={sLang} className="grid grid-cols-2 gap-3">
             {ANSWERS.map((a) => (
               <Button
                 key={a.value}
@@ -172,7 +176,7 @@ export function EarlyCheck() {
                 className="h-14 text-base"
                 onClick={() => answer(a.value)}
               >
-                {a.label}
+                {st(a.label)}
               </Button>
             ))}
           </div>
@@ -230,17 +234,17 @@ export function EarlyCheck() {
         </p>
         {result.concerns.length > 0 && (
           <p>
-            {tr("check.early.concernAreas")} <span lang="en">{result.concerns.join(", ")}</span>.
+            {tr("check.early.concernAreas")} <span lang={sLang}>{result.concerns.map(st).join(", ")}</span>.
           </p>
         )}
         {result.partly.length > 0 && (
           <p>
-            {tr("check.early.sometimesAreas")} <span lang="en">{result.partly.join(", ")}</span>.
+            {tr("check.early.sometimesAreas")} <span lang={sLang}>{result.partly.map(st).join(", ")}</span>.
           </p>
         )}
         {result.unsure.length > 0 && (
           <p>
-            {tr("check.early.unsureAreas")} <span lang="en">{result.unsure.join(", ")}</span>. {tr("check.early.unsureAdvice")}
+            {tr("check.early.unsureAreas")} <span lang={sLang}>{result.unsure.map(st).join(", ")}</span>. {tr("check.early.unsureAdvice")}
           </p>
         )}
         <p>{tr("check.early.videos")}</p>

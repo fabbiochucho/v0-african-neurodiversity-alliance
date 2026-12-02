@@ -20,7 +20,10 @@ and buttons. Code: `lib/telegram.ts`, `app/api/telegram/*`, scripts/062.
 3. Signed in as a super admin (or anyone with `features.edit`), run in the browser console on the live site:
    `fetch('/api/telegram/setup', { method: 'POST' }).then(r => r.json())` → `{ ok: true }`. This points the bot at
    `/api/telegram/webhook` and sets its command menu.
-4. Add Telegram to the DPA register in the private repo (Telegram offers no DPA; record it as the person's own choice
+4. Check it: `fetch('/api/telegram/setup').then(r => r.json())` should show your bot's username, `webhookMatches: true`
+   and `lastError: null`. Send the bot `/help` from your own Telegram and run it again: `waitingUpdates` should be 0
+   and `lastError` still null. Then try a question, the crisis wording, and linking from Your account.
+5. Add Telegram to the DPA register in the private repo (Telegram offers no DPA; record it as the person's own choice
    of channel, with what we send).
 
 Unset `TELEGRAM_BOT_TOKEN` to switch it off: nothing is sent and the Account card disappears.

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintButton } from "@/components/print-button"
-import { useT } from "@/components/language-provider"
+import { useLang, useT } from "@/components/language-provider"
 import { useSpeech } from "@/lib/use-speech"
+import { screeningLang, screeningText } from "@/lib/i18n/screening-text"
 import { ADULT_QUESTIONS, evaluateAdult, FREQ_OPTIONS, type Freq } from "@/lib/adult-check"
 
 // Everything stays in this page's memory: nothing is sent to ANDA or stored.
@@ -20,6 +21,9 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
   const { supported, speak } = useSpeech()
   const heading = useRef<HTMLHeadingElement>(null)
   const q = ADULT_QUESTIONS[index]
+  const lang = useLang()
+  const sLang = screeningLang(lang)
+  const st = (english: string) => screeningText(english, lang)
 
   useEffect(() => heading.current?.focus(), [step, index])
 
@@ -75,16 +79,16 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
         </div>
         <fieldset className="space-y-4">
           <legend>
-            <h1 ref={heading} tabIndex={-1} lang="en" className="text-2xl font-semibold text-balance outline-none">
-              {q.text}
+            <h1 ref={heading} tabIndex={-1} lang={sLang} className="text-2xl font-semibold text-balance outline-none">
+              {st(q.text)}
             </h1>
           </legend>
           {supported && (
-            <Button type="button" variant="outline" size="sm" onClick={() => speak(q.text)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => speak(st(q.text), sLang)}>
               {tr("check.readAloud")}
             </Button>
           )}
-          <div lang="en" className="grid gap-3">
+          <div lang={sLang} className="grid gap-3">
             {FREQ_OPTIONS.map((o) => (
               <Button
                 key={o.value}
@@ -95,7 +99,7 @@ export function AdultCheck({ neuRafikiUrl }: { neuRafikiUrl: string | null }) {
                 className="h-12 text-base"
                 onClick={() => answer(o.value)}
               >
-                {o.label}
+                {st(o.label)}
               </Button>
             ))}
           </div>

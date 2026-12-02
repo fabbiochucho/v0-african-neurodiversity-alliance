@@ -32,3 +32,5 @@ next-env.d.ts
 /playwright-report/
 
 e2e-screenshots/
+
+review-packs/
