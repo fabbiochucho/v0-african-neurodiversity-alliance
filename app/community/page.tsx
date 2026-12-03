@@ -106,7 +106,6 @@ interface PostRow {
   is_pinned: boolean
   created_at: string
   user_id: string
-  profiles: { first_name: string | null; last_name: string | null } | null
 }
 
 function timeAgo(iso: string, lang: string): string {
@@ -155,9 +154,15 @@ export default function CommunityPage() {
 
     const { data } = await supabase
       .from("community_posts")
-      // The !user_id hint picks the author FK: likes also link posts to profiles, which makes a bare profiles(...) ambiguous.
-      .select("id, category, title, body, is_pinned, created_at, user_id, profiles!user_id(first_name, last_name)")
+      .select("id, category, title, body, is_pinned, created_at, user_id")
       .order("created_at", { ascending: false })
+    // First names come from a function (scripts/066): nobody can read another person's profile row.
+    const { data: nameRows } = await supabase.rpc("community_author_names", {
+      author_ids: [...new Set((data || []).map((r) => r.user_id))],
+    })
+    const names = new Map<string, string>(
+      ((nameRows as { id: string; first_name: string | null }[]) || []).map((n) => [n.id, n.first_name || ""]),
+    )
 
     const { data: likeRows } = await supabase.from("community_post_likes").select("post_id, user_id")
     // ponytail: counts are tallied in the browser from every row; move to a count view once posts number in the thousands.
@@ -185,7 +190,7 @@ export default function CommunityPage() {
         body: row.body,
         isPinned: row.is_pinned,
         createdAt: row.created_at,
-        authorName: [row.profiles?.first_name, row.profiles?.last_name].filter(Boolean).join(" "),
+        authorName: names.get(row.user_id) || "",
         mine: Boolean(user && row.user_id === user.id),
         likeCount: likeCounts.get(row.id) || 0,
         likedByMe: likedByMe.has(row.id),
