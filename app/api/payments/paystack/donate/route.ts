@@ -1,6 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service"
 import { dbErrorResponse } from "@/lib/api-error"
 import { initializePaystackPayment } from "@/lib/payments/paystack"
+import { donationSchema, tooManyPendingDonations } from "@/lib/payments/donation"
 import { NextResponse } from "next/server"
 import { appUrl as siteUrl } from "@/lib/app-url"
 
@@ -10,18 +11,19 @@ import { appUrl as siteUrl } from "@/lib/app-url"
 // same as the Flutterwave donate route.
 export async function POST(request: Request) {
   try {
-    const { amount, currency = "USD", donorName, donorEmail, tierName } = await request.json()
-
-    const parsedAmount = Number(amount)
-
-    if (!parsedAmount || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
-      return NextResponse.json({ error: "A valid donation amount is required" }, { status: 400 })
+    const parsed = donationSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Enter an amount between 1 and 10,000 US dollars, and a valid email if you give one." }, { status: 400 })
     }
+    const { amount: parsedAmount, currency, donorName, donorEmail, tierName } = parsed.data
 
     const transactionRef = `ANDA-PSTK-DON-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
     const appUrl = siteUrl(new URL(request.url).origin)
 
     const service = createServiceClient()
+    if (await tooManyPendingDonations(service)) {
+      return NextResponse.json({ error: "Donations are busy right now. Please try again in a few minutes." }, { status: 429 })
+    }
 
     const { error: txError } = await service.from("payment_transactions").insert({
       subscription_id: null,

@@ -37,6 +37,8 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
     `,
       )
       .in("iep_id", iepIds)
+      // Drafts nobody approved are not part of the plan.
+      .eq("approval_status", "approved")
 
     const snapshot = snapshotFromGoals(goals ?? [])
     if (!snapshot) {
