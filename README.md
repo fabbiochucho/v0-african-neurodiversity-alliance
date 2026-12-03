@@ -28,3 +28,19 @@ Continue building your app on:
 2. Deploy your chats from the v0 interface
 3. Changes are automatically pushed to this repository
 4. Vercel deploys the latest version from this repository
+
+## Database changes
+
+The database is built from the numbered SQL files in `scripts/`. To bring a database up to date (needs `psql`):
+
+```bash
+scripts/apply.sh "$DATABASE_URL"
+```
+
+It applies only the files that database has not recorded yet, in order, and records each one in `public.schema_migrations`. The first time you run it against a database where earlier files were applied by hand, tell it which number you got to, so it records those without running them again:
+
+```bash
+BASELINE=064 scripts/apply.sh "$DATABASE_URL"
+```
+
+CI builds its test database with the same script, then runs the checks in `tests/db/`.

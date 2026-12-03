@@ -35,7 +35,7 @@ The chat is a support tool for planning and finding help, not a companion chatbo
 ## Consent for learner data
 
 - Learner data reaches the AI only with **per-learner consent** from the learner's owner (`/companion/consent/[id]`).
-- Consent is stored as append-only events with a wording version (currently `2026-10-v2`). Changing the wording requires people to agree again.
+- Consent is stored as append-only events with a wording version (`CONSENT_VERSION` in `lib/companion.ts`, which also carries the provider name). Changing the wording requires people to agree again.
 - **Sent:** first name only, active goals, a 30-day check-in summary, and (for plan drafting) the support profile text.
 - **Never sent:** surname, age or date of birth, gender, country, selected support areas or diagnoses, uploaded documents, check-in notes, reports.
 - Withdrawing takes effect from the next request, because consent is re-checked every time.

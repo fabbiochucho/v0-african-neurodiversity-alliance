@@ -13,3 +13,4 @@ Read these before changing ANDA. `docs/` has the detail.
 - **AI model licence:** the default model is Google Gemma 4 (Apache 2.0, no end-user notice needed). The consent screen (`PROVIDERS` in `lib/ai.ts`) and the privacy policy's AI section name it; change both if the model or provider changes. A Llama model would need "Built with Llama" shown again.
 - **Legal text:** the DPO clause in `lib/dpo.ts` is verbatim and test-guarded; don't edit it.
 - **Payments:** a plan is paid per period and never renews automatically. Don't add wording that says it does.
+- **Database changes:** add a new numbered file in `scripts/` (never edit one that has been applied), make it safe to run twice, and add a check in `tests/db/` when it changes who can read or write. `scripts/apply.sh` applies what a database is missing and records it in `schema_migrations`; CI runs the same script.

@@ -51,6 +51,7 @@ export async function GET(request: Request) {
 
   const base = appUrl()
   let sent = 0
+  let failedBatches = 0
   for (let i = 0; i < subscribers.data.length; i += BATCH_SIZE) {
     const batch = subscribers.data.slice(i, i + BATCH_SIZE).map((s) => {
       const unsubscribeUrl = `${base}/api/digest/unsubscribe?token=${s.token}`
@@ -63,9 +64,12 @@ export async function GET(request: Request) {
       }
     })
     const { error } = await resend.batch.send(batch)
-    if (error) console.error(`Digest batch ${i / BATCH_SIZE} failed:`, error)
-    else sent += batch.length
+    if (error) {
+      console.error(`Digest batch ${i / BATCH_SIZE} failed:`, error)
+      failedBatches++
+    } else sent += batch.length
   }
 
-  return NextResponse.json({ sent, subscribers: subscribers.data.length })
+  // A run that lost a batch answers 500, so it shows as failed in Vercel instead of passing quietly.
+  return NextResponse.json({ sent, subscribers: subscribers.data.length, failedBatches }, { status: failedBatches ? 500 : 200 })
 }
