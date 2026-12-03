@@ -17,6 +17,7 @@ export const en = {
   "settings.localisation.help": "Used only to adjust words like the name of the plan. ANDA works the same everywhere.",
   "state.saveFailed": "Something didn't save. Your information is still here. Try again.",
   "state.loadFailed": "We couldn't load this just now. Your information is safe. Try again.",
+  "state.tryAgain": "Reload the page",
   "dashboard.empty.title": "Your journey starts here.",
 
   // Site language

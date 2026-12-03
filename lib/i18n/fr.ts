@@ -19,6 +19,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "settings.localisation.help": "Sert uniquement à adapter des mots comme le nom du plan. ANDA fonctionne de la même façon partout.",
   "state.saveFailed": "Une information n'a pas été enregistrée. Vos données sont toujours là. Réessayez.",
   "state.loadFailed": "Nous n'avons pas pu charger ceci pour le moment. Vos informations sont en sécurité. Réessayez.",
+  "state.tryAgain": "Recharger la page",
   "dashboard.empty.title": "Votre parcours commence ici.",
 
   "i18n.language": "Langue",

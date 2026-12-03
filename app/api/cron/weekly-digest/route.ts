@@ -9,6 +9,22 @@ export const maxDuration = 300
 const BATCH_SIZE = 100 // Resend batch API limit
 
 // Weekly (vercel.json). Skips the send entirely when nothing new came in.
+// PostgREST returns at most 1,000 rows per request, so read the list in pages.
+async function allSubscribers(supabase: ReturnType<typeof createServiceClient>) {
+  const all: { email: string; token: string }[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("digest_subscribers")
+      .select("email, token")
+      .not("confirmed_at", "is", null)
+      .order("created_at")
+      .range(from, from + 999)
+    if (error) return { data: all, error }
+    all.push(...(data ?? []))
+    if (!data || data.length < 1000) return { data: all, error: null }
+  }
+}
+
 export async function GET(request: Request) {
   if (!isCronRequest(request)) {
     return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
@@ -23,7 +39,7 @@ export async function GET(request: Request) {
     supabase.from("news_items").select("title, url, source, country").eq("is_hidden", false).gte("created_at", since).order("published_at", { ascending: false }).limit(15),
     supabase.from("research_feed").select("title, url, journal, scope").eq("is_hidden", false).gte("created_at", since).order("scope").order("published_on", { ascending: false }).limit(10),
     supabase.from("resources").select("name, country, url").eq("is_published", true).gte("created_at", since).limit(10),
-    supabase.from("digest_subscribers").select("email, token").not("confirmed_at", "is", null),
+    allSubscribers(supabase),
   ])
   if (news.error || research.error || resources.error || subscribers.error) {
     console.error("Digest query failed:", news.error ?? research.error ?? resources.error ?? subscribers.error)
