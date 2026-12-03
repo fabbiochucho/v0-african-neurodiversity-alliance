@@ -3,6 +3,7 @@ import {
   BURST_LIMIT_PER_MINUTE,
   checkRateLimit,
   detectCrisis,
+  dropCrisisTurns,
   MAX_HISTORY_MESSAGES,
   MAX_MESSAGE_CHARS,
   sanitizeHistory,
@@ -28,6 +29,25 @@ describe("detectCrisis", () => {
     "I harmed myself last night",
     "he is starving himself",
     "she hung herself",
+    // Review 2026-12-02: phone apostrophes, harm to others, abuse in any tense, other languages.
+    "I don’t want to live anymore",
+    "I want to kill my son",
+    "my husband beat me last night",
+    "he hit my daughter with a belt",
+    "my uncle raped her",
+    "she is sexually abused by a teacher",
+    "we chained him to the bed",
+    "the pastor is beating him to drive out the spirit",
+    "I wish I was dead",
+    "I want to end it all",
+    "she keeps cutting her arms",
+    "he swallowed all her tablets",
+    "my child is convulsing",
+    "je veux mourir",
+    "il me frappe",
+    "quero morrer",
+    "nataka kujiua",
+    "I go kill mysef",
   ])("flags %j", (text) => {
     expect(detectCrisis(text)).toBe(true)
   })
@@ -37,8 +57,32 @@ describe("detectCrisis", () => {
     "What are good sensory breaks at school?",
     "He gets frustrated with homework",
     "Our IEP goal is reading fluency",
+    // Everyday wording that must not trip the wider patterns.
+    "Loud noise hurts him and he covers his ears",
+    "He hits his sister when he is overwhelmed",
+    "She has convulsions sometimes, what should the school know?",
+    "The violence on TV upsets her",
+    "How do I tie his shoes with him?",
   ])("does not flag %j", (text) => {
     expect(detectCrisis(text)).toBe(false)
+  })
+})
+
+describe("dropCrisisTurns", () => {
+  it("removes an earlier crisis message and its fixed reply, keeping the rest in order", () => {
+    expect(
+      dropCrisisTurns([
+        { role: "user", content: "hello" },
+        { role: "assistant", content: "hi" },
+        { role: "user", content: "I want to die" },
+        { role: "assistant", content: "crisis reply" },
+        { role: "user", content: "what should I do?" },
+      ]),
+    ).toEqual([
+      { role: "user", content: "hello" },
+      { role: "assistant", content: "hi" },
+      { role: "user", content: "what should I do?" },
+    ])
   })
 })
 

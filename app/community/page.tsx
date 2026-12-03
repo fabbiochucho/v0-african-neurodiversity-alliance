@@ -7,6 +7,7 @@ import { CommunityReplies } from "@/components/community-replies"
 import { useLang, useT } from "@/components/language-provider"
 import type { MessageKey } from "@/lib/i18n"
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal"
+import { detectCrisis } from "@/lib/companion"
 import { Navigation } from "@/components/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -140,6 +141,8 @@ export default function CommunityPage() {
   const [postBody, setPostBody] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [postError, setPostError] = useState<string | null>(null)
+  // The text the crisis notice was last shown for; posting the same text again goes through.
+  const [crisisFor, setCrisisFor] = useState<string | null>(null)
   // Staff can switch posting off on /admin/features.
   const [postingOn, setPostingOn] = useState(true)
 
@@ -240,6 +243,11 @@ export default function CommunityPage() {
       return
     }
     if (!postTitle.trim() || !postBody.trim()) return
+    const text = `${postTitle} ${postBody}`
+    if (detectCrisis(text) && crisisFor !== text) {
+      setCrisisFor(text)
+      return
+    }
 
     setSubmitting(true)
     setPostError(null)
@@ -257,6 +265,7 @@ export default function CommunityPage() {
       return
     }
 
+    setCrisisFor(null)
     setPostTitle("")
     setPostBody("")
     setPostOpen(false)
@@ -717,7 +726,16 @@ What's wrong:
               <Label htmlFor="post-body">{tr("comm.message")}</Label>
               <Textarea id="post-body" rows={5} value={postBody} onChange={(e) => setPostBody(e.target.value)} />
             </div>
-            {postError && <p className="text-sm text-destructive">{postError}</p>}
+            {crisisFor && (
+              <p role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-3 text-sm">
+                {tr("comm.crisisNotice")}
+              </p>
+            )}
+            {postError && (
+              <p role="alert" className="text-sm text-destructive">
+                {postError}
+              </p>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPostOpen(false)}>

@@ -11,6 +11,7 @@ import {
   checkRateLimit,
   CRISIS_RESPONSE,
   detectCrisis,
+  dropCrisisTurns,
   hasActiveConsent,
   sanitizeHistory,
   SYSTEM_PROMPT,
@@ -111,7 +112,8 @@ export async function POST(request: Request) {
   // lib/ai.ts logs only the provider status, never the conversation.
   const result = await generate({
     system,
-    messages: history,
+    // Earlier crisis messages got the fixed reply; they must not reach the model now either.
+    messages: dropCrisisTurns(history),
     maxTokens: 1024, // short conversational replies
   })
 
