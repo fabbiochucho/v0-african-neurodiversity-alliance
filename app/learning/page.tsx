@@ -5,6 +5,8 @@ import { DiscoveredList } from "@/components/discovered-list"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Navigation } from "@/components/navigation"
+import { useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -59,7 +61,7 @@ function mapRow(row: Row): LearningResource {
     provider: row.provider || "",
     description: row.description || "",
     format: row.format,
-    price: row.price || "Unknown",
+    price: row.price || "",
     platform: row.platform || "",
     url: row.url || "",
     countryOrigin: row.country_origin || "",
@@ -69,11 +71,11 @@ function mapRow(row: Row): LearningResource {
   }
 }
 
-const formatLabels: Record<string, string> = {
-  course: "Course",
-  certification: "Certification",
-  webinar: "Webinar",
-  training: "Training Program",
+const formatLabels: Record<string, MessageKey> = {
+  course: "learn.format.course",
+  certification: "learn.format.certification",
+  webinar: "learn.format.webinar",
+  training: "learn.format.training",
 }
 
 const emptySubmission = {
@@ -89,6 +91,7 @@ const emptySubmission = {
 }
 
 export default function LearningPage() {
+  const tr = useT()
   const [resources, setResources] = useState<LearningResource[]>([])
   const [loading, setLoading] = useState(true)
   // What went wrong, if anything: the list did not load, or a suggestion or rating did not save.
@@ -174,20 +177,20 @@ export default function LearningPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
-              Community-Curated Directory
+              {tr("learn.badge")}
             </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold text-balance mb-6">
-              Learn, Grow, and <span className="text-primary">Empower</span>
+              {tr("learn.heroTitle1")} <span className="text-primary">{tr("learn.heroTitle2")}</span>
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto">
-              Real courses, certifications, and webinars on neurodiversity, from Africa and around the world. ANDA
-              doesn&apos;t host these directly — each links to the real provider.
+              {tr("learn.heroText")}
             </p>
           </div>
         </div>
@@ -197,11 +200,10 @@ export default function LearningPage() {
       <section className="py-6 border-b">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-pretty">
-            <span className="font-semibold">What works?</span> Plain-language ratings of the research on learning support,
-            exercise, sleep, nutrition, gut health, supplements and natural therapies.
+            <span className="font-semibold">{tr("works.title")}</span> {tr("learn.guideText")}
           </p>
           <Button variant="outline" size="sm" asChild>
-            <a href="/learning/what-works">Read the evidence guide</a>
+            <a href="/learning/what-works">{tr("learn.guideLink")}</a>
           </Button>
         </div>
       </section>
@@ -211,24 +213,24 @@ export default function LearningPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row gap-4 items-center">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search courses, providers..."
-                className="pl-10"
+                placeholder={tr("learn.searchPlaceholder")}
+                className="ps-10"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-              <SelectTrigger className="w-[180px]" aria-label="Format">
-                <SelectValue placeholder="Format" />
+              <SelectTrigger className="w-[180px]" aria-label={tr("learn.formatLabel")}>
+                <SelectValue placeholder={tr("learn.formatLabel")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Formats</SelectItem>
-                <SelectItem value="course">Courses</SelectItem>
-                <SelectItem value="certification">Certifications</SelectItem>
-                <SelectItem value="webinar">Webinars</SelectItem>
-                <SelectItem value="training">Training Programs</SelectItem>
+                <SelectItem value="all">{tr("learn.formats.all")}</SelectItem>
+                <SelectItem value="course">{tr("learn.formats.course")}</SelectItem>
+                <SelectItem value="certification">{tr("learn.formats.certification")}</SelectItem>
+                <SelectItem value="webinar">{tr("learn.formats.webinar")}</SelectItem>
+                <SelectItem value="training">{tr("learn.formats.training")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -239,27 +241,27 @@ export default function LearningPage() {
       <section className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold mb-4">Learning Resources</h2>
+            <h2 className="text-3xl font-bold mb-4">{tr("learn.resources")}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {filtered.length} resource{filtered.length === 1 ? "" : "s"} found
+              {filtered.length === 1 ? tr("learn.oneFound") : tr("dir.resultsFound", { n: filtered.length })}
             </p>
           </div>
 
           {failed === "load" ? (
             <p role="alert" className="text-center text-destructive">
-              {t("state.loadFailed")}{" "}
+              {tr("state.loadFailed")}{" "}
               <button type="button" className="underline" onClick={() => window.location.reload()}>
-                {t("state.tryAgain")}
+                {tr("state.tryAgain")}
               </button>
             </p>
           ) : loading ? (
-            <p className="text-center text-muted-foreground">Loading...</p>
+            <p className="text-center text-muted-foreground">{tr("learn.loading")}</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <GraduationCap className="h-10 w-10 mx-auto mb-4 opacity-50" />
-              <p className="font-medium mb-1">No resources found for this filter</p>
+              <p className="font-medium mb-1">{tr("learn.noneFound")}</p>
               <button className="text-sm underline" onClick={() => setSubmitOpen(true)}>
-                Suggest one
+                {tr("learn.suggestOne")}
               </button>
             </div>
           ) : (
@@ -268,10 +270,10 @@ export default function LearningPage() {
                 <Card key={r.id} className="group transition-colors">
                   <CardHeader>
                     <div className="flex items-start justify-between mb-2">
-                      <Badge variant="outline">{formatLabels[r.format] || r.format}</Badge>
+                      <Badge variant="outline">{formatLabels[r.format] ? tr(formatLabels[r.format]) : r.format}</Badge>
                       {r.verified && (
                         <Badge variant="secondary" className="text-xs">
-                          Verified
+                          {tr("dir.verified")}
                         </Badge>
                       )}
                     </div>
@@ -282,7 +284,7 @@ export default function LearningPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center gap-1">
-                          <Star className="h-4 w-4 fill-yellow-400 text-brand-terracotta" />
+                          <Star className="h-4 w-4 fill-[var(--thread-gold)] text-[var(--thread-gold)]" />
                           <span className="font-medium">{r.rating}</span>
                           <span className="text-muted-foreground">({r.reviews})</span>
                         </div>
@@ -297,26 +299,26 @@ export default function LearningPage() {
                             setRatingComment("")
                           }}
                         >
-                          {ratedIds.has(r.id) ? "Thanks for rating" : "Rate"}
+                          {ratedIds.has(r.id) ? tr("dir.thanksRating") : tr("dir.rate")}
                         </Button>
                       </div>
 
                       <div className="text-sm text-muted-foreground">
-                        {r.provider && <div>Provider: {r.provider}</div>}
-                        {r.platform && <div>Platform: {r.platform}</div>}
-                        {r.countryOrigin && <div>Origin: {r.countryOrigin}</div>}
+                        {r.provider && <div>{tr("learn.providerLine", { name: r.provider })}</div>}
+                        {r.platform && <div>{tr("learn.platformLine", { name: r.platform })}</div>}
+                        {r.countryOrigin && <div>{tr("learn.originLine", { name: r.countryOrigin })}</div>}
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t">
-                        <div className="text-lg font-bold text-primary">{r.price}</div>
+                        <div className="text-lg font-bold text-primary">{r.price || tr("learn.priceUnknown")}</div>
                         <Button size="sm" disabled={!r.url} asChild={Boolean(r.url)}>
                           {r.url ? (
                             <a href={r.url} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                              View
+                              <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
+                              {tr("learn.view")}
                             </a>
                           ) : (
-                            <span>View</span>
+                            <span>{tr("learn.view")}</span>
                           )}
                         </Button>
                       </div>
@@ -334,11 +336,11 @@ export default function LearningPage() {
       <DiscoveredList kind="book" />
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">Know a Great Learning Resource?</h2>
+          <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">{tr("learn.ctaTitle")}</h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
-            Help other families and professionals by suggesting a real course, certification, or webinar.
+            {tr("learn.ctaText")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
@@ -351,7 +353,7 @@ export default function LearningPage() {
                 setSubmitOpen(true)
               }}
             >
-              Suggest a Resource
+              {tr("learn.suggest")}
             </Button>
           </div>
         </div>
@@ -363,24 +365,24 @@ export default function LearningPage() {
           {submitDone ? (
             <>
               <DialogHeader>
-                <DialogTitle>Thank you!</DialogTitle>
+                <DialogTitle>{tr("dir.thanks")}</DialogTitle>
                 <DialogDescription>
-                  Your submission has been received and will be reviewed before being added to the directory.
+                  {tr("dir.thanksText")}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button onClick={() => setSubmitOpen(false)}>Close</Button>
+                <Button onClick={() => setSubmitOpen(false)}>{tr("dir.close")}</Button>
               </DialogFooter>
             </>
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle>Suggest a Learning Resource</DialogTitle>
-                <DialogDescription>Submissions are reviewed before being published.</DialogDescription>
+                <DialogTitle>{tr("learn.suggestTitle")}</DialogTitle>
+                <DialogDescription>{tr("learn.suggestText")}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="lr-title">Title *</Label>
+                  <Label htmlFor="lr-title">{tr("learn.titleRequired")}</Label>
                   <Input
                     id="lr-title"
                     value={submission.title}
@@ -389,21 +391,21 @@ export default function LearningPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lr-format">Format</Label>
+                    <Label htmlFor="lr-format">{tr("learn.formatLabel")}</Label>
                     <Select value={submission.format} onValueChange={(value) => setSubmission({ ...submission, format: value })}>
                       <SelectTrigger id="lr-format">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="course">Course</SelectItem>
-                        <SelectItem value="certification">Certification</SelectItem>
-                        <SelectItem value="webinar">Webinar</SelectItem>
-                        <SelectItem value="training">Training Program</SelectItem>
+                        <SelectItem value="course">{tr("learn.format.course")}</SelectItem>
+                        <SelectItem value="certification">{tr("learn.format.certification")}</SelectItem>
+                        <SelectItem value="webinar">{tr("learn.format.webinar")}</SelectItem>
+                        <SelectItem value="training">{tr("learn.format.training")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lr-provider">Provider</Label>
+                    <Label htmlFor="lr-provider">{tr("learn.provider")}</Label>
                     <Input
                       id="lr-provider"
                       value={submission.provider}
@@ -412,7 +414,7 @@ export default function LearningPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lr-description">Description</Label>
+                  <Label htmlFor="lr-description">{tr("dir.description")}</Label>
                   <Textarea
                     id="lr-description"
                     value={submission.description}
@@ -421,26 +423,26 @@ export default function LearningPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lr-platform">Platform</Label>
+                    <Label htmlFor="lr-platform">{tr("learn.platform")}</Label>
                     <Input
                       id="lr-platform"
-                      placeholder="Coursera, provider's own site..."
+                      placeholder={tr("learn.platformPlaceholder")}
                       value={submission.platform}
                       onChange={(e) => setSubmission({ ...submission, platform: e.target.value })}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lr-price">Price</Label>
+                    <Label htmlFor="lr-price">{tr("learn.price")}</Label>
                     <Input
                       id="lr-price"
-                      placeholder="Free, $29, etc."
+                      placeholder={tr("learn.pricePlaceholder")}
                       value={submission.price}
                       onChange={(e) => setSubmission({ ...submission, price: e.target.value })}
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lr-url">URL</Label>
+                  <Label htmlFor="lr-url">{tr("learn.url")}</Label>
                   <Input
                     id="lr-url"
                     value={submission.url}
@@ -448,7 +450,7 @@ export default function LearningPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lr-country">Country of origin (optional)</Label>
+                  <Label htmlFor="lr-country">{tr("learn.countryOrigin")}</Label>
                   <Input
                     id="lr-country"
                     value={submission.countryOrigin}
@@ -456,7 +458,7 @@ export default function LearningPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lr-email">Your email (optional)</Label>
+                  <Label htmlFor="lr-email">{tr("learn.yourEmail")}</Label>
                   <Input
                     id="lr-email"
                     value={submission.submittedByEmail}
@@ -466,7 +468,7 @@ export default function LearningPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
-                  Cancel
+                  {tr("dir.cancel")}
                 </Button>
                 {failed === "save" && (
                   <p role="alert" className="w-full text-sm text-destructive">
@@ -474,7 +476,7 @@ export default function LearningPage() {
                   </p>
                 )}
                 <Button onClick={handleSubmit} disabled={submitting || !submission.title.trim()}>
-                  {submitting ? "Submitting..." : "Submit"}
+                  {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>
               </DialogFooter>
             </>
@@ -486,27 +488,27 @@ export default function LearningPage() {
       <Dialog open={Boolean(ratingItem)} onOpenChange={(open) => !open && setRatingItem(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rate {ratingItem?.title}</DialogTitle>
-            <DialogDescription>Share your experience to help other families.</DialogDescription>
+            <DialogTitle>{tr("dir.rateName", { name: ratingItem?.title ?? "" })}</DialogTitle>
+            <DialogDescription>{tr("dir.shareExperience")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
+                <button key={n} type="button" onClick={() => setRatingValue(n)} aria-label={tr(n === 1 ? "dir.oneStar" : "dir.stars", { n })}>
                   <Star
-                    className={`h-7 w-7 ${n <= ratingValue ? "fill-yellow-400 text-brand-terracotta" : "text-muted-foreground"}`}
+                    className={`h-7 w-7 ${n <= ratingValue ? "fill-[var(--thread-gold)] text-[var(--thread-gold)]" : "text-muted-foreground"}`}
                   />
                 </button>
               ))}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lr-rating-comment">Comment (optional)</Label>
+              <Label htmlFor="lr-rating-comment">{tr("dir.comment")}</Label>
               <Textarea id="lr-rating-comment" value={ratingComment} onChange={(e) => setRatingComment(e.target.value)} />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRatingItem(null)}>
-              Cancel
+              {tr("dir.cancel")}
             </Button>
             {failed === "save" && (
               <p role="alert" className="w-full text-sm text-destructive">
@@ -514,11 +516,12 @@ export default function LearningPage() {
               </p>
             )}
             <Button onClick={handleSubmitRating} disabled={ratingSubmitting || ratingValue < 1}>
-              {ratingSubmitting ? "Submitting..." : "Submit Rating"}
+              {ratingSubmitting ? tr("dir.submitting") : tr("dir.submitRating")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </main>
     </div>
   )
 }

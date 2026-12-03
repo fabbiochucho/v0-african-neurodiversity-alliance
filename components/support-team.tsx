@@ -3,13 +3,11 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { describePermissions, roleLabel, type SupportTeamMember } from "@/lib/support-team"
+import type { SupportTeamMember } from "@/lib/support-team"
 import {
   isMinor,
   MINOR_RESTRICTED,
-  PERMISSION_LABELS,
   PERMISSIONS,
-  PRESET_LABELS,
   PRESET_PERMISSIONS,
   PRESETS,
   isPreset,
@@ -17,9 +15,31 @@ import {
   type Preset,
 } from "@/lib/team-permissions"
 import { calmMessage } from "@/lib/calm"
+import { useLang, useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
+
+
+/** Role and permission wording in the site language. */
+function useTeamWords() {
+  const tr = useT()
+  const lang = useLang()
+  const role = (r: string) => (isPreset(r) || r === "caregiver" ? tr(`team.role.${r}` as MessageKey) : r)
+  // "Can view the plan and progress, log progress and comment."
+  const can = (perms: Permission[] | null | undefined) =>
+    perms?.length
+      ? tr("team.can", {
+          list: new Intl.ListFormat(dateLocale(lang), { type: "conjunction" }).format(
+            perms.map((p) => tr(`team.perm.${p}` as MessageKey).toLowerCase()),
+          ),
+        })
+      : tr("team.noAccess")
+  return { tr, role, can }
+}
 
 function useAction() {
   const router = useRouter()
+  const tr = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -29,11 +49,11 @@ function useAction() {
     try {
       const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || "Something didn't save. Try again.")
+      if (!res.ok) throw new Error(data.error || tr("team.saveError"))
       router.refresh()
       return data
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
       return null
     } finally {
       setBusy(false)
@@ -54,10 +74,11 @@ function PermissionPicker({
   onChange: (preset: Preset, permissions: Permission[]) => void
   minor: boolean
 }) {
+  const tr = useT()
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium space-y-1">
-        <span>Role</span>
+        <span>{tr("team.roleLabel")}</span>
         <select
           value={preset}
           onChange={(e) => {
@@ -68,13 +89,13 @@ function PermissionPicker({
         >
           {PRESETS.map((p) => (
             <option key={p} value={p}>
-              {PRESET_LABELS[p]}
+              {tr(`team.role.${p}` as MessageKey)}
             </option>
           ))}
         </select>
       </label>
       <fieldset>
-        <legend className="text-sm font-medium mb-1">What they can do</legend>
+        <legend className="text-sm font-medium mb-1">{tr("team.whatCanDo")}</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
           {PERMISSIONS.map((p) => (
             <label key={p} className="flex items-center gap-2">
@@ -86,8 +107,8 @@ function PermissionPicker({
                   onChange(preset, e.target.checked ? [...permissions, p] : permissions.filter((x) => x !== p))
                 }
               />
-              {PERMISSION_LABELS[p]}
-              {minor && MINOR_RESTRICTED.includes(p) && <span className="text-xs text-muted-foreground">(only you can grant this)</span>}
+              {tr(`team.perm.${p}` as MessageKey)}
+              {minor && MINOR_RESTRICTED.includes(p) && <span className="text-xs text-muted-foreground">{tr("team.onlyYou")}</span>}
             </label>
           ))}
         </div>
@@ -109,6 +130,7 @@ export function TeamManager({
   learnerAge: number | null
 }) {
   const { busy, error, run } = useAction()
+  const { tr, role, can } = useTeamWords()
   const [notice, setNotice] = useState<{ text: string; link?: string } | null>(null)
   const [email, setEmail] = useState("")
   const [preset, setPreset] = useState<Preset>("teacher")
@@ -120,9 +142,9 @@ export function TeamManager({
     if (!result) return
     setNotice(
       result.emailSent
-        ? { text: `Invitation emailed to ${to}.` }
+        ? { text: tr("team.emailed", { email: to }) }
         : {
-            text: "Invite emails aren't set up on this site, so no email was sent. Share this link with them yourself (it expires in 7 days):",
+            text: tr("team.shareLink"),
             link: result.link,
           },
     )
@@ -131,24 +153,21 @@ export function TeamManager({
   return (
     <div className="space-y-4">
       {minor && (
-        <p className="text-sm text-muted-foreground">
-          As the learner is under 18 (or their age isn&apos;t recorded), only you can give someone approve, manage plan,
-          invite or export rights.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("team.minorNote")}</p>
       )}
       {members.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No one else is on this team yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("team.empty")}</p>
       ) : (
         <ul className="space-y-2">
           {members.map((m) => (
             <li key={m.id} className="rounded-lg border p-3 text-sm space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  {m.invited_email} · {roleLabel(m.role)}
+                  {m.invited_email} · {role(m.role)}
                   {m.status === "pending" && (
                     <span className="text-muted-foreground">
                       {" "}
-                      · {m.invite_expires_at && new Date(m.invite_expires_at) <= new Date() ? "invite expired" : "invited, not yet accepted"}
+                      · {m.invite_expires_at && new Date(m.invite_expires_at) <= new Date() ? tr("team.inviteExpired") : tr("team.invitePending")}
                     </span>
                   )}
                 </span>
@@ -165,7 +184,7 @@ export function TeamManager({
                       )
                     }
                   >
-                    Permissions
+                    {tr("team.permissions")}
                   </Button>
                   {m.status === "pending" && (
                     <Button
@@ -176,15 +195,15 @@ export function TeamManager({
                         report(await run(`/api/team/${m.id}`, { method: "POST", body: JSON.stringify({ action: "resend" }) }), m.invited_email)
                       }
                     >
-                      Resend
+                      {tr("team.resend")}
                     </Button>
                   )}
                   <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(`/api/team/${m.id}`, { method: "DELETE" })}>
-                    {m.status === "pending" ? "Revoke" : "Remove"}
+                    {m.status === "pending" ? tr("team.revoke") : tr("team.remove")}
                   </Button>
                 </span>
               </div>
-              <p className="text-muted-foreground">{describePermissions(m.permissions)}</p>
+              <p className="text-muted-foreground">{can(m.permissions)}</p>
               {editing?.id === m.id && (
                 <div className="space-y-2 border-t pt-2">
                   <PermissionPicker
@@ -206,7 +225,7 @@ export function TeamManager({
                         setEditing(null)
                     }}
                   >
-                    Save permissions
+                    {tr("team.savePermissions")}
                   </Button>
                 </div>
               )}
@@ -229,9 +248,9 @@ export function TeamManager({
           }
         }}
       >
-        <h3 className="font-semibold">Invite someone</h3>
+        <h3 className="font-semibold">{tr("team.inviteSomeone")}</h3>
         <label className="block text-sm font-medium space-y-1">
-          <span>Email</span>
+          <span>{tr("team.email")}</span>
           <input
             type="email"
             required
@@ -251,12 +270,10 @@ export function TeamManager({
           }}
         />
         <p className="text-xs text-muted-foreground">
-          {emailConfigured
-            ? "We'll email them a link that expires in 7 days. They sign in with that email address to accept."
-            : "Invite emails aren't set up on this site yet: you'll get a link to share yourself, and they can also accept from their dashboard after signing in with this email."}
+          {emailConfigured ? tr("team.emailHelp") : tr("team.noEmailHelp")}
         </p>
         <Button type="submit" disabled={busy || !email}>
-          Invite
+          {tr("team.invite")}
         </Button>
       </form>
       {notice && (
@@ -274,28 +291,42 @@ export function TeamManager({
   )
 }
 
+/** Member view (journey page): which team they're on and what they can do. */
+export function MembershipNote({ name, role, permissions }: { name: string; role: string; permissions: Permission[] }) {
+  const words = useTeamWords()
+  return (
+    <p className="mt-2 text-sm text-muted-foreground">
+      {words.tr("team.memberAs", { name, role: words.role(role) })} {words.can(permissions)}
+    </p>
+  )
+}
+
 /** Invitee view: pending invites addressed to the signed-in user's email. */
 export function PendingInvites({ invites }: { invites: SupportTeamMember[] }) {
   const { busy, error, run } = useAction()
+  const { tr, role, can } = useTeamWords()
   if (invites.length === 0) return null
 
   return (
     <section aria-labelledby="invites-heading" className="rounded-lg border border-primary/30 bg-primary/5 p-6 space-y-3">
       <h2 id="invites-heading" className="text-lg font-semibold">
-        Support team invitations
+        {tr("team.invitations")}
       </h2>
       <ul className="space-y-2">
-        {invites.map((inv) => (
+        {invites.map((inv) => {
+          const [joinBefore, joinAfter] = tr("team.join", { role: role(inv.role) }).split("{name}")
+          return (
           <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>
-              Join <strong>{inv.learner_name}</strong>&apos;s support team as {roleLabel(inv.role)}.{" "}
-              <span className="text-muted-foreground">{describePermissions(inv.permissions)}</span>
+              {joinBefore}<strong>{inv.learner_name}</strong>{joinAfter}{" "}
+              <span className="text-muted-foreground">{can(inv.permissions)}</span>
             </span>
             <Button size="sm" disabled={busy} onClick={() => run(`/api/team/${inv.id}`, { method: "POST" })}>
-              Accept
+              {tr("team.accept")}
             </Button>
           </li>
-        ))}
+          )
+        })}
       </ul>
       {error && (
         <p role="alert" className="text-sm text-destructive">

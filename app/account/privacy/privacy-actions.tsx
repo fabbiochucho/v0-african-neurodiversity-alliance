@@ -3,9 +3,11 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { useT } from "@/components/language-provider"
 
 export function WithdrawButton({ label, url, method, body }: { label: string; url: string; method: string; body?: object }) {
   const router = useRouter()
+  const tr = useT()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,7 +27,7 @@ export function WithdrawButton({ label, url, method, body }: { label: string; ur
           }).catch(() => null)
           setBusy(false)
           if (res?.ok) router.refresh()
-          else setError("That didn't work. Try again.")
+          else setError(tr("account.privacy.failed"))
         }}
       >
         {label}
@@ -40,6 +42,8 @@ export function WithdrawButton({ label, url, method, body }: { label: string; ur
 }
 
 export function DeleteAccount({ email }: { email: string }) {
+  const tr = useT()
+  const [confirmBefore, confirmAfter] = tr("account.privacy.del.confirm").split("{email}")
   const [step, setStep] = useState<"start" | "confirm">("start")
   const [typed, setTyped] = useState("")
   const [busy, setBusy] = useState(false)
@@ -48,7 +52,7 @@ export function DeleteAccount({ email }: { email: string }) {
   if (step === "start") {
     return (
       <Button variant="outline" onClick={() => setStep("confirm")}>
-        Delete my account
+        {tr("account.privacy.del.start")}
       </Button>
     )
   }
@@ -70,13 +74,15 @@ export function DeleteAccount({ email }: { email: string }) {
           return
         }
         const data = await res?.json().catch(() => ({}))
-        setError(data?.error || "Your account wasn't deleted. Your information is still here. Try again.")
+        setError(data?.error || tr("account.privacy.del.failed"))
         setBusy(false)
       }}
     >
       <label className="block text-sm space-y-1">
         <span>
-          To confirm, type your email address: <strong>{email}</strong>
+          {confirmBefore}
+          <strong>{email}</strong>
+          {confirmAfter}
         </span>
         <input
           type="email"
@@ -93,10 +99,10 @@ export function DeleteAccount({ email }: { email: string }) {
       )}
       <div className="flex gap-2">
         <Button type="submit" variant="destructive" disabled={busy || typed.trim().toLowerCase() !== email.toLowerCase()}>
-          {busy ? "Deleting..." : "Permanently delete my account"}
+          {busy ? tr("account.privacy.del.deleting") : tr("account.privacy.del.submit")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => setStep("start")}>
-          Cancel
+          {tr("comm.cancel")}
         </Button>
       </div>
     </form>

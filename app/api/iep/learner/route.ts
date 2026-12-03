@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { getEntitlement, nextTier } from "@/lib/entitlements"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 
 export async function POST(request: Request) {
   try {
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { name, age, gender, country, diagnosis_domains } = await request.json()
@@ -24,12 +25,14 @@ export async function POST(request: Request) {
       .eq("user_id", user.id)
 
     if (countError) {
-      return dbErrorResponse(countError)
+      return dbErrorLocalized(countError)
     }
 
     if ((count ?? 0) >= entitlement.learnerLimit) {
       return upgradeRequiredResponse(
-        `Your plan allows ${entitlement.learnerLimit} learner profile${entitlement.learnerLimit === 1 ? "" : "s"}. Upgrade to add more.`,
+        entitlement.learnerLimit === 1
+          ? await te("Your plan allows 1 learner profile. Upgrade to add more.")
+          : await te("Your plan allows {n} learner profiles. Upgrade to add more.", { n: entitlement.learnerLimit }),
         nextTier(entitlement.tier),
       )
     }
@@ -48,12 +51,12 @@ export async function POST(request: Request) {
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(data, { status: 201 })
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }
 
@@ -66,7 +69,7 @@ export async function GET() {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { data, error } = await supabase
@@ -76,11 +79,11 @@ export async function GET() {
       .order("created_at", { ascending: false })
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(data)
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

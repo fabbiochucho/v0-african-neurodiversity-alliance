@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { calmMessage } from "@/lib/calm"
+import { useT } from "@/components/language-provider"
 
 // Account → Telegram. Only rendered when the bot is configured (app/account/page.tsx).
 export function TelegramLink() {
+  const tr = useT()
+  const [openBefore, openAfter] = tr("account.tg.openRest").split("{link}")
   const [linked, setLinked] = useState<number | null>(null)
   const [link, setLink] = useState<{ url: string; minutes: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -22,31 +25,28 @@ export function TelegramLink() {
     try {
       const res = await fetch("/api/telegram/link", { method })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || "Something went wrong")
+      if (!res.ok) throw new Error(data.error || tr("ask.wentWrong"))
       if (method === "POST") setLink(data)
       else {
         setLinked(0)
         setLink(null)
       }
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
     }
   }
 
   return (
     <div className="space-y-3 text-sm">
-      <p>
-        Search ANDA&apos;s reviewed answers and get expert replies in Telegram, which works well on a slow connection.
-        Messages pass through Telegram&apos;s servers, so ANDA only sends answers there, never your plans, records or
-        reports. Please don&apos;t send names or health records.
-      </p>
-      {linked ? <p>Linked to {linked === 1 ? "one chat" : `${linked} chats`}.</p> : null}
+      <p>{tr("account.tg.intro")}</p>
+      {linked ? <p>{linked === 1 ? tr("account.tg.linkedOne") : tr("account.tg.linkedMany", { n: linked })}</p> : null}
       {link && (
         <p role="status">
+          {openBefore}
           <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
-            Open ANDA in Telegram
-          </a>{" "}
-          and press Start. This link works once, for {link.minutes} minutes.
+            {tr("account.tg.open")}
+          </a>
+          {openAfter.replace("{minutes}", String(link.minutes))}
         </p>
       )}
       {error && (
@@ -56,11 +56,11 @@ export function TelegramLink() {
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => call("POST")}>
-          Link Telegram
+          {tr("account.tg.link")}
         </Button>
         {linked ? (
           <Button type="button" variant="outline" onClick={() => call("DELETE")}>
-            Unlink Telegram
+            {tr("account.tg.unlink")}
           </Button>
         ) : null}
       </div>

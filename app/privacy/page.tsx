@@ -59,8 +59,11 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Your country, for local information:</strong> on Ask a question and in the AI companion, our
                   hosting provider tells us which country a visit comes from, so we can show local laws, services and
-                  emergency numbers. We don&apos;t see or keep your IP address and don&apos;t store the country; you can
-                  choose another country or none.
+                  emergency numbers. On a first visit we also use it, with your browser&apos;s language, to show the site
+                  in one of the languages we offer; the language menu changes that at any time and your choice is
+                  remembered in a cookie. If you have an account, we also save that language with it, so the emails we
+                  send you are written in it. We don&apos;t see or keep your IP address and don&apos;t store the country;
+                  you can choose another country or none.
                 </li>
                 <li>
                   <strong>Activity records:</strong> a log of who viewed, changed or exported a person&apos;s records,
@@ -172,7 +175,8 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Telegram:</strong> only if you use ANDA on Telegram. Your questions, the answers and your
                   Telegram chat number pass through Telegram, under Telegram&apos;s own privacy policy. We send reviewed
-                  answers and expert replies there, never plans, records or reports. Unlinking (on Your account, or /stop
+                  answers and expert replies there, never plans, records or reports. We use the language of your
+                  Telegram app to reply in that language; we don&apos;t keep it. Unlinking (on Your account, or /stop
                   in the chat) stops it.
                 </li>
               </ul>

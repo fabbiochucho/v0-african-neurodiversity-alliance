@@ -42,8 +42,16 @@ describe("NeuRafiki handoff import (brief §14, §43)", () => {
   it("the handoff landing and actions exist with the contract paths", () => {
     expect(existsSync("app/welcome/from-neurafiki/page.tsx")).toBe(true)
     const actions = readFileSync("components/neurafiki-actions.tsx", "utf8")
-    for (const label of ["Check in with NeuRafiki", "Review my goals", "What changed?", "Prepare for review", "Update assessment"]) {
-      expect(actions).toContain(label)
+    const labels = {
+      "journey.actions.checkIn": "Check in with NeuRafiki",
+      "journey.actions.goals": "Review my goals",
+      "journey.whatChanged": "What changed?",
+      "journey.actions.review": "Prepare for review",
+      "journey.actions.assessment": "Update assessment",
+    } as const
+    for (const [key, label] of Object.entries(labels)) {
+      expect(actions).toContain(`t("${key}"`)
+      expect(t(key as keyof typeof labels)).toBe(label)
     }
   })
 })
@@ -87,9 +95,11 @@ describe("calm states (brief §55-56)", () => {
 
   it("has calm error, not-found and global-error pages, and the dashboard empty state", () => {
     for (const f of ["app/error.tsx", "app/not-found.tsx", "app/global-error.tsx", "components/empty-state.tsx"]) expect(existsSync(f), f).toBe(true)
-    expect(readFileSync("app/error.tsx", "utf8")).toContain("Your information is still here. Try again.")
+    expect(readFileSync("app/error.tsx", "utf8")).toContain('tr("error.body")')
+    expect(t("error.body")).toBe("Your information is still here. Try again.")
     const dash = readFileSync("app/dashboard/page.tsx", "utf8")
-    for (const s of ['t("dashboard.empty.title")', "Create Support Profile", "Add existing assessment", "Start NeuraFiki Assessment"]) expect(dash).toContain(s)
+    for (const s of ['t("dashboard.empty.title"', 't("dash.empty.profile"', 't("dash.empty.assessment"', 't("dash.empty.neurafiki"']) expect(dash).toContain(s)
+    expect([t("dash.empty.profile"), t("dash.empty.assessment"), t("dash.empty.neurafiki")]).toEqual(["Create Support Profile", "Add existing assessment", "Start NeuraFiki Assessment"])
     expect(t("dashboard.empty.title")).toBe("Your journey starts here.")
   })
 

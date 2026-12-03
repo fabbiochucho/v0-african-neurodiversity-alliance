@@ -5,6 +5,8 @@ import { answeredEmail, MAX_OPEN_QUESTIONS, MAX_QUESTION_CHARS } from "@/lib/rev
 import { sendInviteEmail } from "@/lib/support-team-invite"
 import { appUrl } from "@/lib/app-url"
 import { sendTelegram, telegramConfigured } from "@/lib/telegram"
+import { accountLanguage } from "@/lib/account-language"
+import { t } from "@/lib/i18n"
 
 export type QueueResult = { ok: true; crisis: boolean } | { ok: false; error: string; status: number }
 
@@ -45,10 +47,12 @@ export async function queueExpertQuestion(
  */
 export async function notifyAnswered(question: { user_id: string; channel: string }, reply: string): Promise<void> {
   const db = createServiceClient()
+  // In the language saved on their account: they are not on the site when this arrives.
+  const lang = await accountLanguage(question.user_id)
   try {
     const { data } = await db.auth.admin.getUserById(question.user_id)
     const email = data.user?.email
-    if (email) await sendInviteEmail(email, answeredEmail(`${appUrl()}/ask/mine`))
+    if (email) await sendInviteEmail(email, answeredEmail(`${appUrl()}/ask/mine`, lang))
   } catch {
     console.error("answer email failed")
   }
@@ -56,11 +60,7 @@ export async function notifyAnswered(question: { user_id: string; channel: strin
   const { data: chats } = await db.from("telegram_links").select("chat_id").eq("user_id", question.user_id)
   const text =
     question.channel === "telegram"
-      ? `An ANDA expert replied to your question:
-
-${reply}
-
-General guidance, not a diagnosis.`
-      : "An ANDA expert has replied to the question you sent on the website. Sign in to ANDA to read it (Ask a question → Your questions)."
+      ? `${t("tg.replied", {}, lang)}\n\n${reply}\n\n${t("tg.notDiagnosis", {}, lang)}`
+      : t("tg.repliedOnSite", {}, lang)
   await Promise.all((chats ?? []).map((c) => sendTelegram(c.chat_id, text)))
 }

@@ -5,6 +5,8 @@ import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { getBranding } from "@/lib/branding"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { BrandingForm } from "./branding-form"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 export default async function BrandingSettingsPage() {
   const supabase = await createClient()
@@ -15,19 +17,20 @@ export default async function BrandingSettingsPage() {
 
   const allowed = (await getEntitlement(supabase, user.id)).can("branding")
   const branding = allowed ? await getBranding(supabase, user.id) : null
+  const lang = await getSiteLanguage()
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
         <header>
-          <h1 className="text-4xl font-bold mb-2">Branding</h1>
-          <p className="text-muted-foreground">Your logo, name and colour on generated reports and report emails.</p>
+          <h1 className="text-4xl font-bold mb-2">{t("settings.brand.title", {}, lang)}</h1>
+          <p className="text-muted-foreground">{t("settings.brand.intro", {}, lang)}</p>
         </header>
         {allowed ? (
           <BrandingForm initial={branding} />
         ) : (
-          <UpgradePrompt message="Put your organisation's logo and colour on reports and report emails." requiredTier={FEATURE_MIN_TIER.branding} />
+          <UpgradePrompt message={t("settings.brand.upsell", {}, lang)} requiredTier={FEATURE_MIN_TIER.branding} />
         )}
       </main>
     </div>

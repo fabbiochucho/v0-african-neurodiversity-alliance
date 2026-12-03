@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { CONSENT_VERSION } from "@/lib/companion"
 
 // POST /api/companion/consent { learner_id, action: "granted" | "revoked" }
@@ -11,11 +12,11 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
   if (typeof body.learner_id !== "string" || !["granted", "revoked"].includes(body.action)) {
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+    return NextResponse.json({ error: await te("Invalid request") }, { status: 400 })
   }
 
   const { error } = await supabase.from("ai_learner_consent_events").insert({
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     action: body.action,
     consent_version: CONSENT_VERSION,
   })
-  if (error) return dbErrorResponse(error)
+  if (error) return dbErrorLocalized(error)
 
   return NextResponse.json({ ok: true, action: body.action })
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { loadLanguage, pickLanguage, t } from "@/lib/i18n"
 import { createServiceClient } from "@/lib/supabase/service"
 import { isCronRequest } from "@/lib/cron-auth"
 import { appUrl, DIGEST_FROM, digestHtml, getResend, isDigestEmpty, type DigestContent } from "@/lib/digest"
@@ -11,11 +12,12 @@ const BATCH_SIZE = 100 // Resend batch API limit
 // Weekly (vercel.json). Skips the send entirely when nothing new came in.
 // PostgREST returns at most 1,000 rows per request, so read the list in pages.
 async function allSubscribers(supabase: ReturnType<typeof createServiceClient>) {
-  const all: { email: string; token: string }[] = []
+  const all: { email: string; token: string; language?: string | null }[] = []
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("digest_subscribers")
-      .select("email, token")
+      // "*": the language column arrives with scripts/068; naming it before then would fail the whole query.
+      .select("*")
       .not("confirmed_at", "is", null)
       .order("created_at")
       .range(from, from + 999)
@@ -50,6 +52,8 @@ export async function GET(request: Request) {
   if (isDigestEmpty(content)) return NextResponse.json({ skipped: "nothing new this week" })
 
   const base = appUrl()
+  const langOf = (s: { language?: string | null }) => pickLanguage(s.language)
+  await Promise.all([...new Set(subscribers.data.map(langOf))].map(loadLanguage))
   let sent = 0
   let failedBatches = 0
   for (let i = 0; i < subscribers.data.length; i += BATCH_SIZE) {
@@ -58,8 +62,8 @@ export async function GET(request: Request) {
       return {
         from: DIGEST_FROM,
         to: s.email,
-        subject: "This week in neurodiversity · ANDA",
-        html: digestHtml(content, unsubscribeUrl),
+        subject: t("email.digest.subject", {}, langOf(s)),
+        html: digestHtml(content, unsubscribeUrl, langOf(s)),
         headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       }
     })

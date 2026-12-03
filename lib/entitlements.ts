@@ -6,6 +6,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 import type { SubscriptionTier } from "@/lib/types/iep"
+import type { MessageKey } from "@/lib/i18n/en"
 
 export const TIER_RANK: Record<SubscriptionTier, number> = { free: 0, premium: 1, pro: 2, institutional: 3 }
 
@@ -54,7 +55,7 @@ export const FEATURE_MIN_TIER: Record<Feature, SubscriptionTier> = {
 
 export const FEATURE_LABELS: Record<Feature, string> = {
   screening: "Basic screening: a quick, non-diagnostic check-in for each learner",
-  screening_in_depth: "Full screening: bring in-depth Neu Rafiki assessment results into a learner's record",
+  screening_in_depth: "Full screening: bring in-depth NeuRafiki assessment results into a learner's record",
   reports: "Monthly and quarterly progress reports",
   email_reports: "Email reports to family, teachers and therapists",
   support_team: "Invite caregivers, teachers and therapists to a support team",
@@ -124,6 +125,19 @@ export function tierFeatures(tier: SubscriptionTier): string[] {
     `Up to ${limit} learner profile${limit === 1 ? "" : "s"}`,
     ...BASE_FEATURES,
     ...(Object.keys(FEATURE_MIN_TIER) as Feature[]).filter((f) => tierAllows(tier, f)).map((f) => FEATURE_LABELS[f]),
+  ]
+}
+
+/**
+ * The same list as tierFeatures, as message keys (lib/i18n/messages/account.ts),
+ * so a screen can show it in the site language: t(key, vars, lang).
+ */
+export function tierFeatureKeys(tier: SubscriptionTier): { key: MessageKey; vars?: Record<string, number> }[] {
+  const limit = LEARNER_LIMITS[tier]
+  return [
+    { key: limit === 1 ? "billing.learners.one" : "billing.learners.other", vars: { n: limit } },
+    ...BASE_FEATURES.map((_, i) => ({ key: `billing.base.${i}` as MessageKey })),
+    ...(Object.keys(FEATURE_MIN_TIER) as Feature[]).filter((f) => tierAllows(tier, f)).map((f) => ({ key: `billing.feature.${f}` as const })),
   ]
 }
 

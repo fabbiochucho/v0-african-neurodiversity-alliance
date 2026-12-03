@@ -12,9 +12,10 @@ export default async function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance mb-6">
@@ -167,7 +168,7 @@ export default async function AboutPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">{tr("about.getInvolved")}</h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
@@ -181,7 +182,7 @@ export default async function AboutPage() {
               size="lg"
               variant="outline"
               asChild
-              className="text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary bg-transparent"
+              className="text-lg px-8 py-6 border-loom-foreground text-loom-foreground hover:bg-loom-foreground hover:text-loom bg-transparent"
             >
               <Link href="/donate">{tr("about.supportUs")}</Link>
             </Button>
@@ -189,12 +190,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-background border-t py-12">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} {tr("about.rights")}</p>
-        </div>
-      </footer>
+      </main>
     </div>
   )
 }

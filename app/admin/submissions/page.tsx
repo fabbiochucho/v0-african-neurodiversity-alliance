@@ -130,7 +130,7 @@ export default async function SubmissionsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 max-w-4xl">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 max-w-4xl">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold">Directory suggestions</h1>
           <p className="text-muted-foreground">

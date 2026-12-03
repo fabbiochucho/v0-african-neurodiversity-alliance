@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
+import { getSiteLanguage } from "@/lib/i18n/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { inviteEmail, inviteLink, newInviteToken, sendInviteEmail, hashInviteToken } from "@/lib/support-team-invite"
 import { roleLabel } from "@/lib/support-team"
 import { isPreset, validatePermissions } from "@/lib/team-permissions"
@@ -16,25 +18,25 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
-  if (!isPreset(body.preset)) return NextResponse.json({ error: "Choose a role." }, { status: 400 })
+  if (!isPreset(body.preset)) return NextResponse.json({ error: await te("Choose a role.") }, { status: 400 })
 
   const { data: member } = await supabase.from("support_team_members").select("learner_id").eq("id", params.id).maybeSingle()
-  if (!member) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!member) return NextResponse.json({ error: await te("Not found") }, { status: 404 })
   const { data: learner } = await supabase.from("learner_profiles").select("age, user_id").eq("id", member.learner_id).maybeSingle()
-  if (!learner || learner.user_id !== user.id) return NextResponse.json({ error: "Only the learner's owner can change permissions." }, { status: 403 })
+  if (!learner || learner.user_id !== user.id) return NextResponse.json({ error: await te("Only the learner's owner can change permissions.") }, { status: 403 })
 
   const checked = validatePermissions(body.permissions, { learnerAge: learner.age, callerIsOwner: true })
-  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
+  if (!checked.ok) return NextResponse.json({ error: await te(checked.error) }, { status: 400 })
 
   const { error } = await supabase.rpc("set_member_permissions", {
     member_id: params.id,
     new_role: body.preset,
     new_permissions: checked.permissions,
   })
-  if (error) return dbErrorResponse(error)
+  if (error) return dbErrorLocalized(error)
   await logAudit({ actorId: user.id, ownerId: user.id, learnerId: member.learner_id, action: "change", resource: "team permissions changed" })
   return NextResponse.json({ ok: true, permissions: checked.permissions })
 }
@@ -47,11 +49,11 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const { data, error } = await supabase.from("support_team_members").delete().eq("id", params.id).select("id")
-  if (error) return dbErrorResponse(error)
-  if (!data || data.length === 0) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (error) return dbErrorLocalized(error)
+  if (!data || data.length === 0) return NextResponse.json({ error: await te("Not found") }, { status: 404 })
 
   return NextResponse.json({ ok: true })
 }
@@ -64,7 +66,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
 
@@ -76,7 +78,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       .eq("owner_id", user.id)
       .eq("status", "pending")
       .maybeSingle()
-    if (!invite) return NextResponse.json({ error: "Invite not found" }, { status: 404 })
+    if (!invite) return NextResponse.json({ error: await te("Invite not found") }, { status: 404 })
 
     const { token, hash, expiresAt } = newInviteToken()
     const { error } = await supabase.rpc("refresh_support_team_invite", {
@@ -84,14 +86,15 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       new_token_hash: hash,
       expires_at: expiresAt,
     })
-    if (error) return dbErrorResponse(error)
+    if (error) return dbErrorLocalized(error)
 
     const link = inviteLink(appUrl(new URL(request.url).origin), invite.id, token)
     const { data: profile } = await supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle()
     const inviterName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user.email || "Someone"
+    const lang = await getSiteLanguage()
     const emailSent = await sendInviteEmail(
       invite.invited_email,
-      inviteEmail({ learnerName: invite.learner_name, role: roleLabel(invite.role), inviterName, link }),
+      inviteEmail({ learnerName: invite.learner_name, role: roleLabel(invite.role, lang), inviterName, link, lang }),
     )
     return NextResponse.json({ ok: true, emailSent, link: emailSent ? undefined : link })
   }
@@ -100,7 +103,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     invite_id: params.id,
     token_hash: typeof body.token === "string" ? hashInviteToken(body.token) : null,
   })
-  if (error) return dbErrorResponse(error, 404)
+  if (error) return dbErrorLocalized(error, 404)
 
   return NextResponse.json({ ok: true, learner_id: data })
 }

@@ -5,7 +5,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <DraftTranslationNotice />
-      {children}
+      <main id="main-content">{children}</main>
     </>
   )
 }

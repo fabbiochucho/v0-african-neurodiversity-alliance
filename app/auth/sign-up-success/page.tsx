@@ -7,7 +7,7 @@ import { useT } from "@/components/language-provider"
 export default function SignUpSuccessPage() {
   const tr = useT()
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-background/50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md space-y-8 text-center">
         <div className="flex justify-center">
           <div className="bg-primary/10 rounded-full p-4">

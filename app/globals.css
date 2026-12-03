@@ -108,8 +108,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-source-sans), var(--font-noto-arabic), var(--font-noto-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-noto-arabic), var(--font-noto-ethiopic), ui-serif, Georgia, serif;
   --color-terracotta: var(--terracotta);
   --color-terracotta-foreground: var(--terracotta-foreground);
   --color-brand-teal: var(--brand-teal);
@@ -184,6 +184,33 @@
   .anda-pattern {
     background-image: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-teal) 7%, transparent) 0%, transparent 55%),
       radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--brand-terracotta) 6%, transparent) 0%, transparent 55%);
+  }
+
+  /* Interior page heroes: a sand surface closed by a woven seam in the thread
+     colours (the CSS cousin of components/afro/kente-strip.tsx). */
+  .page-hero {
+    position: relative;
+    background-color: color-mix(in srgb, var(--secondary) 60%, transparent);
+  }
+  .page-hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--thread-teal) 0 40px,
+      var(--thread-gold) 40px 48px,
+      var(--thread-charcoal) 48px 88px,
+      var(--thread-terracotta) 88px 96px,
+      var(--thread-gold) 96px 136px,
+      var(--thread-teal) 136px 144px,
+      var(--thread-terracotta) 144px 184px,
+      var(--thread-indigo) 184px 192px,
+      var(--thread-indigo) 192px 232px,
+      var(--thread-gold) 232px 240px
+    );
   }
 
   /* Bògòlanfini linework, tinted by --texture (or any colour via currentColor
@@ -314,6 +341,7 @@ a { text-underline-offset: 0.2em; }
 /* Calm: no texture, strips quietened to a single soft line of colour. */
 html[data-visual="calm"] .afro-texture { display: none; }
 html[data-visual="calm"] .kente-strip { filter: saturate(0.25) opacity(0.55); }
+html[data-visual="calm"] .page-hero::after { filter: saturate(0.25) opacity(0.55); }
 /* Vibrant: stronger texture. */
 html[data-visual="vibrant"] { --texture: color-mix(in srgb, var(--thread-charcoal) 16%, transparent); }
 html.dark[data-visual="vibrant"] { --texture: color-mix(in srgb, #f3ede4 12%, transparent); }

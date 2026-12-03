@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import { ArrowRight } from "lucide-react"
+import { useT } from "@/components/language-provider"
 
 export interface JourneyStep {
   name: string
@@ -28,6 +29,7 @@ function point(i: number, n: number, r = R) {
 // The thread arc grows from Assess to the chosen step; the card below says
 // what happens there and links to the real tool.
 export function JourneyLoop({ steps }: { steps: JourneyStep[] }) {
+  const tr = useT()
   const [active, setActive] = useState(0)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const n = steps.length
@@ -92,13 +94,13 @@ export function JourneyLoop({ steps }: { steps: JourneyStep[] }) {
                 {step.product}
               </span>
               {" · "}
-              {active === n - 1 ? "then reassess" : `then ${steps[active + 1].name.toLowerCase()}`}
+              {active === n - 1 ? tr("journey.loop.thenReassess") : tr("journey.loop.then", { step: steps[active + 1].name.toLowerCase() })}
             </p>
           </div>
         </div>
 
         {/* the steps, as real buttons placed on the ring */}
-        <div role="radiogroup" aria-label="The support journey" className="absolute inset-0">
+        <div role="radiogroup" aria-label={tr("journey.loop.label")} className="absolute inset-0">
           {steps.map((s, i) => {
             const p = point(i, n)
             const selected = i === active
@@ -145,7 +147,7 @@ export function JourneyLoop({ steps }: { steps: JourneyStep[] }) {
           className="mt-3 inline-flex items-center gap-2 font-semibold underline decoration-2 underline-offset-4"
           style={{ color: step.product === "NeuRafiki" ? "var(--indigo)" : "var(--primary)" }}
         >
-          {step.action} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {step.action} <ArrowRight className="rtl:rotate-180 h-4 w-4" aria-hidden="true" />
         </a>
       </div>
     </div>

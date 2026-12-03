@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { createServiceClient } from "@/lib/supabase/service"
 import { initializeFlutterwavePayment } from "@/lib/payments/flutterwave"
 import { SUBSCRIPTION_TIERS } from "@/lib/constants/iep"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { appUrl as siteUrl } from "@/lib/app-url"
 
 export async function POST(request: Request) {
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { tier } = await request.json()
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
       : null
 
     if (!plan || !plan.price) {
-      return NextResponse.json({ error: "Invalid subscription tier" }, { status: 400 })
+      return NextResponse.json({ error: await te("Invalid subscription tier") }, { status: 400 })
     }
 
     const amount = plan.price
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       .single()
 
     if (subError) {
-      return dbErrorResponse(subError)
+      return dbErrorLocalized(subError)
     }
 
     // payment_transactions has no anon/user insert policy by design — write
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
     })
 
     if (txError) {
-      return dbErrorResponse(txError)
+      return dbErrorLocalized(txError)
     }
 
     const result = await initializeFlutterwavePayment({
@@ -108,6 +109,6 @@ export async function POST(request: Request) {
     )
   } catch (err) {
     console.error(err)
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

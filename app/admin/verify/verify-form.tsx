@@ -62,7 +62,7 @@ export function AdminVerify() {
       {setup && (
         <div className="space-y-3 rounded-lg border p-4">
           <p className="font-medium">Set up 2FA (once)</p>
-          <ol className="list-decimal pl-5 text-sm space-y-1 text-muted-foreground">
+          <ol className="list-decimal ps-5 text-sm space-y-1 text-muted-foreground">
             <li>Open your authenticator app and add an account.</li>
             <li>Scan this code, or type the key below.</li>
             <li>Enter the 6-digit code the app shows.</li>

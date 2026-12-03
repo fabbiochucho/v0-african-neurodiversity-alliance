@@ -39,7 +39,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
         <header className="space-y-2">
           <Link href="/admin" className="text-sm text-primary underline">
             Admin dashboard
@@ -85,7 +85,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full text-sm">
               <caption className="sr-only">Admin actions</caption>
-              <thead className="bg-muted/50 text-left">
+              <thead className="bg-muted/50 text-start">
                 <tr>
                   <th scope="col" className="p-3">When (UTC)</th>
                   <th scope="col" className="p-3">Admin</th>

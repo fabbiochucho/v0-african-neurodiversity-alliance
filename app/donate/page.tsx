@@ -81,35 +81,32 @@ export default function DonatePage() {
       amount: 5,
       name: "Friend",
       description: tr("donate.friendText"),
-      benefits: [tr("donate.newsletter"), tr("donate.communityAccess")],
     },
     {
       amount: 25,
       name: "Supporter",
       description: tr("donate.supporterText"),
-      benefits: [tr("donate.allFriend"), tr("donate.webinars"), tr("donate.recognition")],
       featured: true,
     },
     {
       amount: 100,
       name: "Champion",
       description: tr("donate.championText"),
-      benefits: [tr("donate.allSupporter"), tr("donate.annualReport"), tr("donate.impactUpdates")],
     },
     {
       amount: 500,
       name: "Founder",
       description: tr("donate.founderText"),
-      benefits: [tr("donate.allChampion"), tr("donate.advisory"), tr("donate.customReport")],
     },
   ]
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance mb-6">{tr("donate.title")}</h1>
@@ -212,14 +209,6 @@ export default function DonatePage() {
                   <div className="text-3xl font-bold text-primary mt-4">${tier.amount}</div>
                 </CardHeader>
                 <CardContent className="flex-1">
-                  <ul className="space-y-2 mb-6">
-                    {tier.benefits.map((benefit) => (
-                      <li key={benefit} className="flex items-start gap-2 text-sm">
-                        <Icons.CheckCircle className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                        <span>{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
                   <Button
                     className="w-full"
                     variant={tier.featured ? "default" : "outline"}
@@ -323,11 +312,7 @@ What you have in mind:
       </section>
 
       {/* Footer */}
-      <footer className="bg-background border-t py-12">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} African Neurodiversity Alliance. All rights reserved.</p>
-        </div>
-      </footer>
+      </main>
     </div>
   )
 }

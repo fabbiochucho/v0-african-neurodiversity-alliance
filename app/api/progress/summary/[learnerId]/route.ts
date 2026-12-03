@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { snapshotFromGoals } from "@/lib/journey"
 
 export async function POST(request: Request, props: { params: Promise<{ learnerId: string }> }) {
@@ -13,14 +14,14 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     // Get all goals for learner
     const { data: ieps } = await supabase.from("ieps").select("id").eq("learner_id", params.learnerId)
 
     if (!ieps || ieps.length === 0) {
-      return NextResponse.json({ error: "No IEPs found" }, { status: 404 })
+      return NextResponse.json({ error: await te("No IEPs found") }, { status: 404 })
     }
 
     const iepIds = ieps.map((iep) => iep.id)
@@ -42,7 +43,7 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
 
     const snapshot = snapshotFromGoals(goals ?? [])
     if (!snapshot) {
-      return NextResponse.json({ error: "No check-ins in the last 30 days to snapshot yet." }, { status: 400 })
+      return NextResponse.json({ error: await te("No check-ins in the last 30 days to snapshot yet.") }, { status: 400 })
     }
     const { domainAverages, summaryText } = snapshot
 
@@ -68,12 +69,12 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(summary, { status: 201 })
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }
 
@@ -87,7 +88,7 @@ export async function GET(request: Request, props: { params: Promise<{ learnerId
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { data, error } = await supabase
@@ -98,11 +99,11 @@ export async function GET(request: Request, props: { params: Promise<{ learnerId
       .limit(12)
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(data)
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

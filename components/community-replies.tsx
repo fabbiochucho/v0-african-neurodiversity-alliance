@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Trash2 } from "lucide-react"
-import { useT } from "@/components/language-provider"
+import { useLang, useT } from "@/components/language-provider"
+import { dateLocale } from "@/lib/i18n"
 import { detectCrisis } from "@/lib/companion"
 
 interface Reply {
@@ -35,6 +36,7 @@ export function CommunityReplies({
   const [error, setError] = useState<string | null>(null)
   const [crisisFor, setCrisisFor] = useState<string | null>(null)
   const tr = useT()
+  const lang = useLang()
 
   const load = useCallback(async () => {
     const supabase = createClient()
@@ -104,7 +106,7 @@ export function CommunityReplies({
                   {r.first_name || tr("comm.memberFallback")}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleDateString()}</time>
+                  <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleDateString(dateLocale(lang))}</time>
                   {userId === r.user_id && (
                     <Button size="sm" variant="ghost" aria-label={tr("comm.reply.delete")} onClick={() => remove(r.id)}>
                       <Trash2 className="h-4 w-4" aria-hidden="true" />

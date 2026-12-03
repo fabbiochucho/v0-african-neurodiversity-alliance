@@ -6,8 +6,8 @@
 //    receiving app verifies it with the issuer's public key.
 //
 // 2. Request tokens (2m expiry) — used by this app (Alliance) to pull data
-//    from the sibling Neu Rafiki app on behalf of a linked account (e.g. to
-//    call Neu Rafiki's assessment-results API). Neu Rafiki is the only app
+//    from the sibling NeuRafiki app on behalf of a linked account (e.g. to
+//    call NeuRafiki's assessment-results API). NeuRafiki is the only app
 //    that needs to verify these in this design, so this repo only needs to
 //    mint them, not verify them.
 
@@ -69,11 +69,11 @@ export async function signRequestToken(payload: RequestTokenPayload): Promise<st
 }
 
 // ---- Round 3 cross-app contract ---------------------------------------------
-// Neu Rafiki calls this app's /api/federation/entitlements and
+// NeuRafiki calls this app's /api/federation/entitlements and
 // /api/federation/check-in-summary with a request token it signed with its
 // own private key (same shape as RequestTokenPayload, issuer "neurafiki"):
-//   requesting_user_id    = the Neu Rafiki user
-//   target_remote_user_id = this app's user (from Neu Rafiki's linked_accounts)
+//   requesting_user_id    = the NeuRafiki user
+//   target_remote_user_id = this app's user (from NeuRafiki's linked_accounts)
 //   scope                 = "entitlements" | "check_in_summary"
 export interface SiblingRequestToken {
   requesting_user_id: string

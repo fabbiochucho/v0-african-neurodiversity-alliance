@@ -16,7 +16,7 @@ export const en = {
   "about.cultureText": "Respecting diverse African cultures while promoting neurodiversity awareness.",
   "about.joinCommunity": "Join Community",
   "about.community": "Community",
-  "about.communityText": "Building strong networks of support across all 54 African countries.",
+  "about.communityText": "Building strong networks of support across Africa.",
   "about.team": "Our Team",
   "about.teamText": "Dedicated professionals and neurodivergent advocates working to transform lives across Africa.",
   "about.roleDirector": "Co-founder and Executive Director",
@@ -26,7 +26,6 @@ export const en = {
   "about.getInvolved": "Get Involved",
   "about.getInvolvedText": "Join us in our mission to empower neurodivergent individuals across Africa.",
   "about.supportUs": "Support Us",
-  "about.rights": "African Neurodiversity Alliance. All rights reserved.",
 }
 
 type Draft = Partial<Record<keyof typeof en, string>>
@@ -47,7 +46,7 @@ export const fr: Draft = {
   "about.cultureText": "Respecter la diversité des cultures africaines tout en sensibilisant à la neurodiversité.",
   "about.joinCommunity": "Rejoindre la communauté",
   "about.community": "Communauté",
-  "about.communityText": "Construire des réseaux de soutien solides dans les 54 pays africains.",
+  "about.communityText": "Construire des réseaux de soutien solides à travers l'Afrique.",
   "about.team": "Notre équipe",
   "about.teamText": "Des professionnels engagés et des militants neurodivergents qui œuvrent à transformer des vies dans toute l'Afrique.",
   "about.roleDirector": "Cofondatrice et directrice exécutive",
@@ -57,7 +56,6 @@ export const fr: Draft = {
   "about.getInvolved": "Participer",
   "about.getInvolvedText": "Rejoignez-nous dans notre mission pour donner aux personnes neurodivergentes de toute l'Afrique les moyens d'agir.",
   "about.supportUs": "Nous soutenir",
-  "about.rights": "Alliance africaine pour la neurodiversité. Tous droits réservés.",
 }
 
 export const pt: Draft = {
@@ -76,7 +74,7 @@ export const pt: Draft = {
   "about.cultureText": "Respeitar a diversidade das culturas africanas, promovendo a sensibilização para a neurodiversidade.",
   "about.joinCommunity": "Juntar-se à comunidade",
   "about.community": "Comunidade",
-  "about.communityText": "Construir redes de apoio sólidas nos 54 países africanos.",
+  "about.communityText": "Construir redes de apoio sólidas em toda a África.",
   "about.team": "A nossa equipa",
   "about.teamText": "Profissionais dedicados e ativistas neurodivergentes que trabalham para transformar vidas em toda a África.",
   "about.roleDirector": "Cofundadora e diretora executiva",
@@ -86,5 +84,4 @@ export const pt: Draft = {
   "about.getInvolved": "Participe",
   "about.getInvolvedText": "Junte-se a nós na missão de capacitar as pessoas neurodivergentes em toda a África.",
   "about.supportUs": "Apoie-nos",
-  "about.rights": "Aliança Africana para a Neurodiversidade. Todos os direitos reservados.",
 }

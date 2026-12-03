@@ -2,9 +2,9 @@ import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { fetchNeuRafikiAssessments } from "@/lib/federation/remote"
 
-// Pulls the current user's completed assessment results from Neu Rafiki, on
+// Pulls the current user's completed assessment results from NeuRafiki, on
 // behalf of an active linked_accounts row with the assessment_sync scope.
-// Used by the optional "Import from Neu Rafiki assessment" step in the IEP
+// Used by the optional "Import from NeuRafiki assessment" step in the IEP
 // wizard and by screening. Any failure is returned as a normal JSON error
 // so callers degrade gracefully instead of surfacing a broken feature.
 export async function POST() {

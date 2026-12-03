@@ -4,12 +4,12 @@ import { isFederationEnabled } from "@/lib/federation/config"
 import { bearerToken, verifySiblingRequestToken } from "@/lib/federation/jwt"
 import { validateCheckInSummary } from "@/lib/federation/contract"
 
-// POST /api/federation/check-in-summary -- Neu Rafiki sends a structured
-// summary of a check-in, signed with scope "check_in_summary". Neu Rafiki
+// POST /api/federation/check-in-summary -- NeuRafiki sends a structured
+// summary of a check-in, signed with scope "check_in_summary". NeuRafiki
 // only sends it once the user has consented on its side. Raw assessment
 // responses are never accepted here: only the validated summary shape,
 // whose answers are option values (no free-text notes).
-// Gate: an ACTIVE link plus Neu Rafiki's per-check-in consent (its wording
+// Gate: an ACTIVE link plus NeuRafiki's per-check-in consent (its wording
 // version "check-in-share-1.0"). No specific link scope is required,
 // because existing links only carry assessment_sync.
 // Stored as data kind 'check_in' and shown on the learner's timeline.

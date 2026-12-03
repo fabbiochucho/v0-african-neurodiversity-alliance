@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
 import { FEATURE_OFF_MESSAGE, isEnabled } from "@/lib/features"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { hasActiveConsent } from "@/lib/companion"
 import { aiProvider, extractJson, generate } from "@/lib/ai"
@@ -27,22 +28,22 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const plan = await loadPlan(supabase, params.learnerId, user.id)
-  if (!plan) return NextResponse.json({ error: "Not found" }, { status: 404 })
-  if (!plan.can.manage) return NextResponse.json({ error: "You need manage-plan rights to draft this plan." }, { status: 403 })
+  if (!plan) return NextResponse.json({ error: await te("Not found") }, { status: 404 })
+  if (!plan.can.manage) return NextResponse.json({ error: await te("You need manage-plan rights to draft this plan.") }, { status: 403 })
 
   const body = await request.json().catch(() => ({}))
   let iepId = plan.iep?.id
   if (!iepId) {
-    if (!plan.isOwner) return NextResponse.json({ error: "The learner's owner needs to start the plan first." }, { status: 403 })
+    if (!plan.isOwner) return NextResponse.json({ error: await te("The learner's owner needs to start the plan first.") }, { status: 403 })
     const { data, error } = await supabase
       .from("ieps")
       .insert({ learner_id: plan.learner.id, created_by: user.id, title: `Support plan for ${plan.learner.name}`, status: "draft" })
       .select("id")
       .single()
-    if (error) return dbErrorResponse(error)
+    if (error) return dbErrorLocalized(error)
     iepId = data.id
   }
   if (body.action === "start") return NextResponse.json({ iep_id: iepId })
@@ -52,21 +53,21 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
   if (body.mode === "template") {
     const drafts = draftGoalsFromTemplates((plan.learner.diagnosis_domains as string[]) ?? [], existing)
     if (drafts.length === 0) {
-      return NextResponse.json({ error: "No template goals match the support areas on file. Add goals yourself in Review." }, { status: 400 })
+      return NextResponse.json({ error: await te("No template goals match the support areas on file. Add goals yourself in Review.") }, { status: 400 })
     }
     const { error } = await supabase
       .from("iep_goals")
       .insert(drafts.map((d) => ({ ...d, iep_id: iepId, status: "in_progress", source: "template", approval_status: "draft" })))
-    if (error) return dbErrorResponse(error)
+    if (error) return dbErrorLocalized(error)
     await logAudit({ actorId: user.id, action: "change", resource: "template plan drafts added", learnerId: plan.learner.id })
     return NextResponse.json({ added: drafts.length })
   }
 
   if (body.mode === "ai") {
-    if (!aiProvider()) return NextResponse.json({ error: "AI drafting isn't switched on." }, { status: 503 })
-    if (!(await isEnabled("ai.plan_drafts", { userId: user.id }))) return NextResponse.json({ error: FEATURE_OFF_MESSAGE }, { status: 503 })
+    if (!aiProvider()) return NextResponse.json({ error: await te("AI drafting isn't switched on.") }, { status: 503 })
+    if (!(await isEnabled("ai.plan_drafts", { userId: user.id }))) return NextResponse.json({ error: await te(FEATURE_OFF_MESSAGE) }, { status: 503 })
     if (!(await getEntitlement(supabase, user.id)).can("ai_companion")) {
-      return upgradeRequiredResponse("AI-drafted plans are part of the Pro plan.", FEATURE_MIN_TIER.ai_companion)
+      return upgradeRequiredResponse(await te("AI-drafted plans are part of the Pro plan."), FEATURE_MIN_TIER.ai_companion)
     }
     const { data: events } = await supabase
       .from("ai_learner_consent_events")
@@ -96,12 +97,12 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
       maxTokens: 2048,
     })
     if (!result.ok) {
-      if (result.reason === "refused") return NextResponse.json({ error: "AI couldn't draft this plan. Use templates instead." }, { status: 422 })
-      return NextResponse.json({ error: "AI drafting is unavailable right now. Use templates instead." }, { status: 502 })
+      if (result.reason === "refused") return NextResponse.json({ error: await te("AI couldn't draft this plan. Use templates instead.") }, { status: 422 })
+      return NextResponse.json({ error: await te("AI drafting is unavailable right now. Use templates instead.") }, { status: 502 })
     }
     // Never trust the model's shape: parseAiDraft validates every field.
     const parsed = parseAiDraft(extractJson(result.text))
-    if (!parsed) return NextResponse.json({ error: "AI drafting returned nothing usable. Use templates instead." }, { status: 502 })
+    if (!parsed) return NextResponse.json({ error: await te("AI drafting returned nothing usable. Use templates instead.") }, { status: 502 })
 
     // The AI didn't see the drafts, so drop any goal that repeats one.
     const have = new Set(existing.map((g) => g.trim().toLowerCase()))
@@ -111,17 +112,17 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
       const { error } = await supabase
         .from("iep_goals")
         .insert(parsed.goals.map((g) => ({ ...g, iep_id: iepId, status: "in_progress", source: "ai", approval_status: "draft" })))
-      if (error) return dbErrorResponse(error)
+      if (error) return dbErrorLocalized(error)
     }
     if (parsed.items.length > 0) {
       const { error } = await supabase
         .from("iep_plan_items")
         .insert(parsed.items.map((i) => ({ ...i, iep_id: iepId, source: "ai", status: "draft", created_by: user.id })))
-      if (error) return dbErrorResponse(error)
+      if (error) return dbErrorLocalized(error)
     }
     await logAudit({ actorId: user.id, action: "change", resource: "AI plan drafts added", learnerId: plan.learner.id })
     return NextResponse.json({ added: parsed.goals.length + parsed.items.length })
   }
 
-  return NextResponse.json({ error: "Unknown mode" }, { status: 400 })
+  return NextResponse.json({ error: await te("Unknown mode") }, { status: 400 })
 }

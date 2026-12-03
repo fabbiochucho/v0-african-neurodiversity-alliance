@@ -3,8 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { useT } from "@/components/language-provider"
 
 export function ImportChooser({ assessmentId, learners }: { assessmentId: string | null; learners: { id: string; name: string }[] }) {
+  const tr = useT()
   const [target, setTarget] = useState<string>(learners[0]?.id ?? "new")
   const [newName, setNewName] = useState("")
   const [busy, setBusy] = useState(false)
@@ -31,44 +33,44 @@ export function ImportChooser({ assessmentId, learners }: { assessmentId: string
           return
         }
         setError({
-          text: data?.error || "Something didn't save. Your information is still here. Try again.",
+          text: data?.error || tr("state.saveFailed"),
           upgrade: data?.code === "upgrade_required",
         })
         setBusy(false)
       }}
     >
-      <p>Where should the assessment summary go?</p>
+      <p>{tr("welcome.where")}</p>
       <fieldset className="space-y-2">
-        <legend className="sr-only">Support profile</legend>
+        <legend className="sr-only">{tr("welcome.legend")}</legend>
         {learners.map((l) => (
           <label key={l.id} className="flex items-center gap-2">
             <input type="radio" name="target" checked={target === l.id} onChange={() => setTarget(l.id)} />
-            Add to {l.name}&apos;s support profile
+            {tr("welcome.addTo", { name: l.name })}
           </label>
         ))}
         <label className="flex items-center gap-2">
           <input type="radio" name="target" checked={target === "new"} onChange={() => setTarget("new")} />
-          Start a new support profile
+          {tr("welcome.startNew")}
         </label>
         {target === "new" && (
           <input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Name or nickname (optional)"
+            placeholder={tr("welcome.namePlaceholder")}
             maxLength={100}
             className="w-full px-3 py-2 border rounded-lg bg-background"
           />
         )}
       </fieldset>
       <Button type="submit" disabled={busy}>
-        {busy ? "Importing..." : "Import the summary"}
+        {busy ? tr("welcome.importing") : tr("welcome.import")}
       </Button>
       {error && (
         <p role="alert" className="text-destructive">
           {error.text}{" "}
           {error.upgrade && (
             <Link href="/iep/settings/subscription" className="underline">
-              See ANDA plans
+              {tr("welcome.seePlans")}
             </Link>
           )}
         </p>

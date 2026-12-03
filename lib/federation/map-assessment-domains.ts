@@ -1,24 +1,24 @@
-// Maps Neu Rafiki's GET /api/federation/assessment-results response onto this
+// Maps NeuRafiki's GET /api/federation/assessment-results response onto this
 // app's DiagnosisDomain / GoalDomain unions (see lib/types/iep.ts).
 //
 // The shared federation contract fixes env vars, JWT payload shapes, and the
 // linked_accounts table exactly across both repos, but the JSON body shape of
-// Neu Rafiki's assessment-results response wasn't part of that contract (it's
-// Neu Rafiki-only per Phase 1 scope, so this repo only knows about it as a
-// caller). Verified directly against Neu Rafiki's actual implementation
+// NeuRafiki's assessment-results response wasn't part of that contract (it's
+// NeuRafiki-only per Phase 1 scope, so this repo only knows about it as a
+// caller). Verified directly against NeuRafiki's actual implementation
 // (app/api/federation/assessment-results/route.ts):
 //
 //   { results: [ { profile_ref: { name, age, diagnosis_domains }, domains: [
 //       { domain_name, risk_level, percentage_score, recommendations } ] ,
 //       completed_at, source, source_assessment_id } ] }
 //
-// domain_name values come from Neu Rafiki's assessment_domains.name column
+// domain_name values come from NeuRafiki's assessment_domains.name column
 // (scripts/002_seed_assessment_domains.sql / 005_seed_comprehensive_questions.sql):
 // "Autism Spectrum", "ADHD", "Dyslexia/Learning Differences",
 // "Dyspraxia/Motor Coordination", "Sensory Processing", "Executive Function".
 //
 // This mapper is deliberately defensive: unrecognized domain names are simply
-// skipped rather than causing an error, so a future change to Neu Rafiki's
+// skipped rather than causing an error, so a future change to NeuRafiki's
 // domain names degrades to "that domain wasn't imported" instead of a broken
 // import step.
 
@@ -106,8 +106,8 @@ export interface MappedDomainResult {
 
 // Flattens every consented profile's domain results across the whole
 // response into the subset this app can use, tagging each with the source
-// profile's name (a Neu Rafiki account can hold profiles for multiple family
-// members, and Neu Rafiki only includes profiles with active federation_sync
+// profile's name (a NeuRafiki account can hold profiles for multiple family
+// members, and NeuRafiki only includes profiles with active federation_sync
 // consent — everything returned here is already consent-gated on their side).
 // Domains that don't match a known synonym are silently dropped rather than
 // erroring, so an unrecognized/renamed domain degrades gracefully.
@@ -119,7 +119,7 @@ export function mapRemoteAssessmentResult(
   const mapped: MappedDomainResult[] = []
   for (const profileResult of remote.results) {
     if (!profileResult || !Array.isArray(profileResult.domains)) continue
-    const profileName = profileResult.profile_ref?.name || "Neu Rafiki profile"
+    const profileName = profileResult.profile_ref?.name || "NeuRafiki profile"
     for (const entry of profileResult.domains) {
       if (!entry?.domain_name) continue
       const domain = mapRemoteDomainToDiagnosisDomain(entry.domain_name)

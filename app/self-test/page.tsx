@@ -10,12 +10,14 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { SCREENING_OPTIONS, SCREENING_QUESTIONS } from "@/lib/screening"
+import { screeningLang, screeningText } from "@/lib/i18n/screening-text"
 import { isFederationEnabled, getSiblingAppUrl } from "@/lib/federation/config"
+import { useLang, useT } from "@/components/language-provider"
 import { Brain, ArrowLeft, ArrowRight, CheckCircle, Shield, ExternalLink } from "lucide-react"
 
 // This is a short, non-clinical teaser only. It is NOT a diagnostic
 // instrument and does not classify risk. The real, rigorous multi-domain
-// assessment lives on the sibling Neu Rafiki app; when federation is
+// assessment lives on the sibling NeuRafiki app; when federation is
 // configured (see lib/federation/config.ts) we send people there to take
 // it. Otherwise we point them at this site's own support directory.
 // Same question set as roster screening (lib/screening.ts), first-person wording.
@@ -23,6 +25,10 @@ const questions = SCREENING_QUESTIONS.map((q) => ({ id: q.id, domainLabel: q.dom
 const options = SCREENING_OPTIONS
 
 export default function SelfTestPage() {
+  const tr = useT()
+  const lang = useLang()
+  const sLang = screeningLang(lang)
+  const st = (english: string) => screeningText(english, lang)
   const [view, setView] = useState<"intro" | "quiz" | "done">("intro")
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -55,6 +61,7 @@ export default function SelfTestPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
+        <main id="main-content">
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="max-w-3xl mx-auto">
@@ -62,19 +69,18 @@ export default function SelfTestPage() {
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
               </div>
-              <h1 className="text-3xl font-bold mb-2">Quick Neurodivergence Check-In</h1>
+              <h1 className="text-3xl font-bold mb-2">{tr("selftest.title")}</h1>
               <p className="text-muted-foreground">
-                A {questions.length}-question starting point, culturally adapted for African contexts. It takes about
-                a minute and is not a diagnosis or clinical screening tool.
+                {tr("selftest.intro", { n: questions.length })}
               </p>
               <p className="mt-3 text-sm">
-                Asking about a child aged 12 to 36 months?{" "}
+                {tr("selftest.childPrompt")}{" "}
                 <Link href="/check" className="text-primary underline">
-                  Use the early development check
+                  {tr("check.useEarly")}
                 </Link>
-                . Wondering about yourself as an adult?{" "}
+                . {tr("check.adultPrompt")}{" "}
                 <Link href="/check/adult" className="text-primary underline">
-                  Use the adult self-check
+                  {tr("check.useAdult")}
                 </Link>
                 .
               </p>
@@ -82,19 +88,15 @@ export default function SelfTestPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Before you start</CardTitle>
-                <CardDescription>What this check-in is, and isn&apos;t</CardDescription>
+                <CardTitle>{tr("selftest.beforeStart")}</CardTitle>
+                <CardDescription>{tr("selftest.whatItIs")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
                   <Shield className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />
                   <div className="text-sm text-muted-foreground">
-                    <p className="font-medium mb-1 text-foreground">Not a diagnosis</p>
-                    <p>
-                      This is a brief, informal reflection tool, not a clinical or diagnostic instrument. It doesn&apos;t
-                      score risk levels or tell you whether you or someone you care for is neurodivergent. Only a
-                      qualified professional can do that.
-                    </p>
+                    <p className="font-medium mb-1 text-foreground">{tr("selftest.notDiagnosis")}</p>
+                    <p>{tr("selftest.notDiagnosisText")}</p>
                   </div>
                 </div>
 
@@ -102,18 +104,17 @@ export default function SelfTestPage() {
                   <div className="flex items-start gap-3 p-4 bg-primary/10 border border-primary/30 rounded-lg">
                     <Brain className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div className="text-sm">
-                      <p className="font-medium mb-1 text-foreground">Looking for the full assessment?</p>
+                      <p className="font-medium mb-1 text-foreground">{tr("selftest.fullTitle")}</p>
                       <p className="text-muted-foreground">
-                        This {questions.length}-question check-in is just a quick starting point. For a complete,
-                        in-depth neurodivergence assessment, visit{" "}
+                        {tr("selftest.fullText", { n: questions.length })}{" "}
                         <a
                           href={`${siblingAppUrl}/assessment/start`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-medium text-foreground underline underline-offset-2"
                         >
-                          Neu Rafiki
-                          <ExternalLink className="inline h-3 w-3 ml-0.5 mb-0.5" aria-hidden="true" />
+                          NeuRafiki
+                          <ExternalLink className="inline h-3 w-3 ms-0.5 mb-0.5" aria-hidden="true" />
                         </a>
                         .
                       </p>
@@ -122,13 +123,14 @@ export default function SelfTestPage() {
                 )}
 
                 <Button onClick={startQuiz} size="lg" className="w-full">
-                  Start the check-in
-                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  {tr("selftest.start")}
+                  <ArrowRight className="rtl:rotate-180 ms-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </CardContent>
             </Card>
           </div>
         </div>
+        </main>
       </div>
     )
   }
@@ -140,22 +142,23 @@ export default function SelfTestPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
+        <main id="main-content">
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <Button variant="ghost" onClick={() => setView("intro")}>
-                <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
-                Back
+                <ArrowLeft className="rtl:rotate-180 h-4 w-4 me-2" aria-hidden="true" />
+                {tr("selftest.back")}
               </Button>
-              <Badge variant="secondary">{question.domainLabel}</Badge>
+              <Badge variant="secondary" lang={sLang}>{st(question.domainLabel)}</Badge>
             </div>
 
             <div className="mb-8">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-medium">Progress</span>
+                <span className="text-sm font-medium">{tr("selftest.progress")}</span>
                 <span className="text-sm text-muted-foreground">
-                  {currentQuestion + 1} of {questions.length}
+                  {tr("selftest.count", { n: currentQuestion + 1, total: questions.length })}
                 </span>
               </div>
               <Progress value={progress} className="h-2" />
@@ -164,12 +167,13 @@ export default function SelfTestPage() {
             <Card className="mb-8">
               <CardHeader>
                 <Badge variant="outline" className="mb-2 w-fit">
-                  Question {currentQuestion + 1}
+                  {tr("selftest.question", { n: currentQuestion + 1 })}
                 </Badge>
-                <CardTitle className="text-xl leading-relaxed">{question.text}</CardTitle>
+                <CardTitle className="text-xl leading-relaxed" lang={sLang}>{st(question.text)}</CardTitle>
               </CardHeader>
               <CardContent>
                 <RadioGroup
+                  lang={sLang}
                   value={answers[question.id] || ""}
                   onValueChange={(value) => handleAnswer(question.id, value)}
                   className="space-y-3"
@@ -178,7 +182,7 @@ export default function SelfTestPage() {
                     <div key={option.value} className="flex items-center space-x-2">
                       <RadioGroupItem value={option.value} id={`${question.id}-${option.value}`} />
                       <Label htmlFor={`${question.id}-${option.value}`} className="flex-1 cursor-pointer">
-                        {option.label}
+                        {st(option.label)}
                       </Label>
                     </div>
                   ))}
@@ -192,15 +196,15 @@ export default function SelfTestPage() {
                 onClick={() => setCurrentQuestion((prev) => prev - 1)}
                 disabled={currentQuestion === 0}
               >
-                <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
-                Previous
+                <ArrowLeft className="rtl:rotate-180 me-2 h-4 w-4" aria-hidden="true" />
+                {tr("selftest.previous")}
               </Button>
 
-              <div className="text-sm text-muted-foreground">{Math.round(progress)}% Complete</div>
+              <div className="text-sm text-muted-foreground">{tr("selftest.percent", { n: Math.round(progress) })}</div>
 
               <Button onClick={nextQuestion} disabled={!answers[question.id]}>
-                {currentQuestion === questions.length - 1 ? "Finish" : "Next"}
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                {currentQuestion === questions.length - 1 ? tr("selftest.finish") : tr("selftest.next")}
+                <ArrowRight className="rtl:rotate-180 ms-2 h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
 
@@ -208,16 +212,14 @@ export default function SelfTestPage() {
               <div className="flex items-start gap-3">
                 <Shield className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div className="text-sm text-muted-foreground">
-                  <p className="font-medium mb-1">Privacy & cultural sensitivity</p>
-                  <p>
-                    Your answers stay in this browser tab and aren&apos;t saved or scored. This check-in is culturally
-                    adapted for African contexts and is meant purely as a starting point for reflection.
-                  </p>
+                  <p className="font-medium mb-1">{tr("selftest.privacyTitle")}</p>
+                  <p>{tr("selftest.privacyText")}</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        </main>
       </div>
     )
   }
@@ -226,45 +228,36 @@ export default function SelfTestPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl mx-auto text-center">
           <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="h-8 w-8 text-primary" aria-hidden="true" />
           </div>
-          <h1 className="text-3xl font-bold mb-2">Thanks for taking a moment</h1>
+          <h1 className="text-3xl font-bold mb-2">{tr("selftest.thanks")}</h1>
 
-          <Card className="mt-8 text-left">
+          <Card className="mt-8 text-start">
             <CardContent className="pt-6 space-y-4">
-              <p className="text-muted-foreground">
-                This quick check-in isn&apos;t a diagnosis or a clinical screening tool, and it doesn&apos;t produce a
-                risk score. If some of these questions felt familiar, that can simply be worth exploring further with
-                a proper, in-depth assessment and a qualified professional.
-              </p>
+              <p className="text-muted-foreground">{tr("selftest.doneText")}</p>
 
               {federationEnabled && siblingAppUrl ? (
                 <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg space-y-3">
-                  <p className="font-medium">You might want to explore this further.</p>
-                  <p className="text-sm text-muted-foreground">
-                    Neu Rafiki offers a complete, in-depth neurodivergence assessment that goes far beyond this quick
-                    check-in.
-                  </p>
+                  <p className="font-medium">{tr("selftest.exploreFurther")}</p>
+                  <p className="text-sm text-muted-foreground">{tr("selftest.neuRafikiText")}</p>
                   <Button asChild className="w-full">
                     <a href={`${siblingAppUrl}/assessment/start`} target="_blank" rel="noopener noreferrer">
-                      Take the full assessment on Neu Rafiki
-                      <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                      {tr("selftest.neuRafikiAction")}
+                      <ExternalLink className="ms-2 h-4 w-4" aria-hidden="true" />
                     </a>
                   </Button>
                 </div>
               ) : (
                 <div className="p-4 bg-muted/50 rounded-lg space-y-3">
-                  <p className="font-medium">You might want to explore this further.</p>
-                  <p className="text-sm text-muted-foreground">
-                    A good next step is connecting with a qualified professional or a local support community who can
-                    help you explore what you noticed today.
-                  </p>
+                  <p className="font-medium">{tr("selftest.exploreFurther")}</p>
+                  <p className="text-sm text-muted-foreground">{tr("selftest.supportText")}</p>
                   <Button asChild className="w-full">
-                    <Link href="/directory">Find Support Services</Link>
+                    <Link href="/directory">{tr("selftest.supportAction")}</Link>
                   </Button>
                 </div>
               )}
@@ -273,11 +266,12 @@ export default function SelfTestPage() {
 
           <div className="mt-6">
             <Button variant="outline" onClick={() => setView("intro")}>
-              Retake the check-in
+              {tr("selftest.retake")}
             </Button>
           </div>
         </div>
       </div>
+      </main>
     </div>
   )
 }

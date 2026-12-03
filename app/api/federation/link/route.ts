@@ -7,7 +7,7 @@ import { verifySiblingLinkToken } from "@/lib/federation/jwt"
 const CONSENT_VERSION = "1.0"
 
 // Called from app/connect/page.tsx once the user accepts the consent screen.
-// Verifies the link token Neu Rafiki issued, then creates (or re-activates)
+// Verifies the link token NeuRafiki issued, then creates (or re-activates)
 // the linked_accounts row for the current Alliance user.
 export async function POST(request: Request) {
   if (!isFederationEnabled()) {

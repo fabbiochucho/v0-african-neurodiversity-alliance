@@ -10,13 +10,18 @@ import { Badge } from "@/components/ui/badge"
 import { Icons } from "@/lib/icons"
 import { createClient } from "@/lib/supabase/client"
 import { SUBSCRIPTION_TIERS } from "@/lib/constants/iep"
-import { effectiveTier, type SubscriptionRow } from "@/lib/entitlements"
+import { effectiveTier, tierFeatureKeys, type SubscriptionRow } from "@/lib/entitlements"
 import type { Subscription, SubscriptionTier } from "@/lib/types/iep"
 import { calmMessage } from "@/lib/calm"
+import { useLang, useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
+
 
 type SubscriptionWithPayments = Subscription & SubscriptionRow
 
 function SubscriptionStatusBanner() {
+  const tr = useT()
   const searchParams = useSearchParams()
   const success = searchParams.get("success")
   const error = searchParams.get("error")
@@ -24,7 +29,7 @@ function SubscriptionStatusBanner() {
   if (success === "payment_completed") {
     return (
       <div className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg text-sm text-primary">
-        Payment completed successfully. Your subscription has been updated.
+        {tr("billing.paymentDone")}
       </div>
     )
   }
@@ -43,7 +48,7 @@ function SubscriptionStatusBanner() {
   if (error) {
     return (
       <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive">
-        There was a problem processing your payment ({error.replace(/_/g, " ")}). Please try again.
+        {tr("billing.paymentProblem", { reason: error.replace(/_/g, " ") })}
       </div>
     )
   }
@@ -55,6 +60,9 @@ type PaymentProvider = "flutterwave" | "paystack"
 
 export default function SubscriptionSettingsPage() {
   const router = useRouter()
+  const tr = useT()
+  const lang = useLang()
+  const [footerBefore, footerAfter] = tr("billing.footer").split("{link}")
   const [subscriptions, setSubscriptions] = useState<SubscriptionWithPayments[]>([])
   const [loading, setLoading] = useState(true)
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null)
@@ -105,12 +113,12 @@ export default function SubscriptionSettingsPage() {
       })
       const data = await res.json()
 
-      if (!res.ok) throw new Error(data.error || "Failed to start checkout")
-      if (!data.paymentLink) throw new Error("No payment link returned")
+      if (!res.ok) throw new Error(data.error || tr("billing.startFailed"))
+      if (!data.paymentLink) throw new Error(tr("billing.noLink"))
 
       window.location.href = data.paymentLink
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
       setUpgradingTier(null)
     }
   }
@@ -118,16 +126,17 @@ export default function SubscriptionSettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-4xl mx-auto">
           <div className="mb-10">
             <Link href="/dashboard" className="inline-flex items-center gap-2 text-primary hover:underline mb-4">
-              <Icons.ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
+              <Icons.ArrowLeft className="rtl:rotate-180 h-4 w-4" />
+              {tr("billing.back")}
             </Link>
-            <h1 className="text-4xl font-bold text-balance mb-2">Subscription</h1>
-            <p className="text-muted-foreground">Manage your ANDA NeuroCare plan and billing.</p>
+            <h1 className="text-4xl font-bold text-balance mb-2">{tr("billing.title")}</h1>
+            <p className="text-muted-foreground">{tr("billing.intro")}</p>
           </div>
 
           <Suspense fallback={null}>
@@ -136,11 +145,11 @@ export default function SubscriptionSettingsPage() {
 
           <Card className="mb-10">
             <CardHeader>
-              <CardTitle>Current Plan</CardTitle>
+              <CardTitle>{tr("billing.currentPlan")}</CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
-                <p className="text-muted-foreground">Loading subscription...</p>
+                <p className="text-muted-foreground">{tr("billing.loading")}</p>
               ) : (
                 <div className="flex items-center gap-4">
                   <Badge className="bg-primary/10 text-primary text-base px-3 py-1 capitalize">
@@ -148,7 +157,7 @@ export default function SubscriptionSettingsPage() {
                   </Badge>
                   {subscription?.renewal_date && (
                     <span className="text-sm text-muted-foreground">
-                      Paid until {new Date(subscription.renewal_date).toLocaleDateString()}. It doesn&apos;t renew automatically.
+                      {tr("billing.paidUntil", { date: new Date(subscription.renewal_date).toLocaleDateString(dateLocale(lang)) })}
                     </span>
                   )}
                 </div>
@@ -159,7 +168,7 @@ export default function SubscriptionSettingsPage() {
           {error && <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive">{error}</div>}
 
           <div className="flex items-center gap-3 mb-6">
-            <span className="text-sm text-muted-foreground">Pay with:</span>
+            <span className="text-sm text-muted-foreground">{tr("billing.payWith")}</span>
             <div className="inline-flex rounded-lg border p-1">
               <button
                 type="button"
@@ -193,15 +202,15 @@ export default function SubscriptionSettingsPage() {
                     <CardTitle>{plan.name}</CardTitle>
                     <CardDescription>
                       ${plan.price}
-                      {plan.period ? `/${plan.period}` : ""}
+                      {plan.period ? `/${tr(`billing.period.${plan.period}` as MessageKey)}` : ""}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <ul className="space-y-2 text-sm">
-                      {plan.features.map((feature) => (
-                        <li key={feature} className="flex items-start gap-2">
+                      {tierFeatureKeys(tier).map((feature) => (
+                        <li key={feature.key} className="flex items-start gap-2">
                           <Icons.Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                          <span>{feature}</span>
+                          <span>{tr(feature.key, feature.vars)}</span>
                         </li>
                       ))}
                     </ul>
@@ -211,7 +220,7 @@ export default function SubscriptionSettingsPage() {
                       disabled={isCurrent || tier === "free" || upgradingTier === tier}
                       onClick={() => handleUpgrade(tier)}
                     >
-                      {isCurrent ? "Current Plan" : upgradingTier === tier ? "Redirecting..." : "Choose Plan"}
+                      {isCurrent ? tr("billing.currentPlan") : upgradingTier === tier ? tr("donate.redirecting") : tr("billing.choose")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -220,15 +229,15 @@ export default function SubscriptionSettingsPage() {
           </div>
 
           <p className="mt-6 text-sm text-muted-foreground">
-            Each payment covers one month (Institutional: one year). Nothing renews automatically and your card or
-            mobile-money details are never stored, so to continue you pay again. Refunds: see our{" "}
+            {footerBefore}
             <Link href="/terms" className="underline">
-              terms
+              {tr("billing.footerLink")}
             </Link>
-            .
+            {footerAfter}
           </p>
         </div>
       </div>
+      </main>
     </div>
   )
 }

@@ -118,11 +118,11 @@ describe("buildTimeline", () => {
     expect(events.every((e, i) => i === 0 || events[i - 1].date >= e.date)).toBe(true)
   })
 
-  it("adds an assessment event when goals were imported from Neu Rafiki", () => {
+  it("adds an assessment event when goals were imported from NeuRafiki", () => {
     const data = input([])
-    data.ieps[0].custom_goals = [{ notes: "Imported from Neu Rafiki assessment (ADHD)." }, { notes: "" }]
+    data.ieps[0].custom_goals = [{ notes: "Imported from Neu Rafiki assessment (ADHD)." }, { notes: "Imported from NeuRafiki assessment." }]
     const assessment = buildTimeline(data).find((e) => e.kind === "assessment")
-    expect(assessment?.detail).toBe("1 goal came from a Neu Rafiki assessment.")
+    expect(assessment?.detail).toBe("2 goals came from a NeuRafiki assessment.")
   })
 })
 

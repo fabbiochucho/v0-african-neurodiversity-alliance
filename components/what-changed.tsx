@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { compareSnapshots, SNAPSHOT_WINDOW_DAYS, type JourneySnapshot } from "@/lib/journey"
 import { calmMessage } from "@/lib/calm"
+import { useLang, useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
+import { dateLocale } from "@/lib/i18n"
 
-const DIRECTION_LABEL = { better: "Better", worse: "Lower", same: "About the same", new: "New area", dropped: "No recent check-ins" }
-
-const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
 
 /** Compare two progress snapshots; owners can also save a new one. */
 export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: string; snapshots: JourneySnapshot[]; canSave: boolean }) {
   const router = useRouter()
+  const tr = useT()
+  const lang = useLang()
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang), { year: "numeric", month: "short", day: "numeric" })
   const sorted = [...snapshots].sort((a, b) => a.created_at.localeCompare(b.created_at))
   const [fromId, setFromId] = useState(sorted[sorted.length - 2]?.id ?? "")
   const [toId, setToId] = useState(sorted[sorted.length - 1]?.id ?? "")
@@ -28,10 +31,10 @@ export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: stri
     setError(null)
     try {
       const res = await fetch(`/api/progress/summary/${learnerId}`, { method: "POST" })
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't save a snapshot")
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || tr("journey.snap.saveError"))
       router.refresh()
     } catch (err) {
-      setError(calmMessage(err))
+      setError(calmMessage(err, tr("state.saveFailed")))
     } finally {
       setSaving(false)
     }
@@ -53,41 +56,40 @@ export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: stri
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        A snapshot records the average check-in rating in each area over the previous {SNAPSHOT_WINDOW_DAYS} days. Compare
-        two to see what changed.
+        {tr("journey.snap.intro", { days: SNAPSHOT_WINDOW_DAYS })}
       </p>
 
       {sorted.length < 2 ? (
         <p className="text-sm">
-          {sorted.length === 0 ? "No snapshots yet." : "One snapshot so far."} Save another after more check-ins to compare.
+          {sorted.length === 0 ? tr("journey.snap.none") : tr("journey.snap.one")}
         </p>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
-            {picker("From", fromId, setFromId)}
-            {picker("To", toId, setToId)}
+            {picker(tr("journey.from"), fromId, setFromId)}
+            {picker(tr("journey.to"), toId, setToId)}
           </div>
           {rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Pick two different snapshots.</p>
+            <p className="text-sm text-muted-foreground">{tr("journey.snap.pickTwo")}</p>
           ) : (
             <table className="w-full text-sm">
-              <caption className="sr-only">Average rating per area, out of 5</caption>
+              <caption className="sr-only">{tr("journey.snap.caption")}</caption>
               <thead>
-                <tr className="text-left text-muted-foreground border-b">
-                  <th scope="col" className="py-2 font-medium">Area</th>
-                  <th scope="col" className="py-2 font-medium">Then</th>
-                  <th scope="col" className="py-2 font-medium">Now</th>
-                  <th scope="col" className="py-2 font-medium">What changed</th>
+                <tr className="text-start text-muted-foreground border-b">
+                  <th scope="col" className="py-2 font-medium">{tr("journey.snap.area")}</th>
+                  <th scope="col" className="py-2 font-medium">{tr("journey.snap.then")}</th>
+                  <th scope="col" className="py-2 font-medium">{tr("journey.snap.now")}</th>
+                  <th scope="col" className="py-2 font-medium">{tr("journey.snap.changed")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.domain} className="border-b last:border-0">
-                    <th scope="row" className="py-2 font-medium capitalize text-left">{r.domain}</th>
+                    <th scope="row" className="py-2 font-medium capitalize text-start">{r.domain}</th>
                     <td className="py-2">{r.before?.toFixed(1) ?? "-"}</td>
                     <td className="py-2">{r.after?.toFixed(1) ?? "-"}</td>
                     <td className="py-2">
-                      {DIRECTION_LABEL[r.direction]}
+                      {tr(`journey.snap.${r.direction}` as MessageKey)}
                       {r.change !== null && r.direction !== "same" ? ` (${r.change > 0 ? "+" : ""}${r.change.toFixed(1)})` : ""}
                     </td>
                   </tr>
@@ -100,7 +102,7 @@ export function WhatChanged({ learnerId, snapshots, canSave }: { learnerId: stri
 
       {canSave && (
         <Button variant="outline" size="sm" onClick={save} disabled={saving}>
-          {saving ? "Saving..." : "Save a snapshot now"}
+          {saving ? tr("journey.saving") : tr("journey.snap.save")}
         </Button>
       )}
       {error && (

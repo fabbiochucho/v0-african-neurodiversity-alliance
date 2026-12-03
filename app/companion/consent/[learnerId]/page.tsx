@@ -3,8 +3,12 @@ import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { CONSENT_FIELDS, CONSENT_TEXT, CONSENT_VERSION, hasActiveConsent, NOT_SHARED } from "@/lib/companion"
+import { CONSENT_FIELDS, CONSENT_VERSION, hasActiveConsent } from "@/lib/companion"
+import { aiProvider } from "@/lib/ai"
 import { ConsentButtons } from "./consent-buttons"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
+
 
 export default async function CompanionConsentPage(props: { params: Promise<{ learnerId: string }> }) {
   const params = await props.params;
@@ -32,25 +36,34 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
 
   const active = hasActiveConsent(events ?? [])
   const latest = events?.[0]
+  const lang = await getSiteLanguage()
+  // Same provider the consent wording in lib/companion.ts names.
+  const provider = aiProvider() ?? "cloudflare"
+  const [recipientBefore, recipientAfter] = t("companion.consent.recipientWhen", {}, lang).split("{recipient}")
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-2xl mx-auto space-y-6">
           <Link href="/companion" className="text-primary hover:underline text-sm">
-            Back to Companion
+            {t("companion.consent.back", {}, lang)}
           </Link>
-          <h1 className="text-3xl font-bold text-balance">Share {learner.name}&apos;s goals with AI chat?</h1>
+          <h1 className="text-3xl font-bold text-balance">{t("companion.consent.title", { name: learner.name }, lang)}</h1>
           <p className="text-sm">
-            Status:{" "}
-            <strong>{active ? "Sharing is on" : "Sharing is off"}</strong>
+            {t("companion.consent.status", {}, lang)}{" "}
+            <strong>{active ? t("companion.consent.on", {}, lang) : t("companion.consent.off", {}, lang)}</strong>
             {latest && (
               <span className="text-muted-foreground">
                 {" "}
-                (last {latest.action === "granted" ? "agreed" : "withdrawn"} {new Date(latest.created_at).toLocaleString()}
+                (
+                {t(
+                  latest.action === "granted" ? "companion.consent.lastAgreed" : "companion.consent.lastWithdrawn",
+                  { date: new Date(latest.created_at).toLocaleString(dateLocale(lang)) },
+                  lang,
+                )}
                 {latest.action === "granted" && latest.consent_version !== CONSENT_VERSION
-                  ? ". The wording has changed since then, so please review and agree again"
+                  ? t("companion.consent.wordingChanged", {}, lang)
                   : ""}
                 )
               </span>
@@ -59,31 +72,35 @@ export default async function CompanionConsentPage(props: { params: Promise<{ le
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">What is sent</CardTitle>
+              <CardTitle className="text-lg">{t("companion.consent.whatIsSent", {}, lang)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
-              <ul className="list-disc pl-5 space-y-1">
-                {CONSENT_FIELDS.map((f) => (
-                  <li key={f}>{f}</li>
+              <ul className="list-disc ps-5 space-y-1">
+                {CONSENT_FIELDS.map((f, i) => (
+                  <li key={f}>{t(`companion.consent.sent.${i}` as MessageKey, {}, lang)}</li>
                 ))}
               </ul>
               <p>
-                <strong>Never sent:</strong> {NOT_SHARED.join(", ")}.
+                <strong>{t("companion.consent.neverSent", {}, lang)}</strong> {t("companion.consent.notSharedList", {}, lang)}
               </p>
               <p>
-                <strong>Who receives it:</strong> {CONSENT_TEXT.recipient}, only when you choose this learner in a chat
-                message.
+                <strong>{t("companion.consent.whoReceives", {}, lang)}</strong> {recipientBefore}
+                {t(`companion.consent.recipient.${provider}`, {}, lang)}
+                {recipientAfter}
               </p>
               <p>
-                <strong>Why:</strong> {CONSENT_TEXT.why}
+                <strong>{t("companion.consent.why", {}, lang)}</strong> {t("companion.consent.whyText", {}, lang)}
               </p>
               <p>
-                <strong>Storage:</strong> {CONSENT_TEXT.storage}
+                <strong>{t("companion.consent.storage", {}, lang)}</strong> {t(`companion.consent.storage.${provider}`, {}, lang)}
               </p>
               <p>
-                <strong>Withdrawing:</strong> {CONSENT_TEXT.withdraw}
+                <strong>{t("companion.consent.withdrawing", {}, lang)}</strong> {t("companion.consent.withdrawText", {}, lang)}
               </p>
-              <p className="text-xs text-muted-foreground">Consent wording version {CONSENT_VERSION}. Your choice is recorded with the date and time.</p>
+              <p className="text-xs text-muted-foreground">
+                {t("companion.consent.version", { version: CONSENT_VERSION }, lang)}
+                {lang !== "en" && <> {t("companion.consent.translationNote", {}, lang)}</>}
+              </p>
             </CardContent>
           </Card>
 

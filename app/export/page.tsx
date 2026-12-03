@@ -4,6 +4,8 @@ import { Navigation } from "@/components/navigation"
 import { UpgradePrompt } from "@/components/upgrade-prompt"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { PERSONAL_EXPORT_TABLES } from "@/lib/data-export"
+import { t as translate, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 export default async function ExportPage() {
   const supabase = await createClient()
@@ -15,48 +17,49 @@ export default async function ExportPage() {
   const entitlement = await getEntitlement(supabase, user.id)
   const orgWide = entitlement.can("data_export")
   const csv = entitlement.can("csv_export")
+  const lang = await getSiteLanguage()
+  const tr = (key: MessageKey) => translate(key, {}, lang)
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
+      <main id="main-content" className="container mx-auto px-4 py-12 max-w-2xl space-y-6">
         <header>
-          <h1 className="text-4xl font-bold mb-2">Export your data</h1>
+          <h1 className="text-4xl font-bold mb-2">{tr("export.title")}</h1>
           <p className="text-muted-foreground">
-            Download the learners you created, with their goals, plan items, check-ins, reports and records, and your community posts and replies, as one file, on any
-            plan. Learners shared with you through a support team aren&apos;t included; their owner can export them.
+            {tr("export.intro")} {tr("export.introMore")}
           </p>
         </header>
         <ul className="space-y-2 text-sm">
           <li>
             <a href="/api/export?format=json" className="text-primary hover:underline">
-              Everything (JSON)
+              {tr("export.all")}
             </a>
           </li>
           {csv && PERSONAL_EXPORT_TABLES.map((t) => (
             <li key={t}>
               <a href={`/api/export?format=csv&table=${t}`} className="text-primary hover:underline capitalize">
-                {t.replace(/_/g, " ")} (CSV)
+                {tr(`export.table.${t}`)}
               </a>
             </li>
           ))}
           {orgWide && (
             <li>
               <a href="/api/export?format=csv&table=team" className="text-primary hover:underline">
-                Support teams and staff access (CSV)
+                {tr("export.team")}
               </a>
             </li>
           )}
         </ul>
         {!csv && (
           <UpgradePrompt
-            message="Get ready-made spreadsheets (CSV) of your learners, goals, progress, reports and records."
+            message={tr("export.upsellCsv")}
             requiredTier={FEATURE_MIN_TIER.csv_export}
           />
         )}
         {csv && !orgWide && (
           <UpgradePrompt
-            message="Also export everyone on your support teams (staff, carers and professionals) and what they can access."
+            message={tr("export.upsellOrg")}
             requiredTier={FEATURE_MIN_TIER.data_export}
           />
         )}

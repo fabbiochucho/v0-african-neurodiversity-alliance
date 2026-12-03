@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { EXPORT_COLUMNS, EXPORT_TABLES, PERSONAL_EXPORT_TABLES, toCsv, type ExportTable } from "@/lib/data-export"
 import { logAudit } from "@/lib/audit"
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const entitlement = await getEntitlement(supabase, user.id)
   const orgWide = entitlement.can("data_export")
@@ -32,12 +33,12 @@ export async function GET(request: Request) {
   const table = url.searchParams.get("table") as ExportTable | null
   if (format === "csv" && !entitlement.can("csv_export")) {
     return upgradeRequiredResponse(
-      "Spreadsheet exports are part of the Pro plan. You can download everything as one JSON file on any plan.",
+      await te("Spreadsheet exports are part of the Pro plan. You can download everything as one JSON file on any plan."),
       FEATURE_MIN_TIER.csv_export,
     )
   }
   if (format === "csv" && table === "team" && !orgWide) {
-    return upgradeRequiredResponse("Exporting your support teams is part of the Institutional plan.", FEATURE_MIN_TIER.data_export)
+    return upgradeRequiredResponse(await te("Exporting your support teams is part of the Institutional plan."), FEATURE_MIN_TIER.data_export)
   }
   if (format === "csv" && (!table || !tables.includes(table))) {
     return NextResponse.json({ error: `table must be one of ${tables.join(", ")}` }, { status: 400 })
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
     .from("learner_profiles")
     .select("id, name, age, gender, country, diagnosis_domains, created_at")
     .eq("user_id", user.id)
-  if (error) return dbErrorResponse(error)
+  if (error) return dbErrorLocalized(error)
   const learnerIds = (learners ?? []).map((l) => l.id)
 
   const none = Promise.resolve({ data: [] as never[] })

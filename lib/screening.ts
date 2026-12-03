@@ -7,6 +7,7 @@
 // validity claim: the output simply lists the areas where the observer
 // answered "often", as areas worth looking into, and suggests a
 // professional assessment if there are any.
+import { t } from "@/lib/i18n"
 
 export interface ScreeningQuestion {
   id: string
@@ -79,15 +80,15 @@ export interface ScreeningFlag {
   summary: string
 }
 
-/** Non-diagnostic flag: the areas answered "often" -- nothing more. */
-export function screeningFlag(answers: Record<string, string>): ScreeningFlag {
+/** Non-diagnostic flag: the areas answered "often" -- nothing more. The summary sentence is written in `lang`; area names stay English. */
+export function screeningFlag(answers: Record<string, string>, lang: string = "en"): ScreeningFlag {
   const areas = SCREENING_QUESTIONS.filter((q) => answers[q.id] === "often").map((q) => q.domainLabel)
   return {
     areasToLookInto: areas,
     considerProfessionalAssessment: areas.length > 0,
     summary:
       areas.length > 0
-        ? `Areas to look into: ${areas.join(", ")}. Consider a professional assessment.`
-        : "Nothing was marked as coming up often.",
+        ? t("gen.screening.areas", { areas: areas.join(", ") }, lang)
+        : t("gen.screening.none", {}, lang),
   }
 }

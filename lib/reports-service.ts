@@ -3,6 +3,7 @@
 // Supabase or Resend connection.
 
 import type { IEP, IEPGoal, LearnerProfile, ProgressSummary, Report } from "@/lib/types/iep"
+import { emailText } from "@/lib/email-text"
 
 type IEPWithGoals = IEP & { iep_goals: IEPGoal[] | null }
 
@@ -81,7 +82,9 @@ export interface EmailBranding {
   logoUrl: string | null
 }
 
-export function generateEmailHTML(report: Pick<Report, "content">, branding?: EmailBranding | null): string {
+/** lang: the sender's site language. The report text itself is sent as it was written. */
+export function generateEmailHTML(report: Pick<Report, "content">, branding?: EmailBranding | null, lang: string = "en"): string {
+  const { h, attrs } = emailText(lang)
   const accent = branding?.accentColor && /^#[0-9a-f]{6}$/i.test(branding.accentColor) ? branding.accentColor : null
   const headerBg = accent ?? "linear-gradient(135deg, #2A7A69 0%, #1F5F52 100%)"
   const org = branding?.orgName ? escapeHtml(branding.orgName) : null
@@ -91,7 +94,7 @@ export function generateEmailHTML(report: Pick<Report, "content">, branding?: Em
       : ""
   return `
     <!DOCTYPE html>
-    <html>
+    <html ${attrs}>
     <head>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #2b2420; }
@@ -106,16 +109,16 @@ export function generateEmailHTML(report: Pick<Report, "content">, branding?: Em
         <div class="header">
           ${logo}
           <h1>${org ?? "ANDA NeuroCare"}</h1>
-          <p>Progress Report</p>
+          <p>${h("email.report.heading")}</p>
         </div>
         <div class="content">
-          <p>Dear Recipient,</p>
-          <p>Please find the IEP progress report below${org ? ` from ${org}` : ""}:</p>
+          <p>${h("email.report.dear")}</p>
+          <p>${branding?.orgName ? h("email.report.introFrom", { org: branding.orgName }) : h("email.report.intro")}</p>
           <pre>${escapeHtml(report.content ?? "")}</pre>
-          <p>Best regards,<br>${org ?? "The ANDA Team"}</p>
+          <p>${h("email.report.regards")}<br>${org ?? h("email.report.team")}</p>
         </div>
         <div class="footer">
-          <p>Sent via ANDA NeuroCare, African Neurodiversity Alliance.</p>
+          <p>${h("email.report.footer")}</p>
         </div>
       </div>
     </body>

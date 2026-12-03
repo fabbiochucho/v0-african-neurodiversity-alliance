@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 
 export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -12,7 +13,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { data, error } = await supabase
@@ -22,16 +23,16 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     if (data.created_by !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      return NextResponse.json({ error: await te("Forbidden") }, { status: 403 })
     }
 
     return NextResponse.json(data)
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }
 
@@ -45,7 +46,7 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     // Only these fields may change here; in particular never learner_id or created_by.
@@ -66,12 +67,12 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
       .single()
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json(data)
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }
 
@@ -85,17 +86,17 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     const { error } = await supabase.from("ieps").delete().eq("id", params.id).eq("created_by", user.id)
 
     if (error) {
-      return dbErrorResponse(error)
+      return dbErrorLocalized(error)
     }
 
     return NextResponse.json({ message: "IEP deleted successfully" })
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

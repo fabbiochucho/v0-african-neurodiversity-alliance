@@ -6,12 +6,32 @@ import * as donate from "./messages/donate"
 import * as advocacy from "./messages/advocacy"
 import * as community from "./messages/community"
 import * as directory from "./messages/directory"
+import * as apps from "./messages/apps"
+import * as learning from "./messages/learning"
+import * as research from "./messages/research"
+import * as news from "./messages/news"
+import * as selftest from "./messages/selftest"
+import * as iep from "./messages/iep"
+import * as blog from "./messages/blog"
+import * as ask from "./messages/ask"
+import * as check from "./messages/check"
+import * as planflow from "./messages/planflow"
+import * as iepapp from "./messages/iepapp"
+import * as account from "./messages/account"
+import * as email from "./messages/email"
+import * as screening from "./messages/screening"
+import * as journey from "./messages/journey"
+import * as companion from "./messages/companion"
+import * as misc from "./messages/misc"
+import * as generated from "./messages/generated"
+import * as meta from "./messages/meta"
 
 // French. Draft machine translation (2026-10-21): have a native speaker
 // review it before relying on it. Missing keys fall back to English.
 export const fr: Partial<Record<MessageKey, string>> = {
   "plan.disclaimer":
     "Ce {plan} est un outil de planification et de suivi. Ce n'est pas un document juridique et il ne remplace pas le plan ou la procédure officiels de votre école ou de votre autorité éducative.",
+  "plan.short": "Plan de soutien",
   "plan.fullPlan": "{plan} complet",
   "plan.title": "{plan} de {name}",
   "plan.quarterlyReview": "Bilan trimestriel du {plan}",
@@ -29,7 +49,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "nav.about": "À propos",
   "nav.resources": "Ressources",
   "nav.selfTest": "Outil d'auto-évaluation",
-  "nav.iep": "Générateur de PEI",
+  "nav.iep": "Plans de soutien",
+  "nav.skip": "Aller au contenu principal",
   "nav.findSupport": "Trouver de l'aide",
   "nav.appsTools": "Applis et outils",
   "nav.learning": "Apprendre",
@@ -40,10 +61,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "nav.blog": "Blog",
   "nav.signIn": "Se connecter",
   "nav.ask": "Poser une question",
-  "nav.check": "Repérage des premiers signes",
-  "nav.dashboard": "Tableau de bord",
-  "nav.signOut": "Se déconnecter",
-  "nav.donate": "Faire un don",
+  "nav.check": "Repérage des premiers signes",  "nav.donate": "Faire un don",
   "nav.displaySettings": "Réglages d'affichage et sensoriels",
   "nav.displaySettingsShort": "Réglages d'affichage",
   "nav.openMenu": "Ouvrir le menu",
@@ -120,7 +138,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "home.eco.apps": "Applis et outils",
   "home.eco.appsText": "Technologies d'assistance et applis, notées par la communauté.",
   "home.eco.community": "Communauté",
-  "home.eco.communityText": "Partagez vos expériences et trouvez le soutien de vos pairs dans des espaces modérés.",
+  "home.eco.communityText": "Partagez vos expériences et trouvez le soutien de vos pairs.",
   "home.eco.advocacy": "Plaidoyer",
   "home.eco.advocacyText": "Des ressources pour défendre des écoles et des politiques inclusives.",
 
@@ -165,4 +183,23 @@ export const fr: Partial<Record<MessageKey, string>> = {
   ...advocacy.fr,
   ...community.fr,
   ...directory.fr,
+  ...apps.fr,
+  ...learning.fr,
+  ...research.fr,
+  ...news.fr,
+  ...selftest.fr,
+  ...iep.fr,
+  ...blog.fr,
+  ...ask.fr,
+  ...check.fr,
+  ...planflow.fr,
+  ...iepapp.fr,
+  ...account.fr,
+  ...email.fr,
+  ...screening.fr,
+  ...journey.fr,
+  ...companion.fr,
+  ...misc.fr,
+  ...generated.fr,
+  ...meta.fr,
 }

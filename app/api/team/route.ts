@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
+import { getSiteLanguage } from "@/lib/i18n/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { normaliseInviteEmail, roleLabel } from "@/lib/support-team"
 import { isPreset, PRESET_PERMISSIONS, validatePermissions, type Preset } from "@/lib/team-permissions"
@@ -18,15 +20,15 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
   const email = normaliseInviteEmail(body.email)
   if (!email || !isPreset(body.preset) || typeof body.learner_id !== "string") {
-    return NextResponse.json({ error: "Enter a valid email and role." }, { status: 400 })
+    return NextResponse.json({ error: await te("Enter a valid email and role.") }, { status: 400 })
   }
   if (email === user.email?.toLowerCase()) {
-    return NextResponse.json({ error: "You can't invite yourself." }, { status: 400 })
+    return NextResponse.json({ error: await te("You can't invite yourself.") }, { status: 400 })
   }
 
   const [{ data: learner }, { data: profile }, { data: canInvite }] = await Promise.all([
@@ -34,22 +36,22 @@ export async function POST(request: Request) {
     supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle(),
     supabase.rpc("has_permission", { p_learner_id: body.learner_id, p_perm: "invite" }),
   ])
-  if (!learner) return NextResponse.json({ error: "Learner not found" }, { status: 404 })
+  if (!learner) return NextResponse.json({ error: await te("Learner not found") }, { status: 404 })
   const isOwner = learner.user_id === user.id
   if (!isOwner && canInvite !== true) {
-    return NextResponse.json({ error: "You don't have permission to invite people to this team." }, { status: 403 })
+    return NextResponse.json({ error: await te("You don't have permission to invite people to this team.") }, { status: 403 })
   }
 
   // Support teams follow the owner's plan.
   if (isOwner && !(await getEntitlement(supabase, user.id)).can("support_team")) {
-    return upgradeRequiredResponse("Support teams are part of the Pro plan.", FEATURE_MIN_TIER.support_team)
+    return upgradeRequiredResponse(await te("Support teams are part of the Pro plan."), FEATURE_MIN_TIER.support_team)
   }
 
   const checked = validatePermissions(body.permissions ?? PRESET_PERMISSIONS[body.preset as Preset], {
     learnerAge: learner.age,
     callerIsOwner: isOwner,
   })
-  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
+  if (!checked.ok) return NextResponse.json({ error: await te(checked.error) }, { status: 400 })
 
   const { token, hash, expiresAt } = newInviteToken()
   const { data, error } = await supabase
@@ -68,15 +70,16 @@ export async function POST(request: Request) {
     .single()
 
   if (error) {
-    if (error.code === "23505") return NextResponse.json({ error: "That person is already invited." }, { status: 409 })
-    return dbErrorResponse(error)
+    if (error.code === "23505") return NextResponse.json({ error: await te("That person is already invited.") }, { status: 409 })
+    return dbErrorLocalized(error)
   }
 
   const link = inviteLink(appUrl(new URL(request.url).origin), data.id, token)
   const inviterName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user.email || "Someone"
+  const lang = await getSiteLanguage()
   const emailSent = await sendInviteEmail(
     email,
-    inviteEmail({ learnerName: learner.name, role: roleLabel(body.preset), inviterName, link }),
+    inviteEmail({ learnerName: learner.name, role: roleLabel(body.preset, lang), inviterName, link, lang }),
   )
 
   // Without email, hand the link back once so it can be shared directly

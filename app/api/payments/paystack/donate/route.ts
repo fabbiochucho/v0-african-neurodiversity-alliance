@@ -1,8 +1,9 @@
 import { createServiceClient } from "@/lib/supabase/service"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { initializePaystackPayment } from "@/lib/payments/paystack"
 import { donationSchema, tooManyPendingDonations } from "@/lib/payments/donation"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { appUrl as siteUrl } from "@/lib/app-url"
 
 // POST /api/payments/paystack/donate
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     })
 
     if (txError) {
-      return dbErrorResponse(txError)
+      return dbErrorLocalized(txError)
     }
 
     const result = await initializePaystackPayment({
@@ -57,6 +58,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ transactionRef, paymentLink: result.link }, { status: 201 })
   } catch (err) {
     console.error(err)
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { logAudit } from "@/lib/audit"
 
 // POST /api/plan/approve { iep_id, learner_id, goal_ids, item_ids, reject? }
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
   const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [])
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     p_item_ids: ids(body.item_ids),
     p_reject: body.reject === true,
   })
-  if (error) return dbErrorResponse(error, 403)
+  if (error) return dbErrorLocalized(error, 403)
 
   if (typeof body.learner_id === "string") {
     await logAudit({

@@ -5,34 +5,39 @@ import { describeScope } from "@/lib/federation/config"
 import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ConnectActions } from "./connect-actions"
+import { t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
-function ConnectErrorCard({ message }: { message: string }) {
+function ConnectErrorCard({ message, lang }: { message: string; lang: string }) {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-lg mx-auto">
           <Card>
             <CardHeader>
-              <CardTitle>Can&apos;t connect account</CardTitle>
+              <CardTitle>{t("connect.errorTitle", {}, lang)}</CardTitle>
               <CardDescription>{message}</CardDescription>
             </CardHeader>
           </Card>
         </div>
       </div>
+      </main>
     </div>
   )
 }
 
-// Receives a /connect?token=... redirect from Neu Rafiki when a user there
+// Receives a /connect?token=... redirect from NeuRafiki when a user there
 // clicks "Connect to Alliance". Verifies the token was really signed by Neu
 // Rafiki, then shows a consent screen before creating the linked_accounts row.
 export default async function ConnectPage(props: { searchParams: Promise<{ token?: string }> }) {
   const searchParams = await props.searchParams;
   const token = searchParams.token
+  const lang = await getSiteLanguage()
 
   if (!token) {
-    return <ConnectErrorCard message="Missing connection token. Start the connection from Neu Rafiki's account settings." />
+    return <ConnectErrorCard message={t("connect.missingToken", {}, lang)} lang={lang} />
   }
 
   let payload
@@ -40,7 +45,7 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
     payload = await verifySiblingLinkToken(token)
   } catch {
     return (
-      <ConnectErrorCard message="This connection link is invalid or has expired. Please try connecting again from Neu Rafiki." />
+      <ConnectErrorCard message={t("connect.invalidToken", {}, lang)} lang={lang} />
     )
   }
 
@@ -56,32 +61,37 @@ export default async function ConnectPage(props: { searchParams: Promise<{ token
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-lg mx-auto">
           <Card>
             <CardHeader>
-              <CardTitle>Connect your Neu Rafiki account</CardTitle>
+              <CardTitle>{t("connect.title", {}, lang)}</CardTitle>
               <CardDescription>
-                Connect your Neu Rafiki account ({payload.email}) to your Alliance account?
+                {t("connect.question", { email: payload.email }, lang)}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <p className="text-sm font-medium mb-2">This will allow:</p>
+                <p className="text-sm font-medium mb-2">{t("connect.allows", {}, lang)}</p>
                 <ul className="space-y-2 text-sm text-muted-foreground list-disc list-inside">
-                  {payload.scopes.map((scope) => (
-                    <li key={scope}>{describeScope(scope)}</li>
-                  ))}
+                  {payload.scopes.map((scope) => {
+                    // Falls back to the English description for a scope without a message key.
+                    const key = `connect.scope.${scope}`
+                    const text = t(key as MessageKey, {}, lang)
+                    return <li key={scope}>{text === key ? describeScope(scope) : text}</li>
+                  })}
                 </ul>
               </div>
               <p className="text-xs text-muted-foreground">
-                You can revoke this connection at any time from Settings &gt; Connections.
+                {t("connect.revoke", {}, lang)}
               </p>
               <ConnectActions token={token} />
             </CardContent>
           </Card>
         </div>
       </div>
+      </main>
     </div>
   )
 }

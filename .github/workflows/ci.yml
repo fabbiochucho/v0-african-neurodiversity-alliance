@@ -5,9 +5,8 @@ on:
   push:
     branches: [main]
 
-# NOTE: the signed-in e2e specs run in the e2e-signed-in job below, against a
-# throwaway local Supabase. iep-flow.spec.ts still needs a seeded account and
-# is run locally only.
+# NOTE: the signed-in e2e specs (sign-in, plan builder, community, Arabic pages)
+# run in the e2e-signed-in job below, against a throwaway local Supabase.
 
 jobs:
   build-and-test:
@@ -140,10 +139,13 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 2; done
           PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm exec playwright test tests/e2e/signed-in.spec.ts
 
+      # Always: the Arabic page pictures in e2e-screenshots/ are for people to look at.
       - name: Upload test results
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: e2e-signed-in-results
-          path: test-results/
+          path: |
+            test-results/
+            e2e-screenshots/
           retention-days: 7

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse } from "@/lib/api-error"
+import { dbErrorLocalized } from "@/lib/api-error"
 import { fromRow, parsePreferences, toRow } from "@/lib/preferences"
 
 // GET /api/preferences -- the signed-in user's saved display preferences (or null).
@@ -25,12 +26,12 @@ export async function PUT(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const prefs = parsePreferences(await request.json().catch(() => null))
   const { error } = await supabase
     .from("user_preferences")
     .upsert({ user_id: user.id, ...toRow(prefs), updated_at: new Date().toISOString() })
-  if (error) return dbErrorResponse(error)
+  if (error) return dbErrorLocalized(error)
   return NextResponse.json({ preferences: prefs })
 }

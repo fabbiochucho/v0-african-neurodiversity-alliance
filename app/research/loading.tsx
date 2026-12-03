@@ -5,9 +5,10 @@ export default function ResearchLoading() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section Skeleton */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center space-y-4">
             <Skeleton className="h-6 w-32 mx-auto" />
@@ -90,6 +91,7 @@ export default function ResearchLoading() {
           </div>
         </div>
       </section>
+      </main>
     </div>
   )
 }

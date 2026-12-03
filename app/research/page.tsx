@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Navigation } from "@/components/navigation"
+import { useT } from "@/components/language-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -52,6 +53,7 @@ const emptySubmission = {
 }
 
 export default function ResearchPage() {
+  const tr = useT()
   const [papers, setPapers] = useState<Paper[]>([])
   const [initiatives, setInitiatives] = useState<Initiative[]>([])
   const [loading, setLoading] = useState(true)
@@ -132,20 +134,20 @@ export default function ResearchPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
-              Research & Evidence
+              {tr("research.badge")}
             </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold text-balance mb-6">
-              Advancing <span className="text-primary">Neurodiversity Research</span> in Africa
+              {tr("research.heroBefore")} <span className="text-primary">{tr("research.heroHighlight")}</span> {tr("research.heroAfter")}
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto">
-              Real, published research and active research initiatives on neurodiversity from African institutions
-              and researchers.
+              {tr("research.heroText")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
@@ -158,7 +160,7 @@ export default function ResearchPage() {
                   setSubmitOpen(true)
                 }}
               >
-                Submit Research
+                {tr("research.submitResearch")}
               </Button>
             </div>
           </div>
@@ -169,12 +171,11 @@ export default function ResearchPage() {
       <section className="py-6 border-b">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-pretty">
-            <span className="font-semibold">New open-access papers every day:</span> research by African authors, plus
-            reviews from around the world.
+            <span className="font-semibold">{tr("research.dailyTitle")}</span> {tr("research.dailyText")}
           </p>
           <Button variant="outline" size="sm" asChild>
             <a href="/news#research">
-              See latest research <ExternalLink className="h-4 w-4 ml-2" aria-hidden="true" />
+              {tr("research.seeLatest")} <ExternalLink className="h-4 w-4 ms-2" aria-hidden="true" />
             </a>
           </Button>
         </div>
@@ -186,23 +187,23 @@ export default function ResearchPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="text-center">
               <div className="text-3xl font-bold text-primary">{papers.length}</div>
-              <div className="text-sm text-muted-foreground">Published Studies</div>
+              <div className="text-sm text-muted-foreground">{tr("research.statStudies")}</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-terracotta">
                 {new Set(papers.map((p) => p.journal).filter(Boolean)).size}
               </div>
-              <div className="text-sm text-muted-foreground">Journals Represented</div>
+              <div className="text-sm text-muted-foreground">{tr("research.statJournals")}</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-terracotta">
                 {new Set(papers.flatMap((p) => p.countryFocus.split(",").map((c) => c.trim())).filter(Boolean)).size}
               </div>
-              <div className="text-sm text-muted-foreground">Countries Represented</div>
+              <div className="text-sm text-muted-foreground">{tr("research.statCountries")}</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-primary">{initiatives.length}</div>
-              <div className="text-sm text-muted-foreground">Active Initiatives</div>
+              <div className="text-sm text-muted-foreground">{tr("research.statInitiatives")}</div>
             </div>
           </div>
         </div>
@@ -212,10 +213,10 @@ export default function ResearchPage() {
       <section className="py-8 bg-background border-b">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by title, author, or country..."
-              className="pl-10"
+              placeholder={tr("research.searchPlaceholder")}
+              className="ps-10"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -227,26 +228,26 @@ export default function ResearchPage() {
       <section className="py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold mb-4">Published Research</h2>
+            <h2 className="text-3xl font-bold mb-4">{tr("research.published")}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Real, verifiable papers on neurodiversity in African contexts
+              {tr("research.publishedText")}
             </p>
           </div>
 
           {failed === "load" ? (
             <p role="alert" className="text-center text-destructive">
-              {t("state.loadFailed")}{" "}
+              {tr("state.loadFailed")}{" "}
               <button type="button" className="underline" onClick={() => window.location.reload()}>
-                {t("state.tryAgain")}
+                {tr("state.tryAgain")}
               </button>
             </p>
           ) : loading ? (
-            <p className="text-center text-muted-foreground">Loading...</p>
+            <p className="text-center text-muted-foreground">{tr("research.loading")}</p>
           ) : filteredPapers.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <BookOpen className="h-10 w-10 mx-auto mb-4 opacity-50" />
-              <p className="font-medium mb-1">No published research found</p>
-              <p className="text-sm">Be the first to submit a study for this research library.</p>
+              <p className="font-medium mb-1">{tr("research.noneFound")}</p>
+              <p className="text-sm">{tr("research.noneFoundText")}</p>
             </div>
           ) : (
             <div className="space-y-6">
@@ -257,12 +258,12 @@ export default function ResearchPage() {
                       <div className="flex items-start justify-between flex-wrap gap-2">
                         <div className="flex gap-2 flex-wrap">
                           {paper.countryFocus && <Badge variant="outline">{paper.countryFocus}</Badge>}
-                          {paper.verified && <Badge variant="secondary">Verified</Badge>}
+                          {paper.verified && <Badge variant="secondary">{tr("dir.verified")}</Badge>}
                         </div>
                         {paper.year && <div className="text-sm text-muted-foreground">{paper.year}</div>}
                       </div>
 
-                      <div>
+                      <div lang="en">
                         <h3 className="text-xl font-semibold group-hover:text-primary transition-colors mb-2">
                           {paper.title}
                         </h3>
@@ -275,11 +276,11 @@ export default function ResearchPage() {
                         <Button size="sm" disabled={!paper.url} asChild={Boolean(paper.url)}>
                           {paper.url ? (
                             <a href={paper.url} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                              View Paper
+                              <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
+                              {tr("research.viewPaper")}
                             </a>
                           ) : (
-                            <span>View Paper</span>
+                            <span>{tr("research.viewPaper")}</span>
                           )}
                         </Button>
                       </div>
@@ -296,16 +297,16 @@ export default function ResearchPage() {
       <section className="py-12 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold mb-4">Active Research Initiatives</h2>
+            <h2 className="text-3xl font-bold mb-4">{tr("research.initiatives")}</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Real, currently-active research centers and consortia relevant to neurodiversity in Africa
+              {tr("research.initiativesText")}
             </p>
           </div>
 
           {loading ? null : initiatives.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <FlaskConical className="h-10 w-10 mx-auto mb-4 opacity-50" />
-              <p className="font-medium mb-1">No initiatives listed yet</p>
+              <p className="font-medium mb-1">{tr("research.noInitiatives")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -316,23 +317,23 @@ export default function ResearchPage() {
                       <FlaskConical className="h-5 w-5 text-primary" />
                       {init.verified && (
                         <Badge variant="secondary" className="text-xs">
-                          Verified
+                          {tr("dir.verified")}
                         </Badge>
                       )}
                     </div>
-                    <CardTitle>{init.name}</CardTitle>
-                    {init.institution && <CardDescription>{init.institution}</CardDescription>}
+                    <CardTitle lang="en">{init.name}</CardTitle>
+                    {init.institution && <CardDescription lang="en">{init.institution}</CardDescription>}
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">{init.description}</p>
+                    <p lang="en" className="text-sm text-muted-foreground mb-4">{init.description}</p>
                     <Button size="sm" variant="outline" disabled={!init.url} asChild={Boolean(init.url)}>
                       {init.url ? (
                         <a href={init.url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                          Visit Site
+                          <ExternalLink className="h-4 w-4 me-2" aria-hidden="true" />
+                          {tr("research.visitSite")}
                         </a>
                       ) : (
-                        <span>Visit Site</span>
+                        <span>{tr("research.visitSite")}</span>
                       )}
                     </Button>
                   </CardContent>
@@ -344,13 +345,13 @@ export default function ResearchPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">
-            Contribute to Neurodiversity Research in Africa
+            {tr("research.ctaTitle")}
           </h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
-            Know a real, published study or active research initiative we&apos;re missing? Submit it for review.
+            {tr("research.ctaText")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
@@ -363,7 +364,7 @@ export default function ResearchPage() {
                 setSubmitOpen(true)
               }}
             >
-              Submit Research
+              {tr("research.submitResearch")}
             </Button>
           </div>
         </div>
@@ -375,24 +376,24 @@ export default function ResearchPage() {
           {submitDone ? (
             <>
               <DialogHeader>
-                <DialogTitle>Thank you!</DialogTitle>
+                <DialogTitle>{tr("dir.thanks")}</DialogTitle>
                 <DialogDescription>
-                  Your submission has been received and will be reviewed before being added to the library.
+                  {tr("research.thanksText")}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button onClick={() => setSubmitOpen(false)}>Close</Button>
+                <Button onClick={() => setSubmitOpen(false)}>{tr("dir.close")}</Button>
               </DialogFooter>
             </>
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle>Submit Research</DialogTitle>
-                <DialogDescription>Submissions are reviewed before being published.</DialogDescription>
+                <DialogTitle>{tr("research.submitResearch")}</DialogTitle>
+                <DialogDescription>{tr("research.reviewedNote")}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="rp-title">Title *</Label>
+                  <Label htmlFor="rp-title">{tr("research.titleRequired")}</Label>
                   <Input
                     id="rp-title"
                     value={submission.title}
@@ -400,7 +401,7 @@ export default function ResearchPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rp-authors">Authors</Label>
+                  <Label htmlFor="rp-authors">{tr("research.authors")}</Label>
                   <Input
                     id="rp-authors"
                     value={submission.authors}
@@ -409,7 +410,7 @@ export default function ResearchPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="rp-journal">Journal / Publisher</Label>
+                    <Label htmlFor="rp-journal">{tr("research.journal")}</Label>
                     <Input
                       id="rp-journal"
                       value={submission.journal}
@@ -417,7 +418,7 @@ export default function ResearchPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="rp-year">Year</Label>
+                    <Label htmlFor="rp-year">{tr("research.year")}</Label>
                     <Input
                       id="rp-year"
                       type="number"
@@ -427,7 +428,7 @@ export default function ResearchPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rp-summary">Summary</Label>
+                  <Label htmlFor="rp-summary">{tr("research.summary")}</Label>
                   <Textarea
                     id="rp-summary"
                     value={submission.summary}
@@ -435,7 +436,7 @@ export default function ResearchPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rp-url">DOI or URL</Label>
+                  <Label htmlFor="rp-url">{tr("research.doiOrUrl")}</Label>
                   <Input
                     id="rp-url"
                     value={submission.url}
@@ -443,7 +444,7 @@ export default function ResearchPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="rp-email">Your email (optional)</Label>
+                  <Label htmlFor="rp-email">{tr("research.yourEmail")}</Label>
                   <Input
                     id="rp-email"
                     value={submission.submittedByEmail}
@@ -453,7 +454,7 @@ export default function ResearchPage() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
-                  Cancel
+                  {tr("dir.cancel")}
                 </Button>
                 {failed === "save" && (
                   <p role="alert" className="w-full text-sm text-destructive">
@@ -461,13 +462,14 @@ export default function ResearchPage() {
                   </p>
                 )}
                 <Button onClick={handleSubmit} disabled={submitting || !submission.title.trim()}>
-                  {submitting ? "Submitting..." : "Submit"}
+                  {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>
               </DialogFooter>
             </>
           )}
         </DialogContent>
       </Dialog>
+      </main>
     </div>
   )
 }

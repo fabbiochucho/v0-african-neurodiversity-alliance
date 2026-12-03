@@ -18,8 +18,8 @@ export async function getOwnPrivateKey() {
   return importPKCS8(unescapePem(raw), "EdDSA")
 }
 
-// The sibling Neu Rafiki app's Ed25519 public key. Used to verify tokens
-// issued by Neu Rafiki (e.g. a link token embedded in a /connect?token=...
+// The sibling NeuRafiki app's Ed25519 public key. Used to verify tokens
+// issued by NeuRafiki (e.g. a link token embedded in a /connect?token=...
 // redirect into this app).
 export async function getSiblingPublicKey() {
   const raw = process.env.FEDERATION_NEURAFIKI_PUBLIC_KEY

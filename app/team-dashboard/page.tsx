@@ -7,8 +7,10 @@ import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { loadJourneys } from "@/lib/journey-data"
 import { allGoals, summarisePerson } from "@/lib/journey"
 import type { LearnerProfile } from "@/lib/types/iep"
-import type { SupportTeamMember } from "@/lib/support-team"
+import { roleLabel, type SupportTeamMember } from "@/lib/support-team"
 import { StaffActions } from "./staff-actions"
+import { t } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
 // Multi-user dashboard: everyone you support and everyone on their support
 // teams (built on the F.7 support-team model), with progress at a glance.
@@ -19,15 +21,16 @@ export default async function TeamDashboardPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect("/auth/login?redirectTo=/team-dashboard")
 
+  const lang = await getSiteLanguage()
   const entitlement = await getEntitlement(supabase, user.id)
   if (!entitlement.can("team_dashboard")) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
-          <h1 className="text-4xl font-bold">Team dashboard</h1>
+        <main id="main-content" className="container mx-auto px-4 py-12 max-w-3xl space-y-6">
+          <h1 className="text-4xl font-bold">{t("teamdash.title", {}, lang)}</h1>
           <UpgradePrompt
-            message="See all your learners and their support-team staff in one place, with progress at a glance."
+            message={t("teamdash.upsell", {}, lang)}
             requiredTier={FEATURE_MIN_TIER.team_dashboard}
           />
         </main>
@@ -72,42 +75,43 @@ export default async function TeamDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-6xl mx-auto space-y-10">
           <header>
-            <h1 className="text-4xl font-bold text-balance mb-2">Team dashboard</h1>
+            <h1 className="text-4xl font-bold text-balance mb-2">{t("teamdash.title", {}, lang)}</h1>
             <p className="text-muted-foreground">
-              {people.length} learner{people.length === 1 ? "" : "s"} · {staff.length + 1} staff including you
+              {t(people.length === 1 ? "teamdash.learnersOne" : "teamdash.learnersMany", { n: people.length }, lang)} ·{" "}
+              {t("teamdash.staffCount", { n: staff.length + 1 }, lang)}
             </p>
           </header>
 
           <section aria-labelledby="learners-heading" className="space-y-3">
             <h2 id="learners-heading" className="text-2xl font-semibold">
-              Learners
+              {t("teamdash.learners", {}, lang)}
             </h2>
             {people.length === 0 ? (
-              <p className="text-muted-foreground">No learners yet.</p>
+              <p className="text-muted-foreground">{t("teamdash.noLearners", {}, lang)}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-muted-foreground border-b">
-                      <th scope="col" className="py-2 pr-4 font-medium">Learner</th>
-                      <th scope="col" className="py-2 pr-4 font-medium">How they&apos;re doing</th>
-                      <th scope="col" className="py-2 pr-4 font-medium">Last check-in</th>
-                      <th scope="col" className="py-2 font-medium">Team</th>
+                    <tr className="text-start text-muted-foreground border-b">
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.learner", {}, lang)}</th>
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.doing", {}, lang)}</th>
+                      <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.lastCheckIn", {}, lang)}</th>
+                      <th scope="col" className="py-2 font-medium">{t("teamdash.col.team", {}, lang)}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {people.map((p) => (
                       <tr key={p.learner.id} className="border-b last:border-0 align-top">
-                        <th scope="row" className="py-2 pr-4 text-left font-medium">
+                        <th scope="row" className="py-2 pe-4 text-start font-medium">
                           <Link href={`/journey/${p.learner.id}`} className="text-primary hover:underline">
                             {p.learner.name}
                           </Link>
                         </th>
-                        <td className="py-2 pr-4">{summarisePerson(p.input).headline}</td>
-                        <td className="py-2 pr-4">{lastCheckIn(p) ?? "None yet"}</td>
+                        <td className="py-2 pe-4">{summarisePerson(p.input, { lang }).headline}</td>
+                        <td className="py-2 pe-4">{lastCheckIn(p) ?? t("teamdash.noneYet", {}, lang)}</td>
                         <td className="py-2">{team.filter((m) => m.learner_id === p.learner.id && m.status === "active").length}</td>
                       </tr>
                     ))}
@@ -119,42 +123,42 @@ export default async function TeamDashboardPage() {
 
           <section aria-labelledby="staff-heading" className="space-y-3">
             <h2 id="staff-heading" className="text-2xl font-semibold">
-              Staff
+              {t("teamdash.staff", {}, lang)}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Invite new staff from a learner&apos;s journey page. Check-in counts cover the last 30 days.
+              {t("teamdash.staffIntro", {}, lang)}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-muted-foreground border-b">
-                    <th scope="col" className="py-2 pr-4 font-medium">Person</th>
-                    <th scope="col" className="py-2 pr-4 font-medium">Learners and roles</th>
-                    <th scope="col" className="py-2 pr-4 font-medium">Check-ins</th>
-                    <th scope="col" className="py-2 font-medium">Manage</th>
+                  <tr className="text-start text-muted-foreground border-b">
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.person", {}, lang)}</th>
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.roles", {}, lang)}</th>
+                    <th scope="col" className="py-2 pe-4 font-medium">{t("teamdash.col.checkIns", {}, lang)}</th>
+                    <th scope="col" className="py-2 font-medium">{t("teamdash.col.manage", {}, lang)}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b">
-                    <th scope="row" className="py-2 pr-4 text-left font-medium">You ({user.email})</th>
-                    <td className="py-2 pr-4">Owner of all</td>
-                    <td className="py-2 pr-4">{checkInsBy(user.id)}</td>
+                    <th scope="row" className="py-2 pe-4 text-start font-medium">{t("teamdash.you", { email: user.email ?? "" }, lang)}</th>
+                    <td className="py-2 pe-4">{t("teamdash.ownerOfAll", {}, lang)}</td>
+                    <td className="py-2 pe-4">{checkInsBy(user.id)}</td>
                     <td className="py-2" />
                   </tr>
                   {staff.map((s) => (
                     <tr key={s.email} className="border-b last:border-0 align-top">
-                      <th scope="row" className="py-2 pr-4 text-left font-medium">{s.email}</th>
-                      <td className="py-2 pr-4">
+                      <th scope="row" className="py-2 pe-4 text-start font-medium">{s.email}</th>
+                      <td className="py-2 pe-4">
                         <ul>
                           {s.memberships.map((m) => (
                             <li key={m.id}>
-                              {m.learner_name} · <span className="capitalize">{m.role}</span>
-                              {m.status === "pending" && <span className="text-muted-foreground"> · invited</span>}
+                              {m.learner_name} · {roleLabel(m.role, lang)}
+                              {m.status === "pending" && <span className="text-muted-foreground"> · {t("teamdash.invited", {}, lang)}</span>}
                             </li>
                           ))}
                         </ul>
                       </td>
-                      <td className="py-2 pr-4">{checkInsBy(s.memberships.find((m) => m.member_user_id)?.member_user_id ?? null)}</td>
+                      <td className="py-2 pe-4">{checkInsBy(s.memberships.find((m) => m.member_user_id)?.member_user_id ?? null)}</td>
                       <td className="py-2">
                         <StaffActions memberships={s.memberships} />
                       </td>

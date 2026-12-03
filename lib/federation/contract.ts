@@ -1,4 +1,4 @@
-// ANDA's half of the round-3 cross-app contract with Neu Rafiki. Pure
+// ANDA's half of the round-3 cross-app contract with NeuRafiki. Pure
 // functions only (shapes, validation, deep links) so every rule is tested;
 // the network/DB parts live in lib/federation/remote.ts and the routes.
 //
@@ -34,7 +34,7 @@ export function andaEntitlementsPayload(tier: SubscriptionTier): AndaEntitlement
   }
 }
 
-/** Validates Neu Rafiki's response; null if it doesn't match the contract. */
+/** Validates NeuRafiki's response; null if it doesn't match the contract. */
 export function parseNeuRafikiEntitlements(raw: unknown): NeuRafikiEntitlements | null {
   if (!raw || typeof raw !== "object") return null
   const r = raw as Record<string, unknown>
@@ -105,7 +105,7 @@ export function validateCheckInSummary(raw: unknown): { ok: true; value: CheckIn
   }
 }
 
-// ---- Deep links into Neu Rafiki ---------------------------------------------
+// ---- Deep links into NeuRafiki ---------------------------------------------
 
 /** The federated learner ref is this app's learner id: opaque, no personal data. */
 export function neuRafikiLinks(baseUrl: string) {

@@ -12,6 +12,9 @@ ANDA is designed to support applicable data-protection requirements. This docume
 | Uploaded assessment documents | Supabase Storage `learner-files` (private) | owner-only; served through 60-second signed URLs |
 | Questions for an expert and replies | `expert_questions` (scripts/061) | the asker reads their own (RLS); staff with `answers.write` reply; deleted with the account |
 | Linked Telegram chats, link codes | `telegram_links`, `telegram_link_codes` (scripts/062, service role only) | chat id + account; codes hashed, 15 minutes; the last question typed is held until it is sent to an expert, replaced, or cleared by the daily job (at most about a day); all deleted with the account or on unlink |
+| Telegram app language | `language_code` on a Telegram message | read on each message to reply in that language (the bot's own sentences and the crisis message); nothing stored |
+| Account language | `profiles.language`, `digest_subscribers.language` (scripts/068): the site language in use when signed in or when subscribing | the welcome, check-in reminder and weekly digest emails are written in it; a language code only |
+| First-visit language | Vercel's `x-vercel-ip-country` header and the browser's `Accept-Language` | used to pick one of the site's languages for that page view; the picker's `anda-lang` cookie overrides it; nothing stored |
 | Country for local context | Vercel's `x-vercel-ip-country` request header, or `?country=` | used for that page view only; ANDA never reads the IP or stores the country |
 | Reviewed answers | `reviewed_answers` (scripts/061) | public once approved; contain no personal data |
 | Logos | Supabase Storage `branding` (public read) | contains no personal data |

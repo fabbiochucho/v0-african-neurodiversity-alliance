@@ -1,4 +1,4 @@
-// Turns Neu Rafiki's assessment results into a consented summary stored in
+// Turns NeuRafiki's assessment results into a consented summary stored in
 // ANDA as data kind 'assessment' (brief §14, §43). Only domain-level
 // results cross over -- never raw responses.
 import { mapRemoteAssessmentResult, type RemoteAssessmentResultsResponse } from "@/lib/federation/map-assessment-domains"
@@ -12,7 +12,7 @@ export interface AssessmentSummary {
   summary: string
 }
 
-/** One summary per Neu Rafiki profile; optionally only the given assessment. */
+/** One summary per NeuRafiki profile; optionally only the given assessment. */
 export function summariseAssessments(raw: unknown, onlyAssessmentId?: string | null): AssessmentSummary[] {
   const data = raw as RemoteAssessmentResultsResponse
   if (!data || !Array.isArray(data.results)) return []

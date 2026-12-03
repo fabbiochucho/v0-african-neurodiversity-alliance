@@ -89,7 +89,7 @@ export default async function ViewAsPage({
               <CardHeader>
                 <CardTitle className="text-lg">
                   {l.name}
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
+                  <span className="ms-2 text-sm font-normal text-muted-foreground">
                     {[l.age != null && `${l.age} years`, l.country].filter(Boolean).join(" · ")}
                   </span>
                 </CardTitle>
@@ -99,7 +99,7 @@ export default async function ViewAsPage({
                 {plans.map((p) => (
                   <div key={p.id}>
                     <p className="font-medium">{p.title} ({p.status})</p>
-                    <ul className="list-disc pl-6">
+                    <ul className="list-disc ps-6">
                       {(goals ?? []).filter((g) => g.iep_id === p.id).map((g) => (
                         <li key={g.id}>
                           {g.goal_text} <span className="text-muted-foreground">· {g.status} · {g.approval_status} · last check-in {lastLog.get(g.id) ?? "none"}</span>

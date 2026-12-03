@@ -175,7 +175,7 @@ export default function GuidelinesPage() {
     <div className="min-h-screen bg-background">
       <Navigation />
       <EnglishOnlyNote />
-      <main lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="mx-auto max-w-3xl">
           <h1 className="text-4xl sm:text-5xl font-semibold text-balance">Community guidelines</h1>
           <p className="mt-3 text-sm text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
@@ -217,7 +217,7 @@ export default function GuidelinesPage() {
                   {s.title}
                 </h2>
                 <p className="mt-1 text-muted-foreground">{s.description}</p>
-                <ul className="mt-4 space-y-2.5 list-disc pl-5 marker:text-muted-foreground">
+                <ul className="mt-4 space-y-2.5 list-disc ps-5 marker:text-muted-foreground">
                   {s.rules.map((r) => (
                     <li key={r} className="text-pretty break-words">
                       {r}
@@ -241,7 +241,7 @@ export default function GuidelinesPage() {
                       +
                     </span>
                   </summary>
-                  <ul className="mt-3 space-y-2 list-disc pl-5 text-pretty">
+                  <ul className="mt-3 space-y-2 list-disc ps-5 text-pretty">
                     {r.rules.map((x) => (
                       <li key={x}>{x}</li>
                     ))}

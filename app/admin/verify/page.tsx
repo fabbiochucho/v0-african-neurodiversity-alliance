@@ -14,7 +14,7 @@ export default async function AdminVerifyPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto max-w-md px-4 py-16 space-y-6">
+      <main id="main-content" lang="en" className="container mx-auto max-w-md px-4 py-16 space-y-6">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold">Admin sign-in</h1>
           <p className="text-muted-foreground">

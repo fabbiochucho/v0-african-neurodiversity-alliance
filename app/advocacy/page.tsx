@@ -133,9 +133,10 @@ export default async function AdvocacyPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
@@ -372,7 +373,7 @@ export default async function AdvocacyPage() {
                               </h3>
                               <p className="text-muted-foreground mt-1">{story.description}</p>
                             </div>
-                            <div className="text-right text-sm text-muted-foreground">
+                            <div className="text-end text-sm text-muted-foreground">
                               <div>{story.date}</div>
                               <div>{story.country}</div>
                             </div>
@@ -437,11 +438,11 @@ export default async function AdvocacyPage() {
                         </div>
                         <div className="flex gap-2">
                           <Button size="sm" variant="outline">
-                            <ExternalLink className="h-4 w-4 mr-2" />
+                            <ExternalLink className="h-4 w-4 me-2" />
                             Preview
                           </Button>
                           <Button size="sm">
-                            <Download className="h-4 w-4 mr-2" />
+                            <Download className="h-4 w-4 me-2" />
                             Download
                           </Button>
                         </div>
@@ -509,7 +510,7 @@ export default async function AdvocacyPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-primary to-terracotta text-primary-foreground">
+      <section className="py-16 lg:py-20 bg-loom text-loom-foreground">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold text-balance mb-4">{tr("adv.ctaTitle")}</h2>
           <p className="text-xl opacity-90 text-pretty mb-8 max-w-2xl mx-auto">
@@ -525,6 +526,7 @@ How I'd like to help:
           <p className="mt-4 text-sm opacity-90">{tr("adv.emailNote", { email: ANDA_CONTACT_EMAIL })}</p>
         </div>
       </section>
+      </main>
     </div>
   )
 }

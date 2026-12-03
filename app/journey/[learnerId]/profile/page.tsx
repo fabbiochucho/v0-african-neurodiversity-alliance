@@ -6,9 +6,11 @@ import { DataKindBadge } from "@/components/data-kind-badge"
 import { ExistingAssessmentForm, SupportProfileForm, VoiceForm } from "@/components/support-profile-form"
 import { LocalisationForm } from "@/components/localisation-form"
 import { DeleteLearner } from "@/components/delete-learner"
-import { t } from "@/lib/i18n"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ASSESSMENT_TYPES, SUPPORT_PROFILE_FIELDS, VOICE_SPEAKERS, type DataKind, type SupportProfile } from "@/lib/learner-records"
+import { ASSESSMENT_TYPES, SUPPORT_PROFILE_FIELDS, type DataKind, type SupportProfile } from "@/lib/learner-records"
+
 
 interface RecordRow {
   id: string
@@ -31,6 +33,7 @@ export default async function LearnerProfilePage(
   const searchParams = await props.searchParams;
   const params = await props.params;
   const supabase = await createClient()
+  const lang = await getSiteLanguage()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -62,48 +65,48 @@ export default async function LearnerProfilePage(
   const current = profiles[0]?.fields as SupportProfile | undefined
   const voices = records.filter((r) => r.record_type === "voice")
   const others = records.filter((r) => r.record_type !== "support_profile" && r.record_type !== "voice")
-  const typeLabel = (t: string) =>
-    ASSESSMENT_TYPES.find((a) => a.value === t)?.label ??
-    (t === "neurafiki_assessment" ? "NeuRafiki assessment" : t === "neurafiki_check_in" ? "NeuRafiki check-in" : t)
+  const typeLabel = (type: string) =>
+    ASSESSMENT_TYPES.some((a) => a.value === type) || type === "neurafiki_assessment" || type === "neurafiki_check_in"
+      ? t(`journey.type.${type}` as MessageKey, {}, lang)
+      : type
 
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-3xl mx-auto space-y-10">
           <header>
             <Link href={`/journey/${learner.id}`} className="text-primary hover:underline text-sm">
-              Back to {learner.name}&apos;s journey
+              {t("journey.back", { name: learner.name }, lang)}
             </Link>
-            <h1 className="text-4xl font-bold mt-2">About {learner.name}</h1>
+            <h1 className="text-4xl font-bold mt-2">{t("journey.about", { name: learner.name }, lang)}</h1>
           </header>
 
           <section aria-labelledby="profile-heading" className="space-y-4">
             <div className="flex items-center gap-3">
               <h2 id="profile-heading" className="text-2xl font-semibold">
-                Support profile
+                {t("journey.profile", {}, lang)}
               </h2>
-              <DataKindBadge kind="observation" />
+              <DataKindBadge kind="observation" lang={lang} />
             </div>
             {current ? (
               <dl className="space-y-3 text-sm">
                 {SUPPORT_PROFILE_FIELDS.filter((f) => current[f.key]).map((f) => (
                   <div key={f.key}>
-                    <dt className="font-medium">{f.label}</dt>
+                    <dt className="font-medium">{t(`journey.field.${f.key}` as MessageKey, {}, lang)}</dt>
                     <dd className="whitespace-pre-line text-muted-foreground">{current[f.key]}</dd>
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground">
-                  Version {profiles.length}, saved {new Date(profiles[0].created_at).toLocaleDateString()}. Earlier versions
-                  are kept.
+                  {t("journey.profile.version", { n: profiles.length, date: new Date(profiles[0].created_at).toLocaleDateString(dateLocale(lang)) }, lang)}
                 </p>
               </dl>
             ) : (
-              <p className="text-sm text-muted-foreground">No support profile yet.</p>
+              <p className="text-sm text-muted-foreground">{t("journey.profile.none", {}, lang)}</p>
             )}
             {canObserve && (
               <details className="rounded-lg border p-4">
-                <summary className="cursor-pointer font-medium">{current ? "Update the support profile" : "Write the support profile"}</summary>
+                <summary className="cursor-pointer font-medium">{current ? t("journey.profile.update", {}, lang) : t("journey.profile.write", {}, lang)}</summary>
                 <div className="mt-4">
                   <SupportProfileForm learnerId={learner.id} initial={current} />
                 </div>
@@ -114,26 +117,24 @@ export default async function LearnerProfilePage(
           <section aria-labelledby="voice-heading" className="space-y-4">
             <div className="flex items-center gap-3">
               <h2 id="voice-heading" className="text-2xl font-semibold">
-                In their own words
+                {t("journey.voice", {}, lang)}
               </h2>
-              <DataKindBadge kind="observation" />
+              <DataKindBadge kind="observation" lang={lang} />
             </div>
             <p className="text-sm text-muted-foreground">
-              What {learner.name}, or their family, says matters most. These appear in monthly and quarterly reports.
+              {t("journey.voice.text", { name: learner.name }, lang)}
             </p>
             {voices.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+              <p className="text-sm text-muted-foreground">{t("journey.nothingAdded", {}, lang)}</p>
             ) : (
               <ul className="space-y-3">
                 {voices.map((r) => (
                   <li key={r.id} className="rounded-lg border p-4 text-sm">
                     <p className="whitespace-pre-line break-words">&ldquo;{String(r.fields.summary ?? "")}&rdquo;</p>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      {r.fields.speaker === "learner"
-                        ? learner.name
-                        : VOICE_SPEAKERS.find((v) => v.value === r.fields.speaker)?.label ?? "Family or carer"}
+                      {r.fields.speaker === "learner" ? learner.name : t("journey.voice.family", {}, lang)}
                       {" · "}
-                      {r.record_date ?? new Date(r.created_at).toLocaleDateString()}
+                      {r.record_date ?? new Date(r.created_at).toLocaleDateString(dateLocale(lang))}
                     </p>
                   </li>
                 ))}
@@ -141,7 +142,7 @@ export default async function LearnerProfilePage(
             )}
             {isOwner && (
               <details className="rounded-lg border p-4" open={searchParams.add === "voice"}>
-                <summary className="cursor-pointer font-medium">Add their words</summary>
+                <summary className="cursor-pointer font-medium">{t("journey.voice.add", {}, lang)}</summary>
                 <div className="mt-4">
                   <VoiceForm learnerId={learner.id} name={learner.name} />
                 </div>
@@ -152,7 +153,7 @@ export default async function LearnerProfilePage(
           {isOwner && (
             <section aria-labelledby="l10n-heading" className="space-y-3">
               <h2 id="l10n-heading" className="text-2xl font-semibold">
-                {t("settings.localisation.title")}
+                {t("settings.localisation.title", {}, lang)}
               </h2>
               <LocalisationForm
                 learnerId={learner.id}
@@ -177,16 +178,16 @@ export default async function LearnerProfilePage(
 
           <section aria-labelledby="inputs-heading" className="space-y-4">
             <h2 id="inputs-heading" className="text-2xl font-semibold">
-              Assessments and existing plans
+              {t("journey.inputs", {}, lang)}
             </h2>
             {others.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+              <p className="text-sm text-muted-foreground">{t("journey.nothingAdded", {}, lang)}</p>
             ) : (
               others.map((r) => (
                 <Card key={r.id}>
                   <CardHeader className="pb-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <DataKindBadge kind={r.kind} />
+                      <DataKindBadge kind={r.kind} lang={lang} />
                       <span className="text-sm text-muted-foreground">
                         {typeLabel(r.record_type)}
                         {r.record_date ? ` · ${r.record_date}` : ""}
@@ -199,7 +200,7 @@ export default async function LearnerProfilePage(
                     {typeof r.fields.summary === "string" && <p className="whitespace-pre-line">{r.fields.summary}</p>}
                     {r.file_path && (
                       <a href={`/api/learner-records/${r.id}`} className="text-primary hover:underline">
-                        Open the document (private link)
+                        {t("journey.openDoc", {}, lang)}
                       </a>
                     )}
                   </CardContent>
@@ -208,7 +209,7 @@ export default async function LearnerProfilePage(
             )}
             {isOwner && (
               <details className="rounded-lg border p-4" open={searchParams.add === "assessment"}>
-                <summary className="cursor-pointer font-medium">Add an existing assessment</summary>
+                <summary className="cursor-pointer font-medium">{t("journey.addAssessment", {}, lang)}</summary>
                 <div className="mt-4">
                   <ExistingAssessmentForm learnerId={learner.id} />
                 </div>

@@ -3,11 +3,12 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertTriangle, CheckCircle2, CircleHelp, CircleMinus, CircleSlash, ExternalLink, ShieldAlert } from "lucide-react"
 import { RATINGS, REVIEWED_ON, SECTIONS, type Rating } from "@/lib/what-works"
+import { dateLocale, t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 
-export const metadata = {
-  title: "What Works | ANDA",
-  description:
-    "What the research says about learning support, exercise, sleep, nutrition, gut health, supplements and natural therapies for autistic people and people with ADHD and dyslexia.",
+export async function generateMetadata() {
+  const lang = await getSiteLanguage()
+  return { title: t("meta.whatWorks.title", {}, lang), description: t("meta.whatWorks.desc", {}, lang) }
 }
 
 // Each rating has its own icon and label so it never relies on colour alone.
@@ -17,68 +18,73 @@ const RATING_STYLE: Record<Rating, { icon: typeof CheckCircle2; className: strin
   mixed: { icon: CircleMinus, className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" },
   uncertain: { icon: CircleHelp, className: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200" },
   "not-supported": { icon: CircleSlash, className: "bg-orange-100 text-orange-900 dark:bg-orange-950 dark:text-orange-200" },
-  dangerous: { icon: ShieldAlert, className: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" },
+  dangerous: { icon: ShieldAlert, className: "bg-destructive/10 text-destructive" },
 }
 
-function RatingPill({ rating }: { rating: Rating }) {
+function RatingPill({ rating, lang }: { rating: Rating; lang: string }) {
   const { icon: Icon, className } = RATING_STYLE[rating]
   return (
-    <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>
+    <span lang={lang} className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {RATINGS[rating].label}
+      {t(`works.rating.${rating}` as MessageKey, {}, lang)}
     </span>
   )
 }
 
-export default function WhatWorksPage() {
+
+export default async function WhatWorksPage() {
+  const lang = await getSiteLanguage()
+  // REVIEWED_ON is "Month YYYY" in English; show the month in the site language.
+  const reviewed = new Date(`1 ${REVIEWED_ON}`)
+  const reviewedOn = Number.isNaN(reviewed.getTime())
+    ? REVIEWED_ON
+    : reviewed.toLocaleDateString(dateLocale(lang), { month: "long", year: "numeric" })
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <header className="max-w-3xl mb-8">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">Learning · Evidence guide</p>
-          <h1 className="text-4xl font-bold text-balance mb-4">What works?</h1>
+          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-2">{t("works.eyebrow", {}, lang)}</p>
+          <h1 className="text-4xl font-bold text-balance mb-4">{t("works.title", {}, lang)}</h1>
           <p className="text-lg text-muted-foreground text-pretty">
-            What the research says about learning support, exercise, sleep, nutrition, gut health, supplements and natural
-            therapies for autistic people and people with ADHD and dyslexia, based on systematic reviews, meta-analyses and
-            clinical guidelines. Last reviewed {REVIEWED_ON}.
+            {t("works.intro", { date: reviewedOn }, lang)}
           </p>
         </header>
 
         <div className="max-w-3xl mb-10 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100 flex gap-3">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm">
-            This guide is general information, not medical advice. Talk to a doctor, nurse, pharmacist or dietitian before
-            starting a supplement or changing your child&apos;s diet, and don&apos;t stop prescribed medication. Most studies
-            were small, short, or done outside Africa.
+            {t("works.disclaimer", {}, lang)}
           </p>
         </div>
 
         <section aria-labelledby="key-heading" className="mb-10">
           <h2 id="key-heading" className="sr-only">
-            How to read the ratings
+            {t("works.keyHeading", {}, lang)}
           </h2>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(Object.keys(RATINGS) as Rating[]).map((r) => (
               <div key={r} className="flex flex-col gap-1">
                 <dt>
-                  <RatingPill rating={r} />
+                  <RatingPill rating={r} lang={lang} />
                 </dt>
-                <dd className="text-sm text-muted-foreground">{RATINGS[r].description}</dd>
+                <dd className="text-sm text-muted-foreground">{t(`works.ratingText.${r}` as MessageKey, {}, lang)}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <nav aria-label="Topics" className="mb-12 flex flex-wrap gap-2">
+        <nav aria-label={t("works.topics", {}, lang)} className="mb-12 flex flex-wrap gap-2">
           {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="rounded-full border px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
+            <a key={s.id} href={`#${s.id}`} lang="en" className="rounded-full border px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
               {s.title}
             </a>
           ))}
         </nav>
 
-        <div className="space-y-14">
+        {/* The evidence entries are reviewed in English (lib/what-works.ts), so they stay in English. */}
+        <div className="space-y-14" lang="en">
           {SECTIONS.map((section) => (
             <section key={section.id} id={section.id} aria-labelledby={`${section.id}-heading`} className="scroll-mt-24">
               <h2 id={`${section.id}-heading`} className="text-2xl font-semibold mb-2">
@@ -89,26 +95,26 @@ export default function WhatWorksPage() {
                 {section.items.map((item) => (
                   <Card key={item.id} id={item.id} className="min-w-0 scroll-mt-24">
                     <CardHeader className="space-y-2">
-                      <RatingPill rating={item.rating} />
+                      <RatingPill rating={item.rating} lang={lang} />
                       <CardTitle className="text-lg leading-snug">{item.title}</CardTitle>
                       <p className="text-sm text-muted-foreground">{item.conditions}</p>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <p>{item.summary}</p>
                       <div>
-                        <h3 className="text-sm font-semibold mb-1">What this means for you</h3>
+                        <h3 lang={lang} className="text-sm font-semibold mb-1">{t("works.forYou", {}, lang)}</h3>
                         <p className="text-sm">{item.practical}</p>
                       </div>
                       <details className="text-sm">
-                        <summary className="cursor-pointer font-medium text-primary">
-                          Sources ({item.sources.length})
+                        <summary lang={lang} className="cursor-pointer font-medium text-primary">
+                          {t("works.sources", { n: item.sources.length }, lang)}
                         </summary>
                         <ul className="mt-2 space-y-1.5">
                           {item.sources.map((s) => (
                             <li key={s.url}>
                               <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline break-words">
                                 {s.label}
-                                <ExternalLink className="inline h-3 w-3 ml-1" aria-hidden="true" />
+                                <ExternalLink className="inline h-3 w-3 ms-1" aria-hidden="true" />
                               </a>
                             </li>
                           ))}
@@ -124,18 +130,19 @@ export default function WhatWorksPage() {
 
         <footer className="mt-16 max-w-3xl space-y-2 text-sm text-muted-foreground">
           <p>
-            New open-access research on these topics arrives daily on{" "}
+            {t("works.footerNews", {}, lang)}{" "}
             <Link href="/news#research" className="underline">
-              News &amp; Research
+              {t("works.footerNewsLink", {}, lang)}
             </Link>
-            . Looking for support near you? Try the{" "}
+            . {t("works.footerSupport", {}, lang)}{" "}
             <Link href="/directory" className="underline">
-              Find Support directory
+              {t("works.footerSupportLink", {}, lang)}
             </Link>
             .
           </p>
         </footer>
       </div>
+      </main>
     </div>
   )
 }

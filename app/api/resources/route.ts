@@ -5,7 +5,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js"
 // Public, unauthenticated resource directory feed. Intentionally has no auth
 // check — directory data isn't personal, and RLS (resources_select_published)
 // already restricts every caller (signed in or not) to published rows only.
-// This is the read surface Neu Rafiki uses to show Alliance's directory.
+// This is the read surface NeuRafiki uses to show Alliance's directory.
 //
 // This route was measured hitting the database on every single request
 // despite an `export const revalidate` — that export is silently ignored

@@ -20,7 +20,7 @@ export function AdminPage({
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
-      <main className={`container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 ${wide ? "" : "max-w-5xl"}`}>
+      <main id="main-content" lang="en" dir="ltr" className={`container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 ${wide ? "" : "max-w-5xl"}`}>
         <header className="space-y-2">
           <Link href={back.href} className="text-sm text-primary underline">
             {back.label}

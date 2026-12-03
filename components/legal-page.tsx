@@ -17,7 +17,7 @@ export function LegalPage({
     <div className="min-h-screen bg-background">
       <Navigation />
       <EnglishOnlyNote />
-      <main lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <main id="main-content" lang="en" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <article className="mx-auto max-w-3xl">
           <h1 className="text-4xl sm:text-5xl font-semibold text-balance">{title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
@@ -42,7 +42,7 @@ export function LegalPage({
                 <h2 id={`${s.id}-h`} className="text-2xl font-semibold">
                   {s.heading}
                 </h2>
-                <div className="mt-3 space-y-3 leading-relaxed text-pretty break-words [&_a]:text-primary [&_a]:underline [&_a]:[overflow-wrap:anywhere] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">
+                <div className="mt-3 space-y-3 leading-relaxed text-pretty break-words [&_a]:text-primary [&_a]:underline [&_a]:[overflow-wrap:anywhere] [&_ul]:list-disc [&_ul]:ps-5 [&_ul]:space-y-1.5">
                   {s.body}
                 </div>
               </section>

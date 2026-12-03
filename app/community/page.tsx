@@ -278,11 +278,14 @@ export default function CommunityPage() {
     load()
   }
 
-  function openNewPost(categoryId?: string) {
-    if (!userId) {
+  async function openNewPost(categoryId?: string) {
+    // The sign-in lookup in load() may still be running when someone clicks straight away; ask again rather than send a signed-in person to the login page.
+    const id = userId ?? (await createClient().auth.getUser()).data.user?.id ?? null
+    if (!id) {
       window.location.href = "/auth/login"
       return
     }
+    setUserId(id)
     if (categoryId) setPostCategory(categoryId)
     setPostError(null)
     setPostOpen(true)
@@ -319,9 +322,10 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
+      <main id="main-content">
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary/5 via-terracotta/5 to-terracotta/5 anda-pattern py-20">
+      <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="secondary" className="mb-6">
@@ -336,7 +340,7 @@ export default function CommunityPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {postingOn && (
                 <Button size="lg" className="text-lg px-8 py-6" onClick={() => openNewPost()}>
-                  <Plus className="mr-2 h-5 w-5" />
+                  <Plus className="me-2 h-5 w-5" />
                   {tr("comm.startDiscussion")}
                 </Button>
               )}
@@ -382,12 +386,12 @@ export default function CommunityPage() {
 
                   <div className="flex gap-2 w-full sm:w-auto">
                     <div className="relative flex-1 sm:flex-none">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         type="search"
                         aria-label={tr("comm.searchLabel")}
                         placeholder={tr("comm.searchPlaceholder")}
-                        className="pl-10 sm:w-64"
+                        className="ps-10 sm:w-64"
                         value={search}
                         onChange={(e) => {
                           setSearch(e.target.value)
@@ -397,7 +401,7 @@ export default function CommunityPage() {
                     </div>
                     {postingOn && (
                       <Button onClick={() => openNewPost()}>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <Plus className="h-4 w-4 me-2" />
                         {tr("comm.newPost")}
                       </Button>
                     )}
@@ -436,7 +440,7 @@ export default function CommunityPage() {
                                     </div>
                                   </div>
                                 </div>
-                                <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                                <ChevronRight className="rtl:rotate-180 h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                               </div>
                             </div>
                           </div>
@@ -656,7 +660,7 @@ What's wrong:
                 <CardContent className="space-y-2">
                   <Button variant="outline" size="sm" className="w-full justify-start bg-transparent" asChild>
                     <Link href="/directory">
-                      <Users className="h-4 w-4 mr-2" />
+                      <Users className="h-4 w-4 me-2" />
                       {tr("comm.findGroups")}
                     </Link>
                   </Button>
@@ -673,7 +677,7 @@ What's wrong:
                       setActiveTab("recent")
                     }}
                   >
-                    <Bookmark className="h-4 w-4 mr-2" aria-hidden="true" />
+                    <Bookmark className="h-4 w-4 me-2" aria-hidden="true" />
                     {tr("comm.mySaved")}
                   </Button>
                 </CardContent>
@@ -752,6 +756,7 @@ What's wrong:
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </main>
     </div>
   )
 }

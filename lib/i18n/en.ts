@@ -7,9 +7,29 @@ import * as donate from "./messages/donate"
 import * as advocacy from "./messages/advocacy"
 import * as community from "./messages/community"
 import * as directory from "./messages/directory"
+import * as apps from "./messages/apps"
+import * as learning from "./messages/learning"
+import * as research from "./messages/research"
+import * as news from "./messages/news"
+import * as selftest from "./messages/selftest"
+import * as iep from "./messages/iep"
+import * as blog from "./messages/blog"
+import * as ask from "./messages/ask"
+import * as check from "./messages/check"
+import * as planflow from "./messages/planflow"
+import * as iepapp from "./messages/iepapp"
+import * as account from "./messages/account"
+import * as email from "./messages/email"
+import * as screening from "./messages/screening"
+import * as journey from "./messages/journey"
+import * as companion from "./messages/companion"
+import * as misc from "./messages/misc"
+import * as generated from "./messages/generated"
+import * as meta from "./messages/meta"
 export const en = {
   "plan.disclaimer":
     "This {plan} is a planning and tracking tool. It isn't a legal document and doesn't replace your school's or education authority's official plan or process.",
+  "plan.short": "Support Plan",
   "plan.fullPlan": "Full {plan}",
   "plan.title": "{name}'s {plan}",
   "plan.quarterlyReview": "Quarterly {plan} review",
@@ -28,7 +48,8 @@ export const en = {
   "nav.about": "About",
   "nav.resources": "Resources",
   "nav.selfTest": "Self-Test Tool",
-  "nav.iep": "IEP Generator",
+  "nav.iep": "Support plans",
+  "nav.skip": "Skip to main content",
   "nav.findSupport": "Find Support",
   "nav.appsTools": "Apps & Tools",
   "nav.learning": "Learning",
@@ -39,10 +60,7 @@ export const en = {
   "nav.blog": "Blog",
   "nav.signIn": "Sign In",
   "nav.ask": "Ask a question",
-  "nav.check": "Early signs check",
-  "nav.dashboard": "Dashboard",
-  "nav.signOut": "Sign out",
-  "nav.donate": "Donate",
+  "nav.check": "Early signs check",  "nav.donate": "Donate",
   "nav.displaySettings": "Display and sensory settings",
   "nav.displaySettingsShort": "Display settings",
   "nav.openMenu": "Open menu",
@@ -116,7 +134,7 @@ export const en = {
   "home.eco.apps": "Apps & tools",
   "home.eco.appsText": "Assistive tech and apps, rated by the community.",
   "home.eco.community": "Community",
-  "home.eco.communityText": "Share experiences and find peer support in moderated spaces.",
+  "home.eco.communityText": "Share experiences and find peer support from people on the same journey.",
   "home.eco.advocacy": "Advocacy",
   "home.eco.advocacyText": "Resources for pushing for inclusive schools and policy.",
 
@@ -160,6 +178,25 @@ export const en = {
   ...advocacy.en,
   ...community.en,
   ...directory.en,
+  ...apps.en,
+  ...learning.en,
+  ...research.en,
+  ...news.en,
+  ...selftest.en,
+  ...iep.en,
+  ...blog.en,
+  ...ask.en,
+  ...check.en,
+  ...planflow.en,
+  ...iepapp.en,
+  ...account.en,
+  ...email.en,
+  ...screening.en,
+  ...journey.en,
+  ...companion.en,
+  ...misc.en,
+  ...generated.en,
+  ...meta.en,
 } as const
 
 export type MessageKey = keyof typeof en

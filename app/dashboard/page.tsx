@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { after } from "next/server"
+import { saveLanguage } from "@/lib/account-language"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { Navigation } from "@/components/navigation"
@@ -6,7 +8,6 @@ import { PersonCard } from "@/components/person-summary"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { getEntitlement } from "@/lib/entitlements"
-import { SUBSCRIPTION_TIERS } from "@/lib/constants/iep"
 import { loadJourneys } from "@/lib/journey-data"
 import { summarisePerson } from "@/lib/journey"
 import type { LearnerProfile } from "@/lib/types/iep"
@@ -17,7 +18,8 @@ import { NeuRafikiActions } from "@/components/neurafiki-actions"
 import { getSiblingAppUrl } from "@/lib/federation/config"
 import { getActiveLink } from "@/lib/federation/remote"
 import { neuRafikiLinks } from "@/lib/federation/contract"
-import { t } from "@/lib/i18n"
+import { t, type MessageKey } from "@/lib/i18n"
+import { getSiteLanguage } from "@/lib/i18n/server"
 import { staffRole } from "@/lib/admin"
 
 // The unified, person-centred ANDA dashboard: one card per person being
@@ -25,6 +27,7 @@ import { staffRole } from "@/lib/admin"
 // next" -- not KPI tiles.
 export default async function DashboardPage() {
   const supabase = await createClient()
+  const lang = await getSiteLanguage()
 
   const {
     data: { user },
@@ -33,6 +36,8 @@ export default async function DashboardPage() {
   if (!user) {
     redirect("/auth/login?redirectTo=/dashboard")
   }
+  // Remember the language for emails sent later; after the response, so the page never waits for it.
+  after(() => saveLanguage(user.id, lang))
 
   const [{ data: profile }, { data: learners }, entitlement, { data: teamRows }] = await Promise.all([
     supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle(),
@@ -71,19 +76,19 @@ export default async function DashboardPage() {
     <div className="min-h-screen bg-background">
       <Navigation />
 
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto space-y-10">
           <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold text-balance mb-2">
-                {profile?.first_name ? `Welcome back, ${profile.first_name}` : "Welcome back"}
+                {profile?.first_name ? t("dash.welcomeName", { name: profile.first_name }, lang) : t("dash.welcome", {}, lang)}
               </h1>
               <p className="text-muted-foreground">
-                The people you support, how they&apos;re doing, and what&apos;s next.
+                {t("dash.intro", {}, lang)}
               </p>
             </div>
             <Button asChild className="bg-primary hover:bg-primary/90">
-              <Link href="/iep/generate">Add a person</Link>
+              <Link href="/iep/generate">{t("dash.addPerson", {}, lang)}</Link>
             </Button>
           </header>
 
@@ -91,22 +96,24 @@ export default async function DashboardPage() {
 
           {people.length === 0 && sharedPeople.length === 0 ? (
             <EmptyState
-              title={t("dashboard.empty.title")}
-              description="Start with what you know about the person you support, add an assessment you already have, or take a NeuRafiki assessment first."
+              title={t("dashboard.empty.title", {}, lang)}
+              description={t("dash.empty.text", {}, lang)}
               actions={[
-                { label: "Create Support Profile", href: "/people/new" },
-                { label: "Add existing assessment", href: "/people/new?then=assessment" },
-                { label: "Start NeuraFiki Assessment", href: nrUrl ? neuRafikiLinks(nrUrl).assessment() : "/self-test", external: true },
+                { label: t("dash.empty.profile", {}, lang), href: "/people/new" },
+                { label: t("dash.empty.assessment", {}, lang), href: "/people/new?then=assessment" },
+                { label: t("dash.empty.neurafiki", {}, lang), href: nrUrl ? neuRafikiLinks(nrUrl).assessment() : "/self-test", external: true },
               ]}
             />
           ) : (
             people.length > 0 && (
-            <section aria-label="People you support" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <section aria-label={t("dash.people", {}, lang)} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {people.map(({ learner, input }) => (
                 <div key={learner.id} className="space-y-3">
                   <PersonCard
+                    lang={lang}
                     learner={learner}
                     summary={summarisePerson(input, {
+                      lang,
                       canReports: entitlement.can("reports"),
                       journeyHref: `/journey/${learner.id}#working-on`,
                     })}
@@ -117,6 +124,7 @@ export default async function DashboardPage() {
                     nrUrl={nrUrl}
                     linked={linked}
                     canReports={entitlement.can("reports")}
+                    lang={lang}
                   />
                 </div>
               ))}
@@ -126,58 +134,58 @@ export default async function DashboardPage() {
 
           {paused.length > 0 && (
             <p role="status" className="rounded-lg border p-4 text-sm text-muted-foreground">
-              Your access to {paused.map((m) => m.learner_name).join(", ")}&apos;s support team is paused because the
-              plan of the person who invited you has lapsed. It comes back automatically if they renew.
+              {t("dash.paused", { names: paused.map((m) => m.learner_name).join(", ") }, lang)}
             </p>
           )}
 
           {sharedPeople.length > 0 && (
             <section aria-labelledby="shared-heading" className="space-y-4">
               <h2 id="shared-heading" className="text-2xl font-semibold">
-                On your support teams
+                {t("dash.shared", {}, lang)}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {sharedPeople.map(({ learner, input }) => (
                   <PersonCard
                     key={learner.id}
+                    lang={lang}
                     learner={learner}
-                    summary={summarisePerson(input, { journeyHref: `/journey/${learner.id}#working-on` })}
+                    summary={summarisePerson(input, { lang, journeyHref: `/journey/${learner.id}#working-on` })}
                   />
                 ))}
               </div>
             </section>
           )}
 
-          <nav aria-label="More" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <nav aria-label={t("dash.more", {}, lang)} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <Link href="/iep/progress" className="hover:underline">
-              All progress
+              {t("dash.link.progress", {}, lang)}
             </Link>
             <Link href="/iep/reports" className="hover:underline">
-              Reports
+              {t("dash.link.reports", {}, lang)}
             </Link>
             <Link href="/companion" className="hover:underline">
-              Companion
+              {t("dash.link.companion", {}, lang)}
             </Link>
             <Link href="/screening" className="hover:underline">
-              Screening
+              {t("dash.link.screening", {}, lang)}
             </Link>
             <Link href="/team-dashboard" className="hover:underline">
-              Team dashboard
+              {t("dash.link.team", {}, lang)}
             </Link>
             <Link href="/learners/import" className="hover:underline">
-              Bulk enrollment
+              {t("dash.link.bulk", {}, lang)}
             </Link>
             <Link href="/export" className="hover:underline">
-              Export data
+              {t("dash.link.export", {}, lang)}
             </Link>
             <Link href="/settings/branding" className="hover:underline">
-              Branding
+              {t("dash.link.branding", {}, lang)}
             </Link>
             <Link href="/iep/settings/subscription" className="hover:underline">
-              Plan: {SUBSCRIPTION_TIERS[entitlement.tier].name}
+              {t("dash.link.plan", { tier: t(`iep.tier.${entitlement.tier}` as MessageKey, {}, lang) }, lang)}
             </Link>
             <Link href="/account" className="hover:underline">
-              Account
+              {t("dash.link.account", {}, lang)}
             </Link>
             {staff?.role && (
               <Link href="/admin" className="hover:underline">
@@ -185,10 +193,10 @@ export default async function DashboardPage() {
               </Link>
             )}
             <Link href="/people/new" className="hover:underline">
-              Create support profile
+              {t("dash.link.profile", {}, lang)}
             </Link>
             <Link href="/settings/connections" className="hover:underline">
-              Connected accounts
+              {t("dash.link.connections", {}, lang)}
             </Link>
             <form
               action={async () => {
@@ -199,7 +207,7 @@ export default async function DashboardPage() {
               }}
             >
               <button type="submit" className="hover:underline">
-                Sign out
+                {t("dash.signOut", {}, lang)}
               </button>
             </form>
           </nav>

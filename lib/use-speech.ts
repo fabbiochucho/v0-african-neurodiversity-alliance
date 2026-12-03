@@ -7,10 +7,12 @@ export function useSpeech() {
   const [supported, setSupported] = useState(false)
   useEffect(() => setSupported(typeof window !== "undefined" && "speechSynthesis" in window), [])
   useEffect(() => () => (supported ? window.speechSynthesis.cancel() : undefined), [supported])
-  const speak = (text: string) => {
+  const speak = (text: string, lang: string = "en") => {
     if (!supported) return
     window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text))
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = lang
+    window.speechSynthesis.speak(utterance)
   }
   return { supported, speak }
 }

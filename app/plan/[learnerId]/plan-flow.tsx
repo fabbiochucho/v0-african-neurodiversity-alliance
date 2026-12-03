@@ -6,12 +6,20 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DataKindBadge } from "@/components/data-kind-badge"
+import { useLang, useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 import { SUPPORT_PROFILE_FIELDS } from "@/lib/learner-records"
 import { GOAL_FIELDS, PLAN_SECTIONS, PLAN_STEPS, stepIsKnown, type PlanFacts, type PlanStepKey } from "@/lib/iep-plan"
 import type { LoadedPlan, PlanGoal, PlanItem } from "@/lib/plan-data"
 
 const field = "w-full px-3 py-2 border rounded-lg bg-background"
-const sectionLabel = (key: string) => PLAN_SECTIONS.find((s) => s.key === key)?.label ?? key
+type Tr = ReturnType<typeof useT>
+// Label for a stored value (section, status); an unknown value is shown as it is.
+function label(tr: Tr, prefix: string, value: string, fallback: string = value) {
+  const key = `${prefix}.${value}`
+  const text = tr(key as MessageKey)
+  return text === key ? fallback : text
+}
 const isPending = (status: string) => status === "draft" || status === "suggested"
 
 interface Ctx {
@@ -26,48 +34,52 @@ interface Ctx {
 async function call(url: string, method: string, body: object) {
   const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(data.error || "Something didn't save. Your information is still here. Try again."), { data })
+  if (!res.ok) throw Object.assign(new Error(data.error || ""), { data })
   return data
 }
 
-async function saveProfileField(plan: LoadedPlan, key: string, value: string) {
+async function saveProfileField(plan: LoadedPlan, key: string, value: string, fallback: string) {
   const form = new FormData()
   form.set("record", "support_profile")
   form.set("learner_id", plan.learner.id)
   for (const f of SUPPORT_PROFILE_FIELDS) form.set(f.key, plan.profile?.[f.key] ?? "")
   form.set(key, value)
   const res = await fetch("/api/learner-records", { method: "POST", body: form })
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Something didn't save. Try again.")
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || fallback)
 }
 
 function SourceLabel({ source, status, edited }: { source: string; status: string; edited?: boolean }) {
+  const tr = useT()
+  const lang = useLang()
   if (source === "ai") {
     return (
       <span className="inline-flex items-center gap-1">
-        <DataKindBadge kind="ai_interpretation" />
-        {edited && <span className="text-xs text-muted-foreground">edited by a person</span>}
+        <DataKindBadge kind="ai_interpretation" lang={lang} />
+        {edited && <span className="text-xs text-muted-foreground">{tr("planflow.editedByPerson")}</span>}
       </span>
     )
   }
   return (
     <span className="rounded-full border px-2 py-0.5 text-xs">
-      {source === "template" ? "From template" : status === "suggested" ? "Suggested by team" : "Written by a person"}
+      {tr(source === "template" ? "planflow.source.template" : status === "suggested" ? "planflow.source.suggested" : "planflow.source.person")}
     </span>
   )
 }
 
 function SelectBox({ id, ctx }: { id: string; ctx: Ctx }) {
+  const tr = useT()
   return (
-    <label className="ml-auto flex items-center gap-1">
+    <label className="ms-auto flex items-center gap-1">
       <input type="checkbox" checked={ctx.selected.has(id)} onChange={(e) => ctx.toggle(id, e.target.checked)} />
-      Select
+      {tr("planflow.select")}
     </label>
   )
 }
 
 function ProfileStep({ k, ctx }: { k: "strengths" | "difficulties" | "what_helps" | "school_context"; ctx: Ctx }) {
   const { plan, busy, act, next } = ctx
-  const meta = SUPPORT_PROFILE_FIELDS.find((f) => f.key === k)!
+  const tr = useT()
+  const lang = useLang()
   const known = plan.profile?.[k]
   const [editing, setEditing] = useState(!known)
   const [value, setValue] = useState(known ?? "")
@@ -77,33 +89,33 @@ function ProfileStep({ k, ctx }: { k: "strengths" | "difficulties" | "what_helps
     <div className="space-y-3 text-sm">
       {known && !editing ? (
         <>
-          <p className="text-muted-foreground">We already know this from the support profile:</p>
+          <p className="text-muted-foreground">{tr("planflow.profile.known")}</p>
           <p className="whitespace-pre-line rounded-lg border p-3">{known}</p>
           <div className="flex gap-2">
             <Button size="sm" onClick={next}>
-              That&apos;s right, continue
+              {tr("planflow.profile.continue")}
             </Button>
             {plan.isOwner && (
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-                Change it
+                {tr("planflow.profile.change")}
               </Button>
             )}
           </div>
         </>
       ) : plan.isOwner ? (
         <>
-          <p>{meta.hint}</p>
+          <p>{tr(`planflow.profileField.${k}.hint` as const)}</p>
           <textarea rows={4} maxLength={2000} value={value} onChange={(e) => setValue(e.target.value)} className={field} />
-          <Button size="sm" disabled={busy || !value.trim()} onClick={() => act(() => saveProfileField(plan, k, value), "Saved to the support profile.")}>
-            Save
+          <Button size="sm" disabled={busy || !value.trim()} onClick={() => act(() => saveProfileField(plan, k, value, tr("planflow.saveErrorShort")), tr("planflow.profile.saved"))}>
+            {tr("planflow.save")}
           </Button>
         </>
       ) : (
-        <p className="text-muted-foreground">Not recorded yet. The learner&apos;s owner can add this.</p>
+        <p className="text-muted-foreground">{tr("planflow.profile.notRecorded")}</p>
       )}
       {(k === "strengths" || k === "difficulties") && nr.length > 0 && (
         <div className="rounded-lg border p-3 space-y-1">
-          <DataKindBadge kind="assessment" />
+          <DataKindBadge kind="assessment" lang={lang} />
           {nr.map((s, i) => (
             <p key={i} className="text-muted-foreground">
               {s}
@@ -117,6 +129,7 @@ function ProfileStep({ k, ctx }: { k: "strengths" | "difficulties" | "what_helps
 
 function GoalCard({ g, ctx }: { g: PlanGoal; ctx: Ctx }) {
   const { plan, busy, act } = ctx
+  const tr = useT()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Record<string, string>>(
     Object.fromEntries(GOAL_FIELDS.map((f) => [f.key, (g[f.key as keyof PlanGoal] as string | null) ?? ""])),
@@ -132,21 +145,21 @@ function GoalCard({ g, ctx }: { g: PlanGoal; ctx: Ctx }) {
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
         {GOAL_FIELDS.slice(1).map((f) => (
           <div key={f.key}>
-            <dt className="text-muted-foreground">{f.label}</dt>
-            <dd>{(g[f.key as keyof PlanGoal] as string | null) || "Not set yet"}</dd>
+            <dt className="text-muted-foreground">{tr(`planflow.goalField.${f.key}` as const)}</dt>
+            <dd>{(g[f.key as keyof PlanGoal] as string | null) || tr("planflow.notSet")}</dd>
           </div>
         ))}
       </dl>
       {plan.can.manage && (
         <>
           <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>
-            {open ? "Close" : "Edit"}
+            {open ? tr("planflow.close") : tr("planflow.edit")}
           </Button>
           {open && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {GOAL_FIELDS.map((f) => (
                 <label key={f.key} className="space-y-1">
-                  <span className="font-medium">{f.label}</span>
+                  <span className="font-medium">{tr(`planflow.goalField.${f.key}` as const)}</span>
                   <input
                     type={f.key === "review_date" ? "date" : "text"}
                     value={draft[f.key]}
@@ -159,10 +172,10 @@ function GoalCard({ g, ctx }: { g: PlanGoal; ctx: Ctx }) {
                 size="sm"
                 disabled={busy}
                 onClick={() =>
-                  act(() => call(`/api/iep/goals/${g.id}`, "PUT", Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v || null]))), "Goal saved.")
+                  act(() => call(`/api/iep/goals/${g.id}`, "PUT", Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v || null]))), tr("planflow.goal.saved"))
                 }
               >
-                Save goal
+                {tr("planflow.goal.save")}
               </Button>
             </div>
           )}
@@ -174,13 +187,14 @@ function GoalCard({ g, ctx }: { g: PlanGoal; ctx: Ctx }) {
 
 function ItemRow({ item, ctx }: { item: PlanItem; ctx: Ctx }) {
   const { plan, busy, act } = ctx
+  const tr = useT()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(item.content)
 
   return (
     <li className="rounded-lg border p-3 text-sm space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{sectionLabel(item.section)}</span>
+        <span className="font-medium">{label(tr, "planflow.section", item.section)}</span>
         <SourceLabel source={item.source} status={item.status} edited={item.edited} />
         {isPending(item.status) && plan.can.approve && <SelectBox id={item.id} ctx={ctx} />}
       </div>
@@ -190,9 +204,9 @@ function ItemRow({ item, ctx }: { item: PlanItem; ctx: Ctx }) {
           <Button
             size="sm"
             disabled={busy}
-            onClick={() => act(() => call("/api/plan/items", "PATCH", { id: item.id, content: value, learner_id: plan.learner.id }), "Draft updated.")}
+            onClick={() => act(() => call("/api/plan/items", "PATCH", { id: item.id, content: value, learner_id: plan.learner.id }), tr("planflow.item.updated"))}
           >
-            Save
+            {tr("planflow.save")}
           </Button>
         </>
       ) : (
@@ -200,7 +214,7 @@ function ItemRow({ item, ctx }: { item: PlanItem; ctx: Ctx }) {
       )}
       {isPending(item.status) && plan.can.manage && !editing && (
         <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-          Edit
+          {tr("planflow.edit")}
         </Button>
       )}
     </li>
@@ -209,6 +223,7 @@ function ItemRow({ item, ctx }: { item: PlanItem; ctx: Ctx }) {
 
 function AddContent({ ctx }: { ctx: Ctx }) {
   const { plan, busy, act } = ctx
+  const tr = useT()
   const [kind, setKind] = useState<"goal" | "item">("goal")
   const [section, setSection] = useState<string>(PLAN_SECTIONS[0].key)
   const [values, setValues] = useState<Record<string, string>>({})
@@ -217,24 +232,24 @@ function AddContent({ ctx }: { ctx: Ctx }) {
 
   return (
     <details className="rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{plan.can.manage ? "Add a goal or strategy" : "Suggest a goal or strategy"}</summary>
+      <summary className="cursor-pointer font-medium">{plan.can.manage ? tr("planflow.add.titleManage") : tr("planflow.add.titleSuggest")}</summary>
       <div className="mt-3 space-y-2">
-        <select value={kind} onChange={(e) => setKind(e.target.value as "goal" | "item")} className={field} aria-label="What to add">
-          <option value="goal">A goal</option>
-          <option value="item">A plan strategy, accommodation or support</option>
+        <select value={kind} onChange={(e) => setKind(e.target.value as "goal" | "item")} className={field} aria-label={tr("planflow.add.what")}>
+          <option value="goal">{tr("planflow.add.optGoal")}</option>
+          <option value="item">{tr("planflow.add.optItem")}</option>
         </select>
         {kind === "item" ? (
           <>
-            <select value={section} onChange={(e) => setSection(e.target.value)} className={field} aria-label="Plan section">
+            <select value={section} onChange={(e) => setSection(e.target.value)} className={field} aria-label={tr("planflow.add.section")}>
               {PLAN_SECTIONS.map((s) => (
                 <option key={s.key} value={s.key}>
-                  {s.label}
+                  {tr(`planflow.section.${s.key}` as const)}
                 </option>
               ))}
             </select>
             <textarea
               rows={3}
-              aria-label="Content"
+              aria-label={tr("planflow.add.content")}
               value={values.content ?? ""}
               onChange={(e) => setValues({ ...values, content: e.target.value })}
               className={field}
@@ -243,7 +258,7 @@ function AddContent({ ctx }: { ctx: Ctx }) {
         ) : (
           GOAL_FIELDS.filter((f) => f.key !== "evidence").map((f) => (
             <label key={f.key} className="block space-y-1">
-              <span>{f.label}</span>
+              <span>{tr(`planflow.goalField.${f.key}` as const)}</span>
               <input
                 type={f.key === "review_date" ? "date" : "text"}
                 value={values[f.key] ?? ""}
@@ -259,11 +274,11 @@ function AddContent({ ctx }: { ctx: Ctx }) {
           onClick={() =>
             act(
               () => call("/api/plan/items", "POST", { kind, iep_id: iepId, learner_id: plan.learner.id, section, ...values }),
-              plan.can.manage ? "Added as a draft for approval." : "Suggestion sent for approval.",
+              plan.can.manage ? tr("planflow.add.addedDraft") : tr("planflow.add.suggestionSent"),
             ).then(() => setValues({}))
           }
         >
-          Add
+          {tr("planflow.add.button")}
         </Button>
       </div>
     </details>
@@ -286,6 +301,7 @@ export function PlanFlow({
   disclaimer: string
 }) {
   const router = useRouter()
+  const tr = useT()
   const [step, setStep] = useState<PlanStepKey>(startAt)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string; href?: string } | null>(null)
@@ -303,8 +319,8 @@ export function PlanFlow({
     } catch (err) {
       const e = err as Error & { data?: { error?: string; consent_url?: string } }
       if (e.data?.error === "consent_required") {
-        setMessage({ ok: false, text: "AI drafting needs your consent to share this learner's details.", href: e.data.consent_url })
-      } else setMessage({ ok: false, text: e.message })
+        setMessage({ ok: false, text: tr("planflow.consentNeeded"), href: e.data.consent_url })
+      } else setMessage({ ok: false, text: e.message || tr("planflow.saveError") })
     } finally {
       setBusy(false)
     }
@@ -341,7 +357,7 @@ export function PlanFlow({
           item_ids: pendingItems.filter((i) => selected.has(i.id)).map((i) => i.id),
           reject,
         }),
-      reject ? "Not added to the plan." : "Approved. A new plan version was saved.",
+      reject ? tr("planflow.rejected") : tr("planflow.approved"),
     ).then(() => setSelected(new Set()))
   }
 
@@ -353,9 +369,9 @@ export function PlanFlow({
           {plan.learner.age != null ? `, ${plan.learner.age}` : ""}
           {plan.learner.country ? `, ${plan.learner.country}` : ""}
         </p>
-        {!stepIsKnown("about", facts) && <p className="text-muted-foreground">Some details are missing; you can add them later.</p>}
+        {!stepIsKnown("about", facts) && <p className="text-muted-foreground">{tr("planflow.about.missing")}</p>}
         <Link href={`/journey/${plan.learner.id}/profile`} className="text-primary hover:underline">
-          See the full support profile
+          {tr("planflow.about.profileLink")}
         </Link>
       </div>
     ),
@@ -364,12 +380,12 @@ export function PlanFlow({
     what_helps: <ProfileStep k="what_helps" ctx={ctx} />,
     current_goals:
       approvedGoals.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No goals in the plan yet. You&apos;ll draft some in &ldquo;Generate plan&rdquo;.</p>
+        <p className="text-sm text-muted-foreground">{tr("planflow.goals.none")}</p>
       ) : (
         <ul className="space-y-2 text-sm">
           {approvedGoals.map((g) => (
             <li key={g.id} className="rounded-lg border p-3">
-              {g.goal_text} <span className="text-muted-foreground">({g.status.replace("_", " ")})</span>
+              {g.goal_text} <span className="text-muted-foreground">({label(tr, "planflow.goalStatus", g.status, g.status.replace("_", " "))})</span>
             </li>
           ))}
         </ul>
@@ -378,26 +394,26 @@ export function PlanFlow({
     support_team: (
       <div className="space-y-2 text-sm">
         {plan.team.length === 0 ? (
-          <p className="text-muted-foreground">No one else is on {name}&apos;s team yet.</p>
+          <p className="text-muted-foreground">{tr("planflow.team.none", { name })}</p>
         ) : (
           <ul>
             {plan.team.map((m) => (
               <li key={m.id}>
-                {m.invited_email} ({m.status})
+                {m.invited_email} ({label(tr, "planflow.teamStatus", m.status)})
               </li>
             ))}
           </ul>
         )}
         <Link href={`/journey/${plan.learner.id}#team-heading`} className="text-primary hover:underline">
-          Manage the support team
+          {tr("planflow.team.manage")}
         </Link>
       </div>
     ),
     generate: (
       <div className="space-y-4 text-sm">
         {!plan.iep && plan.isOwner && (
-          <Button disabled={busy} onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { action: "start" }), "Plan started.")}>
-            Start {name}&apos;s plan
+          <Button disabled={busy} onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { action: "start" }), tr("planflow.gen.started"))}>
+            {tr("planflow.gen.start", { name })}
           </Button>
         )}
         {plan.iep && plan.can.manage && (
@@ -405,32 +421,32 @@ export function PlanFlow({
             <Button
               variant="outline"
               disabled={busy}
-              onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { mode: "template" }), "Template goals added as drafts.")}
+              onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { mode: "template" }), tr("planflow.gen.templateAdded"))}
             >
-              Draft goals from templates
+              {tr("planflow.gen.template")}
             </Button>
             {ai.configured && ai.entitled && (
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { mode: "ai" }), "AI drafts added. Review them before approving.")}
+                onClick={() => act(() => call(`/api/plan/${plan.learner.id}`, "POST", { mode: "ai" }), tr("planflow.gen.aiAdded"))}
               >
-                Draft with AI
+                {tr("planflow.gen.ai")}
               </Button>
             )}
           </div>
         )}
         <p className="text-muted-foreground">
-          Drafts are labelled and never become part of the official plan until someone with approve rights approves them.
-          {ai.configured && !ai.entitled && " AI drafting is available on Pro."}
-          {ai.configured && ai.entitled && !ai.consented && " AI drafting needs your consent to share this learner's details first."}
+          {tr("planflow.gen.note")}
+          {ai.configured && !ai.entitled && " " + tr("planflow.gen.aiPro")}
+          {ai.configured && ai.entitled && !ai.consented && " " + tr("planflow.gen.aiConsent")}
         </p>
       </div>
     ),
     review: (
       <div className="space-y-4">
         {pendingGoals.length === 0 && pendingItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing waiting for review.</p>
+          <p className="text-sm text-muted-foreground">{tr("planflow.review.none")}</p>
         ) : (
           <>
             {pendingGoals.map((g) => (
@@ -449,55 +465,56 @@ export function PlanFlow({
     approve: plan.can.approve ? (
       <div className="space-y-3 text-sm">
         <p>
-          {selected.size} selected of {pendingGoals.length + pendingItems.length} waiting. Select items in Review, then:
+          {tr("planflow.approve.count", { selected: selected.size, waiting: pendingGoals.length + pendingItems.length })}
         </p>
         <div className="flex gap-2">
           <Button disabled={busy || selected.size === 0 || !plan.iep} onClick={() => approve(false)}>
-            Approve selected
+            {tr("planflow.approve.selected")}
           </Button>
           <Button variant="outline" disabled={busy || selected.size === 0 || !plan.iep} onClick={() => approve(true)}>
-            Don&apos;t include
+            {tr("planflow.approve.reject")}
           </Button>
         </div>
       </div>
     ) : (
-      <p className="text-sm text-muted-foreground">Someone with approve rights (usually the parent or guardian) approves the plan.</p>
+      <p className="text-sm text-muted-foreground">{tr("planflow.approve.noRights")}</p>
     ),
     track: (
       <div className="space-y-2 text-sm">
-        <p>Check-ins on each approved goal build {name}&apos;s progress over time.</p>
+        <p>{tr("planflow.track.text", { name })}</p>
         <Link href={`/journey/${plan.learner.id}#working-on`} className="text-primary hover:underline">
-          Log check-ins on the journey page
+          {tr("planflow.track.link")}
         </Link>
       </div>
     ),
     review_update: (
       <div className="space-y-3 text-sm">
         {plan.versions.length === 0 ? (
-          <p className="text-muted-foreground">No approved versions yet.</p>
+          <p className="text-muted-foreground">{tr("planflow.versions.none")}</p>
         ) : (
           <ul>
             {plan.versions.map((v) => (
               <li key={v.id}>
                 <Link href={`/plan/${plan.learner.id}/versions/${v.id}`} className="text-primary hover:underline">
-                  Version {v.version}
+                  {tr("planflow.versions.row", { n: v.version, date: new Date(v.approved_at).toLocaleDateString() })}
                 </Link>
-                , approved {new Date(v.approved_at).toLocaleDateString()}
               </li>
             ))}
           </ul>
         )}
         {approvedGoals.some((g) => g.review_date) && (
           <p>
-            Next review:{" "}
-            {approvedGoals
-              .map((g) => g.review_date)
-              .filter(Boolean)
-              .sort()[0]}
+            {tr("planflow.nextReview", {
+              date:
+                approvedGoals
+                  .map((g) => g.review_date)
+                  .filter(Boolean)
+                  .sort()[0] ?? "",
+            })}
           </p>
         )}
         <Button variant="outline" size="sm" onClick={() => setStep("review")}>
-          Start a review: add or change goals
+          {tr("planflow.startReview")}
         </Button>
       </div>
     ),
@@ -505,9 +522,9 @@ export function PlanFlow({
 
   return (
     <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-8">
-      <nav aria-label="Plan steps">
+      <nav aria-label={tr("planflow.navLabel")}>
         <h1 className="text-2xl font-bold mb-4">
-          {name}&apos;s {planLabel}
+          {tr("plan.title", { name, plan: planLabel })}
         </h1>
         <p className="mb-4 text-xs text-muted-foreground">{disclaimer}</p>
         <ol className="space-y-1 text-sm">
@@ -517,10 +534,10 @@ export function PlanFlow({
                 type="button"
                 onClick={() => setStep(s.key)}
                 aria-current={step === s.key ? "step" : undefined}
-                className={`w-full text-left rounded-md px-2 py-1 ${step === s.key ? "bg-primary/10 font-semibold" : "hover:bg-accent"}`}
+                className={`w-full text-start rounded-md px-2 py-1 ${step === s.key ? "bg-primary/10 font-semibold" : "hover:bg-accent"}`}
               >
-                {i + 1}. {s.title}
-                {stepIsKnown(s.key, facts) && <span className="text-muted-foreground"> · known</span>}
+                {i + 1}. {tr(`planflow.step.${s.key}` as const)}
+                {stepIsKnown(s.key, facts) && <span className="text-muted-foreground"> · {tr("planflow.known")}</span>}
               </button>
             </li>
           ))}
@@ -529,8 +546,8 @@ export function PlanFlow({
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <p className="text-sm text-muted-foreground">Step {index + 1} of 12</p>
-            <CardTitle>{PLAN_STEPS[index].title}</CardTitle>
+            <p className="text-sm text-muted-foreground">{tr("planflow.stepOf", { n: index + 1 })}</p>
+            <CardTitle>{tr(`planflow.step.${PLAN_STEPS[index].key}` as const)}</CardTitle>
           </CardHeader>
           <CardContent>{body[step]}</CardContent>
         </Card>
@@ -539,32 +556,32 @@ export function PlanFlow({
             {message.text}{" "}
             {message.href && (
               <Link href={message.href} className="underline">
-                Review consent
+                {tr("planflow.reviewConsent")}
               </Link>
             )}
           </p>
         )}
         <div className="flex justify-between">
           <Button variant="outline" disabled={index === 0} onClick={() => setStep(PLAN_STEPS[index - 1].key)}>
-            Back
+            {tr("planflow.back")}
           </Button>
           <Button disabled={index === PLAN_STEPS.length - 1} onClick={ctx.next}>
-            Next
+            {tr("planflow.next")}
           </Button>
         </div>
 
         <section aria-labelledby="official-heading" className="space-y-3">
           <h2 id="official-heading" className="text-xl font-semibold">
-            The official plan
+            {tr("planflow.official.title")}
           </h2>
           {approvedItems.length === 0 && approvedGoals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nothing approved yet.</p>
+            <p className="text-sm text-muted-foreground">{tr("planflow.official.none")}</p>
           ) : (
             <>
               {approvedGoals.length > 0 && (
                 <div className="text-sm">
-                  <h3 className="font-medium">Goals</h3>
-                  <ul className="list-disc pl-5">
+                  <h3 className="font-medium">{tr("planflow.official.goals")}</h3>
+                  <ul className="list-disc ps-5">
                     {approvedGoals.map((g) => (
                       <li key={g.id}>{g.goal_text}</li>
                     ))}
@@ -573,8 +590,8 @@ export function PlanFlow({
               )}
               {PLAN_SECTIONS.filter((s) => approvedItems.some((i) => i.section === s.key)).map((s) => (
                 <div key={s.key} className="text-sm">
-                  <h3 className="font-medium">{s.label}</h3>
-                  <ul className="list-disc pl-5">
+                  <h3 className="font-medium">{tr(`planflow.section.${s.key}` as const)}</h3>
+                  <ul className="list-disc ps-5">
                     {approvedItems
                       .filter((i) => i.section === s.key)
                       .map((i) => (

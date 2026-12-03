@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 import { createClient } from "@/lib/supabase/server"
-import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
+import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { CSV_TEMPLATE, validateBulk } from "@/lib/bulk-enrollment"
 
@@ -23,23 +24,23 @@ export async function POST(request: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+  if (!user) return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
 
   const entitlement = await getEntitlement(supabase, user.id)
   if (!entitlement.can("bulk_enrollment")) {
-    return upgradeRequiredResponse("Bulk enrollment is part of the Institutional plan.", FEATURE_MIN_TIER.bulk_enrollment)
+    return upgradeRequiredResponse(await te("Bulk enrollment is part of the Institutional plan."), FEATURE_MIN_TIER.bulk_enrollment)
   }
 
   const body = await request.json().catch(() => ({}))
   if (typeof body.csv !== "string" || body.csv.length > 1_000_000) {
-    return NextResponse.json({ error: "Upload a CSV file under 1 MB." }, { status: 400 })
+    return NextResponse.json({ error: await te("Upload a CSV file under 1 MB.") }, { status: 400 })
   }
 
   const { count, error: countError } = await supabase
     .from("learner_profiles")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
-  if (countError) return dbErrorResponse(countError)
+  if (countError) return dbErrorLocalized(countError)
 
   const report = validateBulk(body.csv, Math.max(0, entitlement.learnerLimit - (count ?? 0)))
 
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
   const { error } = await supabase
     .from("learner_profiles")
     .insert(report.valid.map(({ learner }) => ({ ...learner, user_id: user.id })))
-  if (error) return dbErrorResponse(error)
+  if (error) return dbErrorLocalized(error)
 
   return NextResponse.json({ ...report, inserted: report.valid.length })
 }

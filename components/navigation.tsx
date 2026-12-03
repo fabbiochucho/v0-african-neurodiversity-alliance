@@ -29,10 +29,10 @@ export function Navigation() {
   const account = signedIn ? (
     <>
       <Button variant="outline" asChild>
-        <Link href="/dashboard">{tr("nav.dashboard")}</Link>
+        <Link href="/dashboard">{tr("iepapp.g.dashboard")}</Link>
       </Button>
       <Button variant="ghost" onClick={signOut}>
-        {tr("nav.signOut")}
+        {tr("dash.signOut")}
       </Button>
     </>
   ) : (
@@ -58,7 +58,7 @@ export function Navigation() {
 
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center text-foreground hover:text-primary transition-colors">
-                {tr("nav.resources")} <Icons.ChevronDown className="ml-1 h-4 w-4" aria-hidden="true" />
+                {tr("nav.resources")} <Icons.ChevronDown className="ms-1 h-4 w-4" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem asChild>

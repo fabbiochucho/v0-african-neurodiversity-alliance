@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { neuRafikiLinks } from "@/lib/federation/contract"
+import { t } from "@/lib/i18n"
 
 /**
  * NeuRafiki inside ANDA (brief §14, §47). Deep links follow the cross-app
@@ -13,38 +14,40 @@ export function NeuRafikiActions({
   nrUrl,
   linked,
   canReports,
+  lang = "en",
 }: {
   learnerId: string
   goalTitle?: string
   nrUrl: string | null
   linked: boolean
   canReports: boolean
+  lang?: string
 }) {
   const nr = nrUrl ? neuRafikiLinks(nrUrl) : null
   const item = "rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
 
   return (
-    <nav aria-label="Next actions" className="flex flex-wrap gap-2">
+    <nav aria-label={t("journey.actions.label", {}, lang)} className="flex flex-wrap gap-2">
       {nr && linked ? (
         <a href={nr.checkIn(learnerId, goalTitle)} className={item}>
-          Check in with NeuRafiki
+          {t("journey.actions.checkIn", {}, lang)}
         </a>
       ) : nr ? (
         <Link href="/settings/connections" className={item}>
-          Connect NeuRafiki to check in
+          {t("journey.actions.connect", {}, lang)}
         </Link>
       ) : null}
       <Link href={`/plan/${learnerId}`} className={item}>
-        Review my goals
+        {t("journey.actions.goals", {}, lang)}
       </Link>
       <Link href={`/journey/${learnerId}/report?kind=changes`} className={item}>
-        What changed?{!canReports && <span className="text-muted-foreground"> (Premium)</span>}
+        {t("journey.whatChanged", {}, lang)}{!canReports && <span className="text-muted-foreground"> ({t("iep.tier.premium", {}, lang)})</span>}
       </Link>
       <Link href={`/journey/${learnerId}/review-pack`} className={item}>
-        Prepare for review
+        {t("journey.actions.review", {}, lang)}
       </Link>
       <a href={nr ? nr.assessment() : "/self-test"} className={item}>
-        Update assessment
+        {t("journey.actions.assessment", {}, lang)}
       </a>
     </nav>
   )

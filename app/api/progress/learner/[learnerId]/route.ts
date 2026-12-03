@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { te } from "@/lib/i18n/api-text"
 
 export async function GET(request: Request, props: { params: Promise<{ learnerId: string }> }) {
   const params = await props.params;
@@ -11,14 +12,14 @@ export async function GET(request: Request, props: { params: Promise<{ learnerId
     } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Please sign in again." }, { status: 401 })
+      return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
     // Get learner profile
     const { data: learner } = await supabase.from("learner_profiles").select("*").eq("id", params.learnerId).single()
 
     if (!learner) {
-      return NextResponse.json({ error: "Learner not found" }, { status: 404 })
+      return NextResponse.json({ error: await te("Learner not found") }, { status: 404 })
     }
 
     // Get IEPs
@@ -89,6 +90,6 @@ export async function GET(request: Request, props: { params: Promise<{ learnerId
         .slice(0, 10),
     })
   } catch (err) {
-    return NextResponse.json({ error: "Something didn't save. Your information is still here. Try again." }, { status: 500 })
+    return NextResponse.json({ error: await te("Something didn't save. Your information is still here. Try again.") }, { status: 500 })
   }
 }
