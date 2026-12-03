@@ -60,3 +60,12 @@ The "an expert answered your question" email, the "set a new password" email, th
 - Igbo's word for diagnosis ("nchọpụta dọkịta") contains "doctor"; it is the site's existing term, not a name for the expert.
 - Arabic: check which way the "→" points in Telegram.
 - Hausa, Yoruba and Igbo words for "chat", "link" and "website" are guesses.
+
+## Added when the pull requests were combined (3 December 2026)
+
+Drafted by one machine pass, with no second check, in Spanish, Chinese, Russian, Arabic, Swahili, Amharic, Hausa, Yoruba, Igbo and Pidgin:
+
+- `comm.crisisNotice`: the notice shown before a community post that sounds like someone is in danger. It is safety text and is in each language's safety CSV. Its emergency sentence is copied from that language's crisis message.
+- `state.tryAgain`, `nav.check`, `donate.yourName`, `donate.yourEmail`, `donate.detailsHint`.
+- `export.introMore` and `export.table.plan_items`, `.community_posts`, `.community_replies` (also French and Portuguese).
+- `companion.consent.recipient.cloudflare` now names Google's Gemma instead of Meta's Llama in every language; only the two names were swapped.

@@ -33,7 +33,7 @@ export function englishPack(): Record<string, string> {
 }
 
 export function isSafetyKey(key: string): boolean {
-  return key.startsWith("screen.") || key === "companion.disclaimer" || key.startsWith("companion.consent.") || key === `api.${textId(CRISIS_RESPONSE)}` || (key.startsWith("api.") && /findahelpline/.test(englishPack()[key] ?? ""))
+  return key.startsWith("screen.") || key === "companion.disclaimer" || key === "comm.crisisNotice" || key.startsWith("companion.consent.") || key === `api.${textId(CRISIS_RESPONSE)}` || (key.startsWith("api.") && /findahelpline/.test(englishPack()[key] ?? ""))
 }
 
 /** All text in one language beside its English, safety text first, for the reviewer page and CSV. */
