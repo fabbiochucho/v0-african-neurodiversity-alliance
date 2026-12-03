@@ -41,7 +41,8 @@ You don't have to deal with this alone.`
 // negative could cost far more. ponytail: keyword screen only -- add a
 // classifier pass (and more languages) if owner review asks for it.
 const CRISIS_PATTERNS: RegExp[] = [
-  /\b(kill|hurt|harm|cut|hang|poison|starve)\s+(my\s*self|myself|themselves|himself|herself)\b/i,
+  // Verb endings matter: "hurting myself" got past the first version (NeuRafiki test run, 2026-11-27).
+  /\b(kill|hurt|harm|cut|hang|hung|poison|starv)(e|s|es|ing|ed|ting)?\s+(my\s*self|myself|themselves|himself|herself)\b/i,
   /\bsuicid(e|al)\b/i,
   /\bself[-\s]?harm/i,
   /\b(end|take)\s+(my|his|her|their)\s+(own\s+)?life\b/i,
