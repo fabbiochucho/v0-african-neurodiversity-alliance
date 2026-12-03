@@ -20,6 +20,7 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "settings.localisation.help": "Usado apenas para ajustar palavras como o nome do plano. A ANDA funciona da mesma forma em todo o lado.",
   "state.saveFailed": "Algo não foi guardado. As suas informações continuam aqui. Tente novamente.",
   "state.loadFailed": "Não foi possível carregar isto agora. As suas informações estão seguras. Tente novamente.",
+  "state.tryAgain": "Recarregar a página",
   "dashboard.empty.title": "O seu percurso começa aqui.",
 
   "i18n.language": "Idioma",
@@ -39,6 +40,10 @@ export const pt: Partial<Record<MessageKey, string>> = {
   "nav.news": "Notícias",
   "nav.blog": "Blog",
   "nav.signIn": "Entrar",
+  "nav.ask": "Fazer uma pergunta",
+  "nav.check": "Verificação de sinais precoces",
+  "nav.dashboard": "Painel",
+  "nav.signOut": "Terminar sessão",
   "nav.donate": "Doar",
   "nav.displaySettings": "Definições de visualização e sensoriais",
   "nav.displaySettingsShort": "Definições de visualização",

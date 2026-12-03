@@ -88,6 +88,11 @@ describe("AI chat model, consent and minimal context", () => {
     expect(cloudflareText({ result: { response: "Hello" } })).toBe("Hello")
     expect(cloudflareText({ result: { choices: [{ message: { content: "Hi" } }] } })).toBe("Hi")
     expect(cloudflareText({ success: false, errors: [] })).toBeNull()
+    // Gemma 4 can put an empty or filled thought block before the answer.
+    expect(cloudflareText({ result: { choices: [{ message: { content: "<|channel>thought\n<channel|>Hi" } }] } })).toBe("Hi")
+    expect(cloudflareText({ result: { response: "<|channel>thought\nsome reasoning<channel|>Hello" } })).toBe("Hello")
+    // Llama 3.1 8B fp8 was retired by Cloudflare on 2026-11-20.
+    expect(DEFAULT_CLOUDFLARE_MODEL).toBe("@cf/google/gemma-4-26b-a4b-it")
   })
 
   it("pulls JSON out of chatty or fenced model replies", () => {

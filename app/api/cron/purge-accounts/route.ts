@@ -7,7 +7,7 @@ import { logAdminAction } from "@/lib/admin/audit"
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
-// Daily: permanently deletes accounts staff soft-deleted more than 30 days ago and didn't restore.
+// Daily: clears unsent Telegram questions, and permanently deletes accounts staff soft-deleted more than 30 days ago and didn't restore.
 export async function GET(request: Request) {
   if (!isCronRequest(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const db = createServiceClient()
@@ -35,6 +35,10 @@ export async function GET(request: Request) {
       failed++
     }
   }
+  // A question typed in Telegram waits for the "ask an expert" button. Don't keep it past a day.
+  // ponytail: clears all of them once a day (no timestamp column); a question typed just before the run needs retyping.
+  await db.from("telegram_links").update({ pending_question: null }).not("pending_question", "is", null)
+
   // An account that could not be deleted answers 500, so the run shows as failed in Vercel.
   return NextResponse.json({ due: due?.length ?? 0, purged, failed }, { status: failed ? 500 : 200 })
 }

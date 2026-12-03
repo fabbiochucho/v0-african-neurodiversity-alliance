@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                   details are handled by our payment providers and never reach us.
                 </li>
                 <li>
-                  <strong>Things you share publicly:</strong> community posts and replies (shown with your name), resource suggestions and ratings. Posts you save are visible only to you.
+                  <strong>Things you share publicly:</strong> community posts and replies (shown with your first name), resource suggestions and ratings. Posts you save are visible only to you.
                 </li>
                 <li>
                   <strong>Questions for an expert:</strong> a question you send from Ask a question, and the reply. ANDA
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
               <p>
                 With consent, we send only their first name, their current goals, a short summary of recent check-ins
                 and, when you ask for an AI-drafted plan, the support profile you wrote. Never a surname, date of birth,
-                uploaded documents or reports. The AI runs on Cloudflare Workers AI, using Meta&apos;s open Llama model (Built with Llama). We don&apos;t
+                uploaded documents or reports. The AI runs on Cloudflare Workers AI, using Google&apos;s open Gemma model. We don&apos;t
                 save chat conversations; we only count messages to apply daily limits. AI drafts stay marked as drafts
                 until a person approves them. You can withdraw consent at any time on your{" "}
                 <Link href="/account/privacy">privacy page</Link>, and it takes effect from the next message.

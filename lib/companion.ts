@@ -39,32 +39,81 @@ You don't have to deal with this alone.`
 
 // Deliberately broad: a false positive costs one canned, kind reply; a false
 // negative could cost far more. ponytail: keyword screen only -- add a
-// classifier pass (and more languages) if owner review asks for it.
+// classifier pass if owner review asks for it. The French, Portuguese, Swahili
+// and Nigerian Pidgin lists are a first pass and need a native speaker's review.
 const CRISIS_PATTERNS: RegExp[] = [
-  /\b(kill|hurt|harm|cut|hang|poison|starve)\s+(my\s*self|myself|themselves|himself|herself)\b/i,
-  /\bsuicid(e|al)\b/i,
+  // Verb endings matter: "hurting myself" got past the first version (NeuRafiki test run, 2026-11-27).
+  /\b(kill|hurt|harm|cut|hang|hung|poison|starv)(e|s|es|ing|ed|ting)?\s+(my\s*self|myself|themselves|himself|herself)\b/i,
+  /\bcut(s|ting)?\s+(my|his|her|their)\s+(arms?|wrists?|legs?|skin)\b/i,
+  /\bsuic[ií]d/i,
   /\bself[-\s]?harm/i,
   /\b(end|take)\s+(my|his|her|their)\s+(own\s+)?life\b/i,
   /\b(want|wants|wanted|going)\s+to\s+die\b/i,
   /\bdon'?t\s+want\s+to\s+(live|be\s+alive|be\s+here)\b/i,
   /\bno\s+reason\s+to\s+live\b/i,
   /\bbetter\s+off\s+dead\b/i,
+  /\bwish\s+(i|he|she|they)\s+(was|were)\s+dead\b/i,
+  /\bend\s+it\s+all\b/i,
   /\boverdos(e|ed|ing)\b/i,
-  /\b(being|been|was|is)\s+(abused|raped|molested|beaten)\b/i,
-  /\b(sexual|physical)\s+abuse\b/i,
-  /\b(beats|hits|chains|locks)\s+(me|him|her|them|my\s+(child|son|daughter))\b/i,
+  /\b(swallow(s|ed|ing)?|took|taken|drank)\s+(all|too\s+many|a\s+lot\s+of|the\s+whole)\b.{0,40}\b(tablets?|pills?|medicines?|medication|drugs?|bleach|poison)\b/i,
+  // Harm to someone else. "hurt him" alone is too common ("loud noise hurts him"), so it needs intent.
+  /\bkill(s|ing|ed)?\s+(him|her|them|someone|everyone|(my|the|his|her|their)\s+(child|children|son|daughter|baby|kids?|husband|wife|mother|father|brother|sister|family))\b/i,
+  /\b(want|wants|wanted|going|might|will)\s+(to\s+)?(hurt|harm)\s+(him|her|them|someone|my|the)\b/i,
+  // Abuse and restraint.
+  /\b(being|been|was|is|were|are|got)\s+(abused|raped|molested|beaten|assaulted|defiled)\b/i,
+  /\b(sexual|sexually|physical|physically)\s+(abus|assault)/i,
+  /\b(rap(e|es|ed|ing)|molest(s|ed|ing)?|defil(e|es|ed|ing))\s+(me|him|her|them|my|a|the)\b/i,
+  /\b(beat|beats|beating|chain|chains|chained|chaining|whip|whips|whipped|whipping|flog|flogs|flogged|flogging|hits|locks)\s+(me|him|her|them|us|my\s+(child|son|daughter|baby|wife|husband))\b/i,
+  /\b(hit|hits|hitting|locked|tied|ties)\s+(me|my\s+(child|son|daughter|baby)|(him|her|them)\s+(up|in|to|with))\b/i,
+  // Medical emergencies.
   /\bnot\s+breathing\b/i,
   /\bunconscious\b/i,
   /\b(seizure|fitting)\s+(now|won'?t\s+stop|right\s+now)\b/i,
+  /\b(is|are|keeps?)\s+convulsing\b/i,
+  // French.
+  /\b(veux|veut|voudrais|envie\s+de)\s+mourir\b/i,
+  /\b(me|se)\s+(tuer|suicider)\b/i,
+  /\bme\s+faire\s+du\s+mal\b/i,
+  /\bplus\s+envie\s+de\s+vivre\b/i,
+  /\b(me|le|la|les)\s+(bat|frappe|viole)\b/i,
+  /\bne\s+respire\s+(plus|pas)\b/i,
+  // Portuguese.
+  /\b(quero|quer|queria|vontade\s+de)\s+morrer\b/i,
+  /\b(me|se)\s+matar\b|\bmatar[-\s]me\b/i,
+  /\bme\s+(magoar|machucar|ferir)\b/i,
+  /\bbate[-\s]me\b|\b(bate|batem|espanca)\s+(em\s+mim|nele|nela|no\s+meu|na\s+minha)\b/i,
+  /\b(violad[oa]|violou|estupr)/i,
+  /\bn[ãa]o\s+(respira|est[áa]\s+a\s+respirar)\b/i,
+  // Swahili.
+  /\b(kujiua|kujidhuru|kujinyonga|amebakwa|alibakwa|kubakwa|hapumui)\b/i,
+  /\b(nataka|anataka)\s+kufa\b/i,
+  // Nigerian Pidgin.
+  /\bkill\s+(my\s*sef|mysef|himsef|hersef)\b/i,
+  /\bwan\s+(die|kpai)\b/i,
 ]
 
 export function detectCrisis(text: string): boolean {
-  return CRISIS_PATTERNS.some((re) => re.test(text))
+  // Phone keyboards type a curly apostrophe ("don’t"), which the patterns' ' would miss.
+  const plain = text.replace(/[‘’ʼ]/g, "'")
+  return CRISIS_PATTERNS.some((re) => re.test(plain))
 }
 
 export interface ChatTurn {
   role: "user" | "assistant"
   content: string
+}
+
+/** Earlier crisis messages (and the fixed reply to each) are dropped, so they never reach the model on a later turn. */
+export function dropCrisisTurns(history: ChatTurn[]): ChatTurn[] {
+  const kept: ChatTurn[] = []
+  for (let i = 0; i < history.length; i++) {
+    if (history[i].role === "user" && detectCrisis(history[i].content)) {
+      if (history[i + 1]?.role === "assistant") i++
+      continue
+    }
+    kept.push(history[i])
+  }
+  return kept
 }
 
 /**

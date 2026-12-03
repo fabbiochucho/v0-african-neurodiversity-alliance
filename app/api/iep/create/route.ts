@@ -20,7 +20,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "learner_id is required" }, { status: 400 })
     }
 
-    const { data, error } = await supabase
+    // One plan per learner: if there is one already, the goals below join it.
+    const { data: existing } = await supabase
+      .from("ieps")
+      .select("*")
+      .eq("learner_id", learner_id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle()
+
+    const { data, error } = existing
+      ? { data: existing, error: null }
+      : await supabase
       .from("ieps")
       .insert({
         learner_id,

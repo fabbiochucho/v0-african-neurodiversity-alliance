@@ -172,38 +172,83 @@ export async function finalizeSuccessfulPayment(
   recordedTx: { id: string; purpose: string | null; subscription_id: string | null; amount: number | null },
   flutterwaveTransactionId: string,
 ): Promise<boolean> {
-  const { data: finalized } = await service
+  return finalizePayment(service, recordedTx, flutterwaveTransactionId, {
+    flutterwave_transaction_id: flutterwaveTransactionId,
+  })
+}
+
+/**
+ * Both providers' success path. Marks the payment successful (from pending,
+ * or from failed: a charge can fail and then go through on a retry) and
+ * switches the plan on. Throws if either write fails, so the webhook answers
+ * 500 and the provider sends it again; the retry finishes whatever is missing.
+ * Returns whether this call changed anything.
+ */
+export async function finalizePayment(
+  service: ReturnType<typeof createServiceClient>,
+  recordedTx: { id: string; purpose: string | null; subscription_id: string | null; amount: number | null },
+  reference: string,
+  txPatch: Record<string, string>,
+): Promise<boolean> {
+  const { data: finalized, error } = await service
     .from("payment_transactions")
-    .update({ status: "successful", flutterwave_transaction_id: flutterwaveTransactionId })
+    .update({ status: "successful", ...txPatch })
     .eq("id", recordedTx.id)
-    .eq("status", "pending")
+    .in("status", ["pending", "failed"])
     .select()
     .maybeSingle()
+  if (error) throw new Error(`Payment ${recordedTx.id} was not recorded: ${error.message}`)
 
-  if (!finalized) {
-    return false
-  }
+  if (recordedTx.purpose !== "subscription" || !recordedTx.subscription_id) return Boolean(finalized)
 
-  if (recordedTx.purpose === "subscription" && recordedTx.subscription_id) {
-    // Institutional is billed yearly; premium/pro monthly.
-    const { data: sub } = await service
-      .from("subscriptions")
-      .select("tier")
-      .eq("id", recordedTx.subscription_id)
-      .maybeSingle()
-    const periodDays = isTier(sub?.tier) ? SUBSCRIPTION_PERIOD_DAYS[sub.tier] : 30
+  const { data: sub, error: readError } = await service
+    .from("subscriptions")
+    .select("tier, flutterwave_ref")
+    .eq("id", recordedTx.subscription_id)
+    .maybeSingle()
+  if (readError) throw new Error(`Plan ${recordedTx.subscription_id} could not be read: ${readError.message}`)
 
-    await service
-      .from("subscriptions")
-      .update({
-        status: "active",
-        flutterwave_ref: flutterwaveTransactionId,
-        amount_paid: recordedTx.amount,
-        payment_date: new Date().toISOString(),
-        renewal_date: new Date(Date.now() + periodDays * 24 * 60 * 60 * 1000).toISOString(),
-      })
-      .eq("id", recordedTx.subscription_id)
-  }
+  // The payment was already recorded and this plan already carries its
+  // reference: an earlier call did all of it (also true after a refund ended
+  // the plan, so a replayed webhook can't switch it back on).
+  if (!finalized && sub?.flutterwave_ref === reference) return false
 
+  // Institutional is billed yearly; premium/pro monthly.
+  const periodDays = isTier(sub?.tier) ? SUBSCRIPTION_PERIOD_DAYS[sub.tier] : 30
+  const { error: subError } = await service
+    .from("subscriptions")
+    .update({
+      status: "active",
+      flutterwave_ref: reference,
+      amount_paid: recordedTx.amount,
+      payment_date: new Date().toISOString(),
+      renewal_date: new Date(Date.now() + periodDays * 24 * 60 * 60 * 1000).toISOString(),
+    })
+    .eq("id", recordedTx.subscription_id)
+  if (subError) throw new Error(`Payment ${recordedTx.id} succeeded but the plan was not switched on: ${subError.message}`)
+
+  return true
+}
+
+/** Provider states that mean the charge is still going through (mobile money, USSD, bank transfer). */
+const IN_PROGRESS = new Set(["pending", "ongoing", "processing", "queued"])
+
+/**
+ * Records a failed attempt, only on a payment that is still pending: a late
+ * or repeated "failed" must never undo one that succeeded. Does nothing, and
+ * returns false, while the provider says the charge is still in progress.
+ */
+export async function markPaymentFailed(
+  service: ReturnType<typeof createServiceClient>,
+  txId: string,
+  providerStatus: unknown,
+  txPatch: Record<string, string>,
+): Promise<boolean> {
+  if (IN_PROGRESS.has(String(providerStatus))) return false
+  await service
+    .from("payment_transactions")
+    .update({ status: "failed", ...txPatch })
+    .eq("id", txId)
+    .eq("status", "pending")
   return true
 }

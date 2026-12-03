@@ -4,6 +4,8 @@ import { Suspense, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Navigation } from "@/components/navigation"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Icons } from "@/lib/icons"
 import { contactHref } from "@/lib/legal"
@@ -42,6 +44,8 @@ export default function DonatePage() {
   const [donatingTier, setDonatingTier] = useState<string | null>(null)
   const [donateError, setDonateError] = useState<string | null>(null)
   const [provider, setProvider] = useState<PaymentProvider>("flutterwave")
+  const [donorName, setDonorName] = useState("")
+  const [donorEmail, setDonorEmail] = useState("")
   const tr = useT()
 
   const handleDonate = async (amount: number, tierName: string) => {
@@ -52,7 +56,13 @@ export default function DonatePage() {
       const res = await fetch(`/api/payments/${provider}/donate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, currency: "USD", tierName }),
+        body: JSON.stringify({
+          amount,
+          currency: "USD",
+          tierName,
+          ...(donorName.trim() && { donorName: donorName.trim() }),
+          ...(donorEmail.trim() && { donorEmail: donorEmail.trim() }),
+        }),
       })
       const data = await res.json()
 
@@ -174,6 +184,20 @@ export default function DonatePage() {
                 Paystack
               </button>
             </div>
+          </div>
+
+          <div className="max-w-xl mx-auto mb-10 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label htmlFor="donor-name">{tr("donate.yourName")}</Label>
+                <Input id="donor-name" value={donorName} maxLength={100} autoComplete="name" onChange={(e) => setDonorName(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="donor-email">{tr("donate.yourEmail")}</Label>
+                <Input id="donor-email" type="email" value={donorEmail} maxLength={254} autoComplete="email" onChange={(e) => setDonorEmail(e.target.value)} />
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">{tr("donate.detailsHint")}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">

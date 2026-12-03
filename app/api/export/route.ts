@@ -8,8 +8,9 @@ import { logAudit } from "@/lib/audit"
 // GET /api/export?format=json            -- everything, one JSON file
 // GET /api/export?format=csv&table=goals -- one table as CSV
 //
-// Every plan: the caller's own learners, goals, progress, reports and
-// records as one JSON file (NDPA data portability). Pro adds per-table CSV.
+// Every plan: the caller's own learners, goals (drafts included, marked by
+// approval_status), plan items, progress, reports, records and community
+// posts and replies as one JSON file (NDPA data portability). Pro adds per-table CSV.
 // Institutional adds "team": everyone on those learners' support teams and
 // their access.
 // Owner only: everything is read through the caller's own RLS-scoped client
@@ -50,12 +51,12 @@ export async function GET(request: Request) {
   const learnerIds = (learners ?? []).map((l) => l.id)
 
   const none = Promise.resolve({ data: [] as never[] })
-  const [{ data: ieps }, { data: reports }, { data: records }, { data: team }] = await Promise.all([
+  const [{ data: ieps }, { data: reports }, { data: records }, { data: team }, { data: posts }, { data: replies }] = await Promise.all([
     learnerIds.length
       ? supabase
           .from("ieps")
           .select(
-            "id, learner_id, iep_goals(id, goal_text, domain, status, baseline, target, measurement, target_completion_date, created_at, progress_logs(id, rating, notes, logged_date, logged_by, created_at))",
+            "id, learner_id, iep_plan_items(id, section, content, status, source, created_at), iep_goals(id, goal_text, domain, status, approval_status, source, baseline, target, measurement, target_completion_date, created_at, progress_logs(id, rating, notes, logged_date, logged_by, created_at))",
           )
           .in("learner_id", learnerIds)
       : Promise.resolve({ data: [] as never[] }),
@@ -74,19 +75,26 @@ export async function GET(request: Request) {
           .select("id, learner_id, learner_name, invited_email, role, permissions, status, created_at, accepted_at")
           .in("learner_id", learnerIds)
       : none,
+    supabase.from("community_posts").select("id, category, title, body, created_at").eq("user_id", user.id),
+    supabase.from("community_replies").select("id, post_id, body, created_at").eq("user_id", user.id),
   ])
 
   type Goal = { id: string; progress_logs?: Record<string, unknown>[] } & Record<string, unknown>
-  const goals = (ieps ?? []).flatMap((iep: { id: string; learner_id: string; iep_goals?: Goal[] }) =>
+  type Iep = { id: string; learner_id: string; iep_goals?: Goal[]; iep_plan_items?: Record<string, unknown>[] }
+  const planItems = (ieps ?? []).flatMap((iep: Iep) => (iep.iep_plan_items ?? []).map((i) => ({ ...i, iep_id: iep.id, learner_id: iep.learner_id })))
+  const goals = (ieps ?? []).flatMap((iep: Iep) =>
     (iep.iep_goals ?? []).map((g) => ({ ...g, iep_id: iep.id, learner_id: iep.learner_id })),
   )
   const progress = goals.flatMap((g) => (g.progress_logs ?? []).map((l) => ({ ...l, goal_id: g.id, learner_id: g.learner_id })))
   const data: Record<ExportTable, Record<string, unknown>[]> = {
     learners: learners ?? [],
     goals: goals.map(({ progress_logs: _logs, ...g }) => g),
+    plan_items: planItems,
     progress,
     reports: reports ?? [],
     records: records ?? [],
+    community_posts: posts ?? [],
+    community_replies: replies ?? [],
     team: team ?? [],
   }
   if (!orgWide) delete (data as Partial<typeof data>).team

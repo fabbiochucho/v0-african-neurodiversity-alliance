@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { FEATURE_OFF_MESSAGE, isEnabled } from "@/lib/features"
 import { aiProvider, generate } from "@/lib/ai"
 import { findReviewedAnswers, groundingPrompt, withContext } from "@/lib/reviewed-answers"
+import { isOfficialGoal } from "@/lib/journey"
 import { resolveCountry } from "@/lib/country"
 import { dbErrorResponse, upgradeRequiredResponse } from "@/lib/api-error"
 import { AI_DAILY_MESSAGES, FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
@@ -11,6 +12,7 @@ import {
   checkRateLimit,
   CRISIS_RESPONSE,
   detectCrisis,
+  dropCrisisTurns,
   hasActiveConsent,
   sanitizeHistory,
   SYSTEM_PROMPT,
@@ -91,9 +93,10 @@ export async function POST(request: Request) {
     if (learner && hasActiveConsent(events ?? [])) {
       const { data: ieps } = await supabase
         .from("ieps")
-        .select("iep_goals(goal_text, domain, status, progress_logs(rating, logged_date))")
+        .select("iep_goals(goal_text, domain, status, approval_status, progress_logs(rating, logged_date))")
         .eq("learner_id", learner.id)
-      const goals = (ieps ?? []).flatMap((i) => (i.iep_goals ?? []) as Parameters<typeof buildLearnerContext>[1])
+      // Approved goals only: unreviewed drafts are not sent to the AI.
+      const goals = (ieps ?? []).flatMap((i) => (i.iep_goals ?? []).filter(isOfficialGoal) as Parameters<typeof buildLearnerContext>[1])
       learnerContext = buildLearnerContext(learner.name, goals)
     }
   }
@@ -111,7 +114,8 @@ export async function POST(request: Request) {
   // lib/ai.ts logs only the provider status, never the conversation.
   const result = await generate({
     system,
-    messages: history,
+    // Earlier crisis messages got the fixed reply; they must not reach the model now either.
+    messages: dropCrisisTurns(history),
     maxTokens: 1024, // short conversational replies
   })
 

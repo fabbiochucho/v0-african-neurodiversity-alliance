@@ -1,6 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service"
 import {
   finalizeSuccessfulPaystackPayment,
+  markPaymentFailed,
   toVerifiedTransaction,
   transactionMatchesRecord,
   verifyPaystackTransaction,
@@ -56,15 +57,20 @@ export async function GET(request: Request) {
   })
 
   if (!isMatch || verification.status !== "success") {
-    await service
-      .from("payment_transactions")
-      .update({ status: "failed", provider: "paystack", paystack_reference: lookupRef })
-      .eq("id", recordedTx.id)
+    const failed = await markPaymentFailed(service, recordedTx.id, verification.status, {
+      provider: "paystack",
+      paystack_reference: lookupRef,
+    })
 
-    redirect(`${redirectBase}?error=payment_verification_mismatch`)
+    redirect(`${redirectBase}?error=${failed ? "payment_verification_mismatch" : "payment_pending"}`)
   }
 
-  await finalizeSuccessfulPaystackPayment(service, recordedTx, lookupRef)
+  // If saving fails, the webhook's retry finishes it.
+  const saved = await finalizeSuccessfulPaystackPayment(service, recordedTx, lookupRef).then(
+    () => true,
+    (err) => (console.error(err), false),
+  )
+  if (!saved) redirect(`${redirectBase}?error=activation_delayed`)
 
   redirect(
     recordedTx.purpose === "subscription"

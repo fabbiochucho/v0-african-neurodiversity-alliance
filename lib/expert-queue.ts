@@ -17,6 +17,8 @@ export async function queueExpertQuestion(
   if (question.length < 5 || question.length > MAX_QUESTION_CHARS) {
     return { ok: false, error: `Please write between 5 and ${MAX_QUESTION_CHARS} characters.`, status: 400 }
   }
+  // Crisis first: the cap below must never stand between someone and the crisis reply.
+  const crisis = detectCrisis(question)
   const db = createServiceClient()
   const { count, error: countError } = await db
     .from("expert_questions")
@@ -24,14 +26,13 @@ export async function queueExpertQuestion(
     .eq("user_id", userId)
     .eq("status", "open")
   if (countError) return { ok: false, error: "Questions are unavailable right now.", status: 500 }
-  if ((count ?? 0) >= MAX_OPEN_QUESTIONS) {
+  if (!crisis && (count ?? 0) >= MAX_OPEN_QUESTIONS) {
     return {
       ok: false,
       error: `You already have ${MAX_OPEN_QUESTIONS} questions waiting for an expert. You can send another once one is answered.`,
       status: 429,
     }
   }
-  const crisis = detectCrisis(question)
   const { error } = await db.from("expert_questions").insert({ user_id: userId, question, channel, crisis })
   if (error) return { ok: false, error: "Questions are unavailable right now.", status: 500 }
   return { ok: true, crisis }
