@@ -41,6 +41,8 @@ export async function GET(request: Request, props: { params: Promise<{ learnerId
     `,
       )
       .in("iep_id", ieps?.map((i) => i.id) || [])
+      // Drafts nobody approved are not part of the plan.
+      .eq("approval_status", "approved")
 
     // Calculate overall progress
     let totalRatings = 0

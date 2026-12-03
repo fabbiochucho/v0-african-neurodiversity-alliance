@@ -156,3 +156,34 @@ test("directory: suggest an organisation", async ({ page }) => {
   await submit.click()
   await expect(page.getByRole("heading", { name: "Thank you!" })).toBeVisible()
 })
+
+test("owner deletes a person, with the name typed to confirm", async ({ page }) => {
+  const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } })
+  const { data: users } = await admin.auth.admin.listUsers()
+  const user = users.users.find((u) => u.email === email)
+  const { data: learner, error } = await admin
+    .from("learner_profiles")
+    .insert({ user_id: user!.id, name: "E2E Person" })
+    .select("id")
+    .single()
+  expect(error).toBeNull()
+
+  await signIn(page)
+  await page.goto(`/journey/${learner!.id}/profile`)
+  const remove = page.getByRole("button", { name: "Delete E2E Person" })
+  await expect(remove).toBeDisabled()
+  await page.getByLabel("Type E2E Person to confirm").fill("E2E Person")
+  await remove.click()
+  await page.waitForURL("**/dashboard")
+  const { data: left } = await admin.from("learner_profiles").select("id").eq("id", learner!.id)
+  expect(left).toEqual([])
+})
+
+test("the header shows the dashboard and sign out when signed in", async ({ page }) => {
+  await signIn(page)
+  await page.goto("/about")
+  const header = page.getByRole("navigation").first()
+  await expect(header.getByRole("link", { name: "Dashboard" })).toBeVisible()
+  await header.getByRole("button", { name: "Sign out" }).click()
+  await expect(header.getByRole("link", { name: "Sign In" })).toBeVisible()
+})

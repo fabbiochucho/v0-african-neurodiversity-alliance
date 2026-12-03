@@ -37,6 +37,7 @@ export const en = {
   "settings.localisation.help": "Used only to adjust words like the name of the plan. ANDA works the same everywhere.",
   "state.saveFailed": "Something didn't save. Your information is still here. Try again.",
   "state.loadFailed": "We couldn't load this just now. Your information is safe. Try again.",
+  "state.tryAgain": "Reload the page",
   "dashboard.empty.title": "Your journey starts here.",
 
   // Site language
@@ -58,7 +59,8 @@ export const en = {
   "nav.news": "News",
   "nav.blog": "Blog",
   "nav.signIn": "Sign In",
-  "nav.donate": "Donate",
+  "nav.ask": "Ask a question",
+  "nav.check": "Early signs check",  "nav.donate": "Donate",
   "nav.displaySettings": "Display and sensory settings",
   "nav.displaySettingsShort": "Display settings",
   "nav.openMenu": "Open menu",

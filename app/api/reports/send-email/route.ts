@@ -9,6 +9,12 @@ import { NextResponse } from "next/server"
 import { te } from "@/lib/i18n/api-text"
 import { Resend } from "resend"
 import { getBranding, type Branding } from "@/lib/branding"
+import { z } from "zod"
+import { logAudit, recentAuditCount } from "@/lib/audit"
+
+const bodySchema = z.object({ report_id: z.string().uuid(), recipient_email: z.string().trim().email().max(254) })
+const REPORT_EMAILED = "report emailed"
+const MAX_REPORT_EMAILS_PER_DAY = 20
 
 export async function POST(request: Request) {
   try {
@@ -26,10 +32,15 @@ export async function POST(request: Request) {
       return upgradeRequiredResponse(await te("Emailing reports is part of the Pro plan."), FEATURE_MIN_TIER.email_reports)
     }
 
-    const { report_id, recipient_email } = await request.json()
+    const parsed = bodySchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Choose a report and enter one valid email address." }, { status: 400 })
+    }
+    const { report_id, recipient_email } = parsed.data
 
-    if (!report_id || !recipient_email) {
-      return NextResponse.json({ error: await te("Missing required fields") }, { status: 400 })
+    // The email comes from ANDA's address, so cap how many one account can send.
+    if ((await recentAuditCount(user.id, REPORT_EMAILED)) >= MAX_REPORT_EMAILS_PER_DAY) {
+      return NextResponse.json({ error: "You've reached today's limit for emailing reports. Try again tomorrow." }, { status: 429 })
     }
 
     // Get report
@@ -46,6 +57,7 @@ export async function POST(request: Request) {
     if (!emailSent) {
       return NextResponse.json({ error: await te("Failed to send email") }, { status: 500 })
     }
+    await logAudit({ actorId: user.id, action: "export", resource: REPORT_EMAILED, learnerId: report.learner_id })
 
     // Update report status
     await supabase

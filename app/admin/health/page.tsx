@@ -68,7 +68,6 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     ["Flutterwave", set(process.env.FLUTTERWAVE_SECRET_KEY)],
     ["Paystack", set(process.env.PAYSTACK_SECRET_KEY)],
     ["Scheduled jobs (CRON_SECRET)", set(process.env.CRON_SECRET)],
-    ["Error reporting (Sentry)", set(process.env.NEXT_PUBLIC_SENTRY_DSN) || set(process.env.SENTRY_DSN)],
   ]
   const ago = (d: string | null | undefined) => {
     if (!d) return "never"
@@ -80,7 +79,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     <AdminPage
       title="System health"
       message={msg}
-      intro={<p>What&apos;s set up, what ran recently, and accounts flagged for review. Errors and response times are in Sentry.</p>}
+      intro={<p>What&apos;s set up, what ran recently, and accounts flagged for review. Errors and response times are in the Vercel project&apos;s logs; ANDA has no separate error-reporting service.</p>}
     >
       <div className="grid md:grid-cols-2 gap-6">
         <Card>

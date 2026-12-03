@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "ያለፉት 30 ቀናት ክትትሎቻቸው አጭር ማጠቃለያ (ለእያንዳንዱ ግብ አማካይ ደረጃ፣ እና እየጨመረ ወይም እየቀነሰ መሆኑ)",
  "companion.consent.sent.3": "በAI የተረቀቀ ዕቅድ ሲጠይቁ ብቻ፦ እርስዎ የጻፉት የድጋፍ መገለጫ (ጥንካሬዎች፣ አስቸጋሪ ነገሮች፣ የሚረዱ ነገሮች፣ ተግባቦት፣ የስሜት ሕዋሳት ፍላጎቶች፣ የትምህርት ቤት ሁኔታ)",
  "companion.consent.notSharedList": "የአባት/የቤተሰብ ስም፣ ዕድሜ ወይም የትውልድ ቀን፣ ፆታ፣ አገር፣ የመረጧቸው የድጋፍ ዘርፎች ወይም ዲያግኖሲሶች፣ የተጫኑ ግምገማዎች ወይም የባለሙያ ሪፖርቶች፣ የክትትል ማስታወሻዎች፣ ሪፖርቶች።",
- "companion.consent.recipient.cloudflare": "Cloudflare፤ ከአጋዡ በስተጀርባ ያለውን ክፍት የAI ሞዴል (የMeta Llama) የሚያስኬደው",
+ "companion.consent.recipient.cloudflare": "Cloudflare፤ ከአጋዡ በስተጀርባ ያለውን ክፍት የAI ሞዴል (የGoogle Gemma) የሚያስኬደው",
  "companion.consent.recipient.anthropic": "Anthropic፤ ከአጋዡ በስተጀርባ ያለውን የAI ሞዴል የሚያቀርበው ኩባንያ",
  "companion.consent.whyText": "የአጋዡ ጥቆማዎችና ማንኛውም በAI የተረቀቀ ዕቅድ ከሰውየውና በእውነት እየሠሩባቸው ካሉ ግቦች ጋር እንዲስማሙ።",
  "companion.consent.storage.cloudflare": "ANDA ውይይቶችዎን አያስቀምጥም። Cloudflare ምላሽ ለማዘጋጀት እያንዳንዱን መልእክት ያስኬዳል፤ የደንበኞችን ይዘት የAI ሞዴሎችን ለማሠልጠን እንደማይጠቀምም ይገልጻል።",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "የANDA ባለሙያ በድረ-ገጹ ላይ ለላኩት ጥያቄ መልስ ሰጥተዋል። ለማንበብ ወደ ANDA ይግቡ (ጥያቄ ይጠይቁ → የእርስዎ ጥያቄዎች)።",
  "tg.cmd.mine": "ለባለሙያ ያቀረቧቸው ጥያቄዎች",
  "tg.cmd.help": "ይህ እንዴት እንደሚሠራ",
- "tg.cmd.stop": "የዚህን ውይይት ግንኙነት አቋርጥ"
+ "tg.cmd.stop": "የዚህን ውይይት ግንኙነት አቋርጥ",
+ "export.introMore": "ፋይሉ የዕቅዳቸውን ዝርዝሮች እንዲሁም በማኅበረሰቡ ውስጥ የጻፏቸውን ልጥፎችና ምላሾች ይጨምራል።",
+ "export.table.plan_items": "የዕቅድ ዝርዝሮች (CSV)",
+ "export.table.community_posts": "የማኅበረሰብ ልጥፎች (CSV)",
+ "export.table.community_replies": "የማኅበረሰብ ምላሾች (CSV)",
+ "nav.ask": "ጥያቄ ይጠይቁ",
+ "state.tryAgain": "ገጹን እንደገና ይጫኑ",
+ "nav.check": "የመጀመሪያ ምልክቶች ፍተሻ",
+ "donate.yourName": "ስምዎ (አማራጭ)",
+ "donate.yourEmail": "ኢሜይልዎ (አማራጭ)",
+ "donate.detailsHint": "የክፍያ አገልግሎት ሰጪው ደረሰኝ እንዲልክልዎ ከፈለጉ እነዚህን ይስጡ። ከክፍያ መዝገቡ ጋር እናስቀምጣቸዋለን፤ ለሌላ ለምንም ነገር አንጠቀምባቸውም።",
+ "comm.crisisNotice": "እርስዎ ወይም ሌላ ሰው አደጋ ላይ ሊሆኑ የሚችሉ ይመስላል። ማንም ሰው በአፋጣኝ አደጋ ላይ ከሆነ፣ አሁኑኑ ወደ አካባቢዎ የአደጋ ጊዜ ስልክ ቁጥር ይደውሉ ወይም በአቅራቢያዎ ወዳለ ሆስፒታል ይሂዱ። ለአገርዎ የሚሆን ነጻ የቀውስ ጊዜ የእርዳታ መስመር በ findahelpline.com ማግኘት ይችላሉ። መልእክትዎ ገና አልተለጠፈም፤ እዚህ የሚለጠፉ ጽሑፎች ለሁሉም የሚታዩ ናቸው፤ ስምዎንም ያሳያሉ። አሁንም መለጠፍ ከፈለጉ አዝራሩን እንደገና ይጫኑ።"
 }

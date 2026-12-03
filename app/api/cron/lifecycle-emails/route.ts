@@ -52,6 +52,7 @@ export async function GET(request: Request) {
 
   const base = appUrl()
   const now = new Date().toISOString()
+  let failedBatches = 0
   const langOf = (d: Due) => pickLanguage(d.language)
   await Promise.all([...new Set([...welcomeDue, ...reminderDue].map(langOf))].map(loadLanguage))
 
@@ -62,6 +63,7 @@ export async function GET(request: Request) {
       const { error } = await resend!.batch.send(batch.map((d) => ({ from: DIGEST_FROM, to: d.email, ...build(d) })))
       if (error) {
         console.error(`Lifecycle ${mark} batch ${i / BATCH_SIZE} failed:`, error)
+        failedBatches++
         continue
       }
       await supabase.from("email_lifecycle").update({ [mark]: now }).in("user_id", batch.map((d) => d.user_id))
@@ -83,5 +85,6 @@ export async function GET(request: Request) {
     "last_reminder_at",
   )
 
-  return NextResponse.json({ welcomed, reminded })
+  // A run that lost a batch answers 500, so it shows as failed in Vercel instead of passing quietly.
+  return NextResponse.json({ welcomed, reminded, failedBatches }, { status: failedBatches ? 500 : 200 })
 }

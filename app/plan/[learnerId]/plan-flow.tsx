@@ -495,7 +495,9 @@ export function PlanFlow({
           <ul>
             {plan.versions.map((v) => (
               <li key={v.id}>
-                {tr("planflow.versions.row", { n: v.version, date: new Date(v.approved_at).toLocaleDateString() })}
+                <Link href={`/plan/${plan.learner.id}/versions/${v.id}`} className="text-primary hover:underline">
+                  {tr("planflow.versions.row", { n: v.version, date: new Date(v.approved_at).toLocaleDateString() })}
+                </Link>
               </li>
             ))}
           </ul>

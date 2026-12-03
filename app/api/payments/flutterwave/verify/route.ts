@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/service"
-import { finalizeSuccessfulPayment, transactionMatchesRecord, verifyFlutterwaveTransaction } from "@/lib/payments/flutterwave"
+import { finalizeSuccessfulPayment, markPaymentFailed, transactionMatchesRecord, verifyFlutterwaveTransaction } from "@/lib/payments/flutterwave"
 import { redirect } from "next/navigation"
 
 export const dynamic = "force-dynamic"
@@ -57,16 +57,19 @@ export async function GET(request: Request) {
   })
 
   if (!isMatch || verification.status !== "successful") {
-    await service
-      .from("payment_transactions")
-      .update({ status: "failed", flutterwave_transaction_id: transactionId })
-      .eq("id", recordedTx.id)
+    const failed = await markPaymentFailed(service, recordedTx.id, verification.status, {
+      flutterwave_transaction_id: transactionId,
+    })
 
-    redirect(`${redirectBase}?error=payment_verification_mismatch`)
+    redirect(`${redirectBase}?error=${failed ? "payment_verification_mismatch" : "payment_pending"}`)
   }
 
-  // Only mark paid once verified + matched.
-  await finalizeSuccessfulPayment(service, recordedTx, transactionId)
+  // Only mark paid once verified + matched. If saving fails, the webhook's retry finishes it.
+  const saved = await finalizeSuccessfulPayment(service, recordedTx, transactionId).then(
+    () => true,
+    (err) => (console.error(err), false),
+  )
+  if (!saved) redirect(`${redirectBase}?error=activation_delayed`)
 
   redirect(
     recordedTx.purpose === "subscription"

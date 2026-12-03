@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { DiscoveredList } from "@/components/discovered-list"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
@@ -93,6 +94,8 @@ export default function LearningPage() {
   const tr = useT()
   const [resources, setResources] = useState<LearningResource[]>([])
   const [loading, setLoading] = useState(true)
+  // What went wrong, if anything: the list did not load, or a suggestion or rating did not save.
+  const [failed, setFailed] = useState<"" | "load" | "save">("")
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedFormat, setSelectedFormat] = useState("all")
 
@@ -110,13 +113,14 @@ export default function LearningPage() {
   useEffect(() => {
     async function load() {
       const supabase = createClient()
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("learning_resources")
         .select("*")
         .eq("is_published", true)
         .order("rating", { ascending: false })
       setResources(((data as Row[]) || []).map(mapRow))
       setLoading(false)
+      if (error) setFailed("load")
     }
     load()
   }, [])
@@ -137,6 +141,7 @@ export default function LearningPage() {
       submitted_by_email: submission.submittedByEmail.trim() || null,
     })
     setSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setSubmitDone(true)
       setSubmission(emptySubmission)
@@ -153,6 +158,7 @@ export default function LearningPage() {
       comment: ratingComment.trim() || null,
     })
     setRatingSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setRatedIds((prev) => new Set(prev).add(ratingItem.id))
       setRatingItem(null)
@@ -241,7 +247,14 @@ export default function LearningPage() {
             </p>
           </div>
 
-          {loading ? (
+          {failed === "load" ? (
+            <p role="alert" className="text-center text-destructive">
+              {tr("state.loadFailed")}{" "}
+              <button type="button" className="underline" onClick={() => window.location.reload()}>
+                {tr("state.tryAgain")}
+              </button>
+            </p>
+          ) : loading ? (
             <p className="text-center text-muted-foreground">{tr("learn.loading")}</p>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
@@ -457,6 +470,11 @@ export default function LearningPage() {
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
                   {tr("dir.cancel")}
                 </Button>
+                {failed === "save" && (
+                  <p role="alert" className="w-full text-sm text-destructive">
+                    {t("state.saveFailed")}
+                  </p>
+                )}
                 <Button onClick={handleSubmit} disabled={submitting || !submission.title.trim()}>
                   {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>
@@ -492,6 +510,11 @@ export default function LearningPage() {
             <Button variant="outline" onClick={() => setRatingItem(null)}>
               {tr("dir.cancel")}
             </Button>
+            {failed === "save" && (
+              <p role="alert" className="w-full text-sm text-destructive">
+                {t("state.saveFailed")}
+              </p>
+            )}
             <Button onClick={handleSubmitRating} disabled={ratingSubmitting || ratingValue < 1}>
               {ratingSubmitting ? tr("dir.submitting") : tr("dir.submitRating")}
             </Button>

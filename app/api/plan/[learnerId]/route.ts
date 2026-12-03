@@ -8,7 +8,11 @@ import { hasActiveConsent } from "@/lib/companion"
 import { aiProvider, extractJson, generate } from "@/lib/ai"
 import { AI_DRAFT_JSON_INSTRUCTIONS, aiDraftPrompt, draftGoalsFromTemplates, parseAiDraft } from "@/lib/iep-plan"
 import { loadPlan } from "@/lib/plan-data"
-import { logAudit } from "@/lib/audit"
+import { isOfficialGoal } from "@/lib/journey"
+import { logAudit, recentAuditCount } from "@/lib/audit"
+
+const AI_DRAFT_REQUESTED = "AI plan draft requested"
+const MAX_AI_DRAFTS_PER_DAY = 10
 
 const AI_SYSTEM = `You help families and educators in Africa draft a practical support plan (IEP). You are not a clinician: never diagnose, never suggest medication or treatment, never invent facts about the person. Write short, concrete, strengths-based drafts. A person will review and approve everything; nothing you write is final.`
 
@@ -74,12 +78,20 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
       return NextResponse.json({ error: "consent_required", consent_url: `/companion/consent/${plan.learner.id}` }, { status: 403 })
     }
 
+    // Each draft is a paid model call, so cap them per account. Counted before
+    // the call so failed attempts count too.
+    if ((await recentAuditCount(user.id, AI_DRAFT_REQUESTED)) >= MAX_AI_DRAFTS_PER_DAY) {
+      return NextResponse.json({ error: "You've reached today's limit for AI drafts. Use templates, or try again tomorrow." }, { status: 429 })
+    }
+    await logAudit({ actorId: user.id, action: "change", resource: AI_DRAFT_REQUESTED, learnerId: plan.learner.id })
+
     const result = await generate({
       system: AI_SYSTEM,
       messages: [
         {
           role: "user",
-          content: `${aiDraftPrompt(plan.learner.name.trim().split(/\s+/)[0], plan.profile, existing)}\n\n${AI_DRAFT_JSON_INSTRUCTIONS}`,
+          // Only goals a person approved go to the AI as "current goals", never unreviewed drafts.
+          content: `${aiDraftPrompt(plan.learner.name.trim().split(/\s+/)[0], plan.profile, plan.goals.filter(isOfficialGoal).map((g) => g.goal_text))}\n\n${AI_DRAFT_JSON_INSTRUCTIONS}`,
         },
       ],
       maxTokens: 2048,
@@ -91,6 +103,10 @@ export async function POST(request: Request, props: { params: Promise<{ learnerI
     // Never trust the model's shape: parseAiDraft validates every field.
     const parsed = parseAiDraft(extractJson(result.text))
     if (!parsed) return NextResponse.json({ error: await te("AI drafting returned nothing usable. Use templates instead.") }, { status: 502 })
+
+    // The AI didn't see the drafts, so drop any goal that repeats one.
+    const have = new Set(existing.map((g) => g.trim().toLowerCase()))
+    parsed.goals = parsed.goals.filter((g) => !have.has(g.goal_text.trim().toLowerCase()))
 
     if (parsed.goals.length > 0) {
       const { error } = await supabase

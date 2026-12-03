@@ -26,6 +26,9 @@ async function addStaff(formData: FormData) {
   // Staff must already have an ANDA account (they set their own password and 2FA).
   const { data: profile } = await db.from("profiles").select("id, email").eq("email", email).maybeSingle()
   if (!profile) redirect("/admin/staff?msg=no-account")
+  // The profile row is only a lookup: the role goes to whoever really signs in with this email, and has confirmed it.
+  const { data: auth } = await db.auth.admin.getUserById(profile.id)
+  if (auth.user?.email?.toLowerCase() !== email || !auth.user.email_confirmed_at) redirect("/admin/staff?msg=no-account")
   const { data: before } = await db.from("staff_members").select("role").eq("user_id", profile.id).maybeSingle()
   const { error } = await db
     .from("staff_members")

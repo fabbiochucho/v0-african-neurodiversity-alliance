@@ -20,6 +20,7 @@ import { getActiveLink } from "@/lib/federation/remote"
 import { neuRafikiLinks } from "@/lib/federation/contract"
 import { t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
+import { staffRole } from "@/lib/admin"
 
 // The unified, person-centred ANDA dashboard: one card per person being
 // supported, answering "how are they doing, what are we working on, what's
@@ -50,6 +51,7 @@ export default async function DashboardPage() {
       .neq("owner_id", user.id),
   ])
 
+  const staff = await staffRole()
   const team = (teamRows ?? []) as SupportTeamMember[]
   const invites = team.filter((m) => m.status === "pending")
   const sharedIds = team.filter((m) => m.status === "active" && m.member_user_id === user.id).map((m) => m.learner_id)
@@ -185,6 +187,11 @@ export default async function DashboardPage() {
             <Link href="/account" className="hover:underline">
               {t("dash.link.account", {}, lang)}
             </Link>
+            {staff?.role && (
+              <Link href="/admin" className="hover:underline">
+                Admin
+              </Link>
+            )}
             <Link href="/people/new" className="hover:underline">
               {t("dash.link.profile", {}, lang)}
             </Link>

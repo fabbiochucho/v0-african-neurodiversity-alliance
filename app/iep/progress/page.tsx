@@ -50,6 +50,7 @@ export default async function IEPProgressPage() {
         .from("iep_goals")
         .select("id, goal_text, domain, progress_logs(rating, logged_date, notes)")
         .in("iep_id", iepIds)
+        .eq("approval_status", "approved")
       goals = (data || []) as unknown as GoalWithLogs[]
     }
 

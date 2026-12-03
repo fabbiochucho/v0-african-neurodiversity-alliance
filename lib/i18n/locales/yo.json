@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Àkópọ̀ kúkúrú àwọn check-in wọn láti ọjọ́ 30 sẹ́yìn (ìpíndọ́gba ìdíwọ̀n fún àfojúsùn kọ̀ọ̀kan àti bóyá ó ń lọ sókè tàbí sílẹ̀)",
  "companion.consent.sent.3": "Kìkì ìgbà tí ẹ bá béèrè fún ètò tí AI kọ: profaili àtìlẹ́yìn tí ẹ kọ (àwọn agbára, ìṣòro, ohun tó ń ṣèrànwọ́, ìbánisọ̀rọ̀, àwọn àìní sensory, ipò ilé-ìwé)",
  "companion.consent.notSharedList": "Orúkọ ìdílé, Ọjọ́ orí tàbí ọjọ́ ìbí, Akọ tàbí abo, Orílẹ̀-èdè, Àwọn agbègbè àtìlẹ́yìn tàbí diagnosis tí ẹ yàn, Àwọn àyẹ̀wò tàbí ìjábọ̀ onímọ̀ tí ẹ gbé sókè, Àkọsílẹ̀ check-in, Àwọn ìjábọ̀.",
- "companion.consent.recipient.cloudflare": "Cloudflare, tó ń ṣiṣẹ́ model AI tó ṣí sílẹ̀ (Llama ti Meta) tó wà lẹ́yìn olùrànlọ́wọ́ náà",
+ "companion.consent.recipient.cloudflare": "Cloudflare, tó ń ṣiṣẹ́ model AI tó ṣí sílẹ̀ (Gemma ti Google) tó wà lẹ́yìn olùrànlọ́wọ́ náà",
  "companion.consent.recipient.anthropic": "Anthropic, ilé-iṣẹ́ tó ń pèsè model AI tó wà lẹ́yìn olùrànlọ́wọ́ náà",
  "companion.consent.whyText": "Kí àwọn àbá olùrànlọ́wọ́, àti ètò èyíkéyìí tí AI kọ, lè bá ẹni náà àti àwọn àfojúsùn tí ẹ ń ṣiṣẹ́ lé lórí gan-an mu.",
  "companion.consent.storage.cloudflare": "ANDA kì í fi àwọn ìfọ̀rọ̀wérọ̀ yín pamọ́. Cloudflare máa ń ṣiṣẹ́ lórí ìfiránṣẹ́ kọ̀ọ̀kan láti mú èsì jáde, ó sì sọ pé òun kì í lo àkóónú oníbàárà láti kọ́ àwọn model AI.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "Onímọ̀ ANDA kan ti dáhùn ìbéèrè tí ẹ fi ránṣẹ́ lórí ojú-òpó wẹ́ẹ̀bù. Ẹ wọlé sí ANDA láti kà á (Béèrè ìbéèrè → Àwọn ìbéèrè yín).",
  "tg.cmd.mine": "Àwọn ìbéèrè yín fún onímọ̀",
  "tg.cmd.help": "Bí èyí ṣe ń ṣiṣẹ́",
- "tg.cmd.stop": "Yọ ìsopọ̀ ìjíròrò yìí kúrò"
+ "tg.cmd.stop": "Yọ ìsopọ̀ ìjíròrò yìí kúrò",
+ "export.introMore": "Fáìlì náà tún ní àwọn ohun inú ètò wọn, àti àwọn àkọsílẹ̀ àti ìdáhùn yín nínú àwùjọ.",
+ "export.table.plan_items": "àwọn ohun inú ètò (CSV)",
+ "export.table.community_posts": "àkọsílẹ̀ àwùjọ (CSV)",
+ "export.table.community_replies": "ìdáhùn àwùjọ (CSV)",
+ "nav.ask": "Béèrè ìbéèrè",
+ "state.tryAgain": "Tún ojú-ìwé náà gbé",
+ "nav.check": "Àyẹ̀wò àwọn àmì ìbẹ̀rẹ̀",
+ "donate.yourName": "Orúkọ yín (kò pọn dandan)",
+ "donate.yourEmail": "Ímeèlì yín (kò pọn dandan)",
+ "donate.detailsHint": "Ẹ fún wa ní ìwọ̀nyí tí ẹ bá fẹ́ kí ilé-iṣẹ́ ìsanwó fi rìsíìtì ránṣẹ́ sí yín. A máa ń tọ́jú wọn pẹ̀lú àkọsílẹ̀ ìsanwó náà, a kò sì lò wọ́n fún nǹkan mìíràn.",
+ "comm.crisisNotice": "Ó jọ pé ẹ̀yin tàbí ẹlòmíràn lè wà nínú ewu. Tí ẹnikẹ́ni bá wà nínú ewu lójú ẹsẹ̀, ẹ kàn sí nọ́ńbà pàjáwìrì àdúgbò yín tàbí kí ẹ lọ sí ilé ìwòsàn tó súnmọ́ yín jù lọ nísinsìnyí. Ẹ lè rí nọ́ńbà ìrànlọ́wọ́ pàjáwìrì ọ̀fẹ́ fún orílẹ̀-èdè yín ní findahelpline.com. A kò tíì fi ọ̀rọ̀ yín síta: gbogbo ènìyàn ló lè rí ohun tí a bá fi síbí, ó sì ń fi orúkọ yín hàn. Ẹ tẹ bọ́tìnnì náà lẹ́ẹ̀kan sí i tí ẹ bá ṣì fẹ́ fi í síta."
 }

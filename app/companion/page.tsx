@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { hasActiveConsent } from "@/lib/companion"
 import { buildNudges, matchResources, type NudgeGoal, type ResourceLike } from "@/lib/companion-nudges"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
+import { isOfficialGoal } from "@/lib/journey"
 import { CompanionChat } from "./companion-chat"
 import { t } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
@@ -35,7 +36,7 @@ export default async function CompanionPage() {
     ids.length > 0
       ? await supabase
           .from("ieps")
-          .select("learner_id, iep_goals(id, goal_text, domain, status, target_completion_date, progress_logs(rating, logged_date))")
+          .select("learner_id, iep_goals(id, goal_text, domain, status, approval_status, target_completion_date, progress_logs(rating, logged_date))")
           .in("learner_id", ids)
       : { data: [] }
 
@@ -43,7 +44,7 @@ export default async function CompanionPage() {
   const people = (learners ?? []).map((l) => {
     const goals = (ieps ?? [])
       .filter((i) => i.learner_id === l.id)
-      .flatMap((i) => (i.iep_goals ?? []) as NudgeGoal[])
+      .flatMap((i) => (i.iep_goals ?? []).filter(isOfficialGoal) as NudgeGoal[])
     const firstName = l.name.trim().split(/\s+/)[0]
     const areas = Array.from(new Set(goals.filter((g) => g.status === "in_progress").map((g) => g.domain ?? "")))
     return {
@@ -132,7 +133,7 @@ export default async function CompanionPage() {
               {t("companion.chatHeading", {}, lang)}
             </h2>
             <p role="note" className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-              {t("companion.disclaimer", {}, lang)} {t("companion.notSaved", {}, lang)} <span lang="en">Built with Llama.</span>
+              {t("companion.disclaimer", {}, lang)} {t("companion.notSaved", {}, lang)}
             </p>
             <p className="text-sm">
               {groundingBefore}

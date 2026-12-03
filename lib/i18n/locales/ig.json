@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Nchịkọta dị mkpirikpi nke check-in ya n'ụbọchị 30 gara aga (nkezi akara maka ebumnuche ọ bụla, na ma ọ̀ na-arị elu ka ọ̀ na-ada)",
  "companion.consent.sent.3": "Naanị mgbe ị rịọrọ atụmatụ AI depụtara: profaịlụ nkwado i dere (ike ya, ihe siri ike, ihe na-enyere aka, nkwurịta okwu, mkpa mmetụta ahụ, ọnọdụ ụlọ akwụkwọ)",
  "companion.consent.notSharedList": "Aha ezinụlọ, Afọ ma ọ bụ ụbọchị ọmụmụ, Nwoke ma ọ bụ nwaanyị, Mba, Akụkụ nkwado ma ọ bụ nchọpụta dọkịta ị họọrọ, Nyocha ma ọ bụ ripọtị ọkachamara i bugoro, Ndetu check-in, Ripọtị.",
- "companion.consent.recipient.cloudflare": "Cloudflare, nke na-agba AI model mepere emepe (Llama nke Meta) dị n'azụ onye inyeaka",
+ "companion.consent.recipient.cloudflare": "Cloudflare, nke na-agba AI model mepere emepe (Gemma nke Google) dị n'azụ onye inyeaka",
  "companion.consent.recipient.anthropic": "Anthropic, ụlọ ọrụ na-enye AI model dị n'azụ onye inyeaka",
  "companion.consent.whyText": "Ka aro onye inyeaka, na atụmatụ ọ bụla AI depụtara, wee dabara onye ahụ na ebumnuche unu na-arụ n'ezie.",
  "companion.consent.storage.cloudflare": "ANDA anaghị echekwa mkparịta ụka gị. Cloudflare na-ahazi ozi ọ bụla iji wepụta azịza, ọ na-ekwukwa na ọ naghị eji ọdịnaya ndị ahịa azụ AI model.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "Ọkachamara ANDA azala ajụjụ i zigara na webụsaịtị. Banye na ANDA ka ị gụọ ya (Jụọ ajụjụ → Ajụjụ gị).",
  "tg.cmd.mine": "Ajụjụ gị maka ọkachamara",
  "tg.cmd.help": "Otu nke a si arụ ọrụ",
- "tg.cmd.stop": "Wepụ njikọ mkparịta ụka a"
+ "tg.cmd.stop": "Wepụ njikọ mkparịta ụka a",
+ "export.introMore": "Faịlụ ahụ nwekwara ihe ndị dị n'atụmatụ ha, na ozi na nzaghachi gị n'obodo.",
+ "export.table.plan_items": "ihe atụmatụ (CSV)",
+ "export.table.community_posts": "ozi obodo (CSV)",
+ "export.table.community_replies": "nzaghachi obodo (CSV)",
+ "nav.ask": "Jụọ ajụjụ",
+ "state.tryAgain": "Bugharịa ibe a",
+ "nav.check": "Nlele ihe ịrịba ama mbụ",
+ "donate.yourName": "Aha gị (ọ bụghị iwu)",
+ "donate.yourEmail": "Email gị (ọ bụghị iwu)",
+ "donate.detailsHint": "Nye ihe ndị a ma ọ bụrụ na ị chọrọ ka ụlọ ọrụ na-anabata ịkwụ ụgwọ zitere gị risiti. Anyị na-edebe ha na ndekọ ịkwụ ụgwọ ahụ, anyị anaghị eji ha eme ihe ọ bụla ọzọ.",
+ "comm.crisisNotice": "Ọ dị ka gị ma ọ bụ onye ọzọ nwere ike ịnọ n'ihe ize ndụ. Ọ bụrụ na onye ọ bụla nọ n'ihe ize ndụ ozugbo, kpọọ nọmba mberede nke obodo gị ma ọ bụ gaa n'ụlọ ọgwụ kacha nso ugbu a. Ị nwere ike ịchọta nọmba enyemaka n'efu maka oge nsogbu, maka mba gị, na findahelpline.com. E bipụtabeghị ozi gị: onye ọ bụla nwere ike ịhụ ihe e bipụtara ebe a, ha na-egosikwa aha gị. Pịa bọtịnụ ahụ ọzọ ma ọ bụrụ na ị ka chọrọ ibipụta ya."
 }

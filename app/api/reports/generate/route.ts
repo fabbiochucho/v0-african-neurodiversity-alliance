@@ -3,6 +3,7 @@ import { dbErrorLocalized, upgradeRequiredResponse } from "@/lib/api-error"
 import { FEATURE_MIN_TIER, getEntitlement } from "@/lib/entitlements"
 import { generateReportContent } from "@/lib/reports-service"
 import { getBranding } from "@/lib/branding"
+import { isOfficialGoal } from "@/lib/journey"
 import { NextResponse } from "next/server"
 import { te } from "@/lib/i18n/api-text"
 
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
     }
 
     const { data: ieps } = await supabase.from("ieps").select("*, iep_goals(*)").eq("learner_id", learner_id)
+
+    // Reports cover the approved plan only, never unreviewed drafts.
+    for (const iep of ieps ?? []) iep.iep_goals = (iep.iep_goals ?? []).filter(isOfficialGoal)
 
     if (!ieps || ieps.length === 0) {
       return NextResponse.json({ error: await te("No IEPs found for this learner") }, { status: 404 })

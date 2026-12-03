@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Short summary of dia check-ins from di last 30 days (average rating for each goal and whether e dey go up or down)",
  "companion.consent.sent.3": "Only when you ask for plan wey AI draft: di support profile wey you write (strengths, difficulties, wetin dey help, communication, sensory needs, school context)",
  "companion.consent.notSharedList": "Surname, Age or date of birth, Gender, Kontri, Support areas or diagnoses wey you select, Assessments or professional reports wey you upload, Check-in notes, Reports.",
- "companion.consent.recipient.cloudflare": "Cloudflare, wey dey run di open AI model (Meta's Llama) wey dey behind di companion",
+ "companion.consent.recipient.cloudflare": "Cloudflare, wey dey run di open AI model (Google's Gemma) wey dey behind di companion",
  "companion.consent.recipient.anthropic": "Anthropic, di company wey dey provide di AI model wey dey behind di companion",
  "companion.consent.whyText": "So di companion suggestions, and any plan wey AI draft, fit match di pesin and di goals wey you really dey work on.",
  "companion.consent.storage.cloudflare": "ANDA no dey save your conversations. Cloudflare dey process each message to produce reply and e talk say e no dey use customer content to train AI models.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "ANDA expert don reply di question wey you send for di website. Sign in to ANDA to read am (Ask question → Your questions).",
  "tg.cmd.mine": "Your questions for expert",
  "tg.cmd.help": "How dis one dey work",
- "tg.cmd.stop": "Unlink dis chat"
+ "tg.cmd.stop": "Unlink dis chat",
+ "export.introMore": "Di file still get dia plan items, plus your community posts and replies.",
+ "export.table.plan_items": "plan items (CSV)",
+ "export.table.community_posts": "community posts (CSV)",
+ "export.table.community_replies": "community replies (CSV)",
+ "nav.ask": "Ask question",
+ "state.tryAgain": "Reload di page",
+ "nav.check": "Early signs check",
+ "donate.yourName": "Your name (if you want)",
+ "donate.yourEmail": "Your email (if you want)",
+ "donate.detailsHint": "Give dem if you want make di payment company send you receipt. We dey keep dem with di payment record and we no dey use dem for any other thing.",
+ "comm.crisisNotice": "E be like say you or another person fit dey for danger. If anybody dey for immediate danger, contact your local emergency number or go di nearest hospital now. You fit find free crisis line for your kontri for findahelpline.com. Your message never post yet: posts for here na public and dem dey show your name. Press di button again if you still want post am."
 }

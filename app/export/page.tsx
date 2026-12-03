@@ -27,7 +27,7 @@ export default async function ExportPage() {
         <header>
           <h1 className="text-4xl font-bold mb-2">{tr("export.title")}</h1>
           <p className="text-muted-foreground">
-            {tr("export.intro")}
+            {tr("export.intro")} {tr("export.introMore")}
           </p>
         </header>
         <ul className="space-y-2 text-sm">

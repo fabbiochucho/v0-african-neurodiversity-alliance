@@ -8,14 +8,14 @@ import { Textarea } from "@/components/ui/textarea"
 import { Trash2 } from "lucide-react"
 import { useLang, useT } from "@/components/language-provider"
 import { dateLocale } from "@/lib/i18n"
-
+import { detectCrisis } from "@/lib/companion"
 
 interface Reply {
   id: string
   body: string
   created_at: string
   user_id: string
-  profiles: { first_name: string | null; last_name: string | null } | null
+  first_name: string
 }
 
 const MAX_REPLY = 2000
@@ -34,16 +34,25 @@ export function CommunityReplies({
   const [body, setBody] = useState("")
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [crisisFor, setCrisisFor] = useState<string | null>(null)
   const tr = useT()
   const lang = useLang()
 
   const load = useCallback(async () => {
-    const { data } = await createClient()
+    const supabase = createClient()
+    const { data } = await supabase
       .from("community_replies")
-      .select("id, body, created_at, user_id, profiles(first_name, last_name)")
+      .select("id, body, created_at, user_id")
       .eq("post_id", postId)
       .order("created_at", { ascending: true })
-    setReplies((data as unknown as Reply[]) || [])
+    // First names come from a function (scripts/066): nobody can read another person's profile row.
+    const { data: nameRows } = await supabase.rpc("community_author_names", {
+      author_ids: [...new Set((data || []).map((r) => r.user_id))],
+    })
+    const names = new Map<string, string>(
+      ((nameRows as { id: string; first_name: string | null }[]) || []).map((n) => [n.id, n.first_name || ""]),
+    )
+    setReplies((data || []).map((r) => ({ ...r, first_name: names.get(r.user_id) || "" })))
     setLoading(false)
   }, [postId])
 
@@ -53,6 +62,12 @@ export function CommunityReplies({
 
   async function send() {
     if (!userId || !body.trim()) return
+    // Show the crisis notice once; sending the same text again goes through.
+    if (detectCrisis(body) && crisisFor !== body) {
+      setCrisisFor(body)
+      return
+    }
+    setCrisisFor(null)
     setSending(true)
     setError(null)
     const { error } = await createClient()
@@ -88,7 +103,7 @@ export function CommunityReplies({
             <li key={r.id} className="rounded-md bg-muted/40 p-3 text-sm">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="font-medium">
-                  {[r.profiles?.first_name, r.profiles?.last_name].filter(Boolean).join(" ") || tr("comm.memberFallback")}
+                  {r.first_name || tr("comm.memberFallback")}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleDateString(dateLocale(lang))}</time>
@@ -115,6 +130,11 @@ export function CommunityReplies({
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
+          {crisisFor && (
+            <p role="alert" className="rounded-lg border-2 border-destructive/40 bg-destructive/5 p-3 text-sm">
+              {tr("comm.crisisNotice")}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}

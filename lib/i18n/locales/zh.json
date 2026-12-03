@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "他们过去 30 天打卡记录的简短小结（每个目标的平均评分，以及是在上升还是下降）",
  "companion.consent.sent.3": "仅在您要求 AI 起草计划时：您撰写的支持档案（优势、困难、有帮助的做法、沟通、感官需求、学校情况）",
  "companion.consent.notSharedList": "姓氏、年龄或出生日期、性别、国家、您选择的支持领域或诊断、上传的评估或专业报告、打卡备注、报告。",
- "companion.consent.recipient.cloudflare": "Cloudflare，它运行着助手背后的开放 AI 模型（Meta 的 Llama）",
+ "companion.consent.recipient.cloudflare": "Cloudflare，它运行着助手背后的开放 AI 模型（Google 的 Gemma）",
  "companion.consent.recipient.anthropic": "Anthropic，提供助手背后 AI 模型的公司",
  "companion.consent.whyText": "这样，助手的建议以及任何由 AI 起草的计划，才能贴合这个人和您实际正在努力的目标。",
  "companion.consent.storage.cloudflare": "ANDA 不保存您的对话。Cloudflare 会处理每条消息以生成回复，并表示不会使用客户内容训练 AI 模型。",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "ANDA 专家已回复您在网站上发送的问题。请登录 ANDA 阅读（提问 → 您的提问）。",
  "tg.cmd.mine": "您向专家提出的问题",
  "tg.cmd.help": "使用说明",
- "tg.cmd.stop": "取消关联此聊天"
+ "tg.cmd.stop": "取消关联此聊天",
+ "export.introMore": "文件中还包含他们的计划条目，以及您在社区发布的帖子和回复。",
+ "export.table.plan_items": "计划条目 (CSV)",
+ "export.table.community_posts": "社区帖子 (CSV)",
+ "export.table.community_replies": "社区回复 (CSV)",
+ "nav.ask": "提问",
+ "state.tryAgain": "重新加载页面",
+ "nav.check": "早期迹象检查",
+ "donate.yourName": "您的姓名（可选）",
+ "donate.yourEmail": "您的电子邮箱（可选）",
+ "donate.detailsHint": "如果您希望支付服务商给您发送收据，请填写这些信息。我们会把它们与付款记录一起保存，不作其他用途。",
+ "comm.crisisNotice": "听起来您或其他人可能处于危险之中。如果有人面临紧迫的危险，请现在就拨打您当地的紧急求助电话，或前往最近的医院。您可以在 findahelpline.com 查找您所在国家的免费危机热线。您的消息尚未发布：这里的帖子是公开的，并会显示您的姓名。如果您仍想发布，请再次点击按钮。"
 }

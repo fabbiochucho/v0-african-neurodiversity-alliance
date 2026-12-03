@@ -1,6 +1,6 @@
 # Privacy and data flow
 
-> **Provider (Oct 2026):** AI runs through `lib/ai.ts`. Free Cloudflare Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, default model Llama 3.1 8B) is used when configured; Anthropic (`ANTHROPIC_API_KEY`) only if Cloudflare is not set. The consent screen names whichever provider is active, and switching provider asks families to consent again.
+> **Provider (Dec 2026):** AI runs through `lib/ai.ts`. Free Cloudflare Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, default model Gemma 4 26B A4B) is used when configured; Anthropic (`ANTHROPIC_API_KEY`) only if Cloudflare is not set. The consent screen names whichever provider is active, and switching provider asks families to consent again.
 
 ANDA is designed to support applicable data-protection requirements. This document describes what actually happens to data. It makes no claim of compliance with any specific law.
 
@@ -11,7 +11,7 @@ ANDA is designed to support applicable data-protection requirements. This docume
 | Accounts, learners, plans, check-ins, records, consents, audit log | Supabase project `exhgecucrtbzjrpnqtht` (Postgres, RLS on every table) | owner/team access through RLS and `has_permission()` |
 | Uploaded assessment documents | Supabase Storage `learner-files` (private) | owner-only; served through 60-second signed URLs |
 | Questions for an expert and replies | `expert_questions` (scripts/061) | the asker reads their own (RLS); staff with `answers.write` reply; deleted with the account |
-| Linked Telegram chats, link codes | `telegram_links`, `telegram_link_codes` (scripts/062, service role only) | chat id + account; codes hashed, 15 minutes; deleted with the account or on unlink |
+| Linked Telegram chats, link codes | `telegram_links`, `telegram_link_codes` (scripts/062, service role only) | chat id + account; codes hashed, 15 minutes; the last question typed is held until it is sent to an expert, replaced, or cleared by the daily job (at most about a day); all deleted with the account or on unlink |
 | Telegram app language | `language_code` on a Telegram message | read on each message to reply in that language (the bot's own sentences and the crisis message); nothing stored |
 | Account language | `profiles.language`, `digest_subscribers.language` (scripts/068): the site language in use when signed in or when subscribing | the welcome, check-in reminder and weekly digest emails are written in it; a language code only |
 | First-visit language | Vercel's `x-vercel-ip-country` header and the browser's `Accept-Language` | used to pick one of the site's languages for that page view; the picker's `anda-lang` cookie overrides it; nothing stored |

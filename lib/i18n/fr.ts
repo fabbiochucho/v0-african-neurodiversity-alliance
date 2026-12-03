@@ -39,6 +39,7 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "settings.localisation.help": "Sert uniquement à adapter des mots comme le nom du plan. ANDA fonctionne de la même façon partout.",
   "state.saveFailed": "Une information n'a pas été enregistrée. Vos données sont toujours là. Réessayez.",
   "state.loadFailed": "Nous n'avons pas pu charger ceci pour le moment. Vos informations sont en sécurité. Réessayez.",
+  "state.tryAgain": "Recharger la page",
   "dashboard.empty.title": "Votre parcours commence ici.",
 
   "i18n.language": "Langue",
@@ -59,7 +60,8 @@ export const fr: Partial<Record<MessageKey, string>> = {
   "nav.news": "Actualités",
   "nav.blog": "Blog",
   "nav.signIn": "Se connecter",
-  "nav.donate": "Faire un don",
+  "nav.ask": "Poser une question",
+  "nav.check": "Repérage des premiers signes",  "nav.donate": "Faire un don",
   "nav.displaySettings": "Réglages d'affichage et sensoriels",
   "nav.displaySettingsShort": "Réglages d'affichage",
   "nav.openMenu": "Ouvrir le menu",

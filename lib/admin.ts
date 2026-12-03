@@ -30,7 +30,8 @@ export async function staffRole(): Promise<{ userId: string; email: string; role
   } = await supabase.auth.getUser()
   if (!user?.email) return null
   const email = user.email.toLowerCase()
-  if (ownerEmails().includes(email)) return { userId: user.id, email, role: "super_admin" }
+  // An owner email counts only once the address is confirmed, so it can't be claimed by signing up with it.
+  if (user.email_confirmed_at && ownerEmails().includes(email)) return { userId: user.id, email, role: "super_admin" }
   const { data } = await createServiceClient().from("staff_members").select("role").eq("user_id", user.id).maybeSingle()
   return { userId: user.id, email, role: isStaffRole(data?.role) ? data.role : null }
 }

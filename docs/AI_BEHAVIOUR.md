@@ -1,6 +1,6 @@
 # AI behaviour
 
-> **Provider (Oct 2026):** AI runs through `lib/ai.ts`. Free Cloudflare Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, default model Llama 3.1 8B) is used when configured; Anthropic (`ANTHROPIC_API_KEY`) only if Cloudflare is not set. The consent screen names whichever provider is active, and switching provider asks families to consent again.
+> **Provider (Dec 2026):** AI runs through `lib/ai.ts`. Free Cloudflare Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, default model Gemma 4 26B A4B) is used when configured; Anthropic (`ANTHROPIC_API_KEY`) only if Cloudflare is not set. The consent screen names whichever provider is active, and switching provider asks families to consent again.
 
 ANDA uses AI in two places only. Both run server-side through `lib/ai.ts` (provider above) and are switched off entirely while no provider is configured.
 
@@ -35,7 +35,7 @@ The chat is a support tool for planning and finding help, not a companion chatbo
 ## Consent for learner data
 
 - Learner data reaches the AI only with **per-learner consent** from the learner's owner (`/companion/consent/[id]`).
-- Consent is stored as append-only events with a wording version (currently `2026-10-v2`). Changing the wording requires people to agree again.
+- Consent is stored as append-only events with a wording version (`CONSENT_VERSION` in `lib/companion.ts`, which also carries the provider name). Changing the wording requires people to agree again.
 - **Sent:** first name only, active goals, a 30-day check-in summary, and (for plan drafting) the support profile text.
 - **Never sent:** surname, age or date of birth, gender, country, selected support areas or diagnoses, uploaded documents, check-in notes, reports.
 - Withdrawing takes effect from the next request, because consent is re-checked every time.

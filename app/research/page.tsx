@@ -1,5 +1,6 @@
 "use client"
 
+import { t } from "@/lib/i18n"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Navigation } from "@/components/navigation"
@@ -56,6 +57,8 @@ export default function ResearchPage() {
   const [papers, setPapers] = useState<Paper[]>([])
   const [initiatives, setInitiatives] = useState<Initiative[]>([])
   const [loading, setLoading] = useState(true)
+  // What went wrong, if anything: the list did not load, or a suggestion or rating did not save.
+  const [failed, setFailed] = useState<"" | "load" | "save">("")
   const [searchTerm, setSearchTerm] = useState("")
 
   const [submitOpen, setSubmitOpen] = useState(false)
@@ -66,7 +69,7 @@ export default function ResearchPage() {
   useEffect(() => {
     async function load() {
       const supabase = createClient()
-      const [{ data: paperRows }, { data: initiativeRows }] = await Promise.all([
+      const [{ data: paperRows, error }, { data: initiativeRows }] = await Promise.all([
         supabase.from("research_papers").select("*").eq("is_published", true).order("year", { ascending: false }),
         supabase.from("research_initiatives").select("*").eq("is_published", true),
       ])
@@ -95,6 +98,7 @@ export default function ResearchPage() {
         })),
       )
       setLoading(false)
+      if (error) setFailed("load")
     }
     load()
   }, [])
@@ -113,6 +117,7 @@ export default function ResearchPage() {
       submitted_by_email: submission.submittedByEmail.trim() || null,
     })
     setSubmitting(false)
+    setFailed(error ? "save" : "")
     if (!error) {
       setSubmitDone(true)
       setSubmission(emptySubmission)
@@ -229,7 +234,14 @@ export default function ResearchPage() {
             </p>
           </div>
 
-          {loading ? (
+          {failed === "load" ? (
+            <p role="alert" className="text-center text-destructive">
+              {tr("state.loadFailed")}{" "}
+              <button type="button" className="underline" onClick={() => window.location.reload()}>
+                {tr("state.tryAgain")}
+              </button>
+            </p>
+          ) : loading ? (
             <p className="text-center text-muted-foreground">{tr("research.loading")}</p>
           ) : filteredPapers.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
@@ -444,6 +456,11 @@ export default function ResearchPage() {
                 <Button variant="outline" onClick={() => setSubmitOpen(false)}>
                   {tr("dir.cancel")}
                 </Button>
+                {failed === "save" && (
+                  <p role="alert" className="w-full text-sm text-destructive">
+                    {t("state.saveFailed")}
+                  </p>
+                )}
                 <Button onClick={handleSubmit} disabled={submitting || !submission.title.trim()}>
                   {submitting ? tr("dir.submitting") : tr("dir.submit")}
                 </Button>

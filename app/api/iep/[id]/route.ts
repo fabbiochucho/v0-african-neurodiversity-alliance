@@ -49,7 +49,14 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
       return NextResponse.json({ error: await te("Please sign in again.") }, { status: 401 })
     }
 
-    const updateData = await request.json()
+    // Only these fields may change here; in particular never learner_id or created_by.
+    const body = await request.json().catch(() => null)
+    const updateData = Object.fromEntries(
+      ["title", "description", "status"].filter((k) => typeof body?.[k] === "string").map((k) => [k, body[k]]),
+    )
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: "Nothing to update." }, { status: 400 })
+    }
 
     const { data, error } = await supabase
       .from("ieps")

@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation"
 import { DataKindBadge } from "@/components/data-kind-badge"
 import { ExistingAssessmentForm, SupportProfileForm, VoiceForm } from "@/components/support-profile-form"
 import { LocalisationForm } from "@/components/localisation-form"
+import { DeleteLearner } from "@/components/delete-learner"
 import { dateLocale, t, type MessageKey } from "@/lib/i18n"
 import { getSiteLanguage } from "@/lib/i18n/server"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -41,6 +42,17 @@ export default async function LearnerProfilePage(
   const { data: learner } = await supabase.from("learner_profiles").select("*").eq("id", params.learnerId).maybeSingle()
   if (!learner) notFound()
   const isOwner = learner.user_id === user.id
+  // Team members with "add observation" may add a support profile (scripts/044); the form was owner-only.
+  const { data: membership } = isOwner
+    ? { data: null }
+    : await supabase
+        .from("support_team_members")
+        .select("permissions")
+        .eq("learner_id", params.learnerId)
+        .eq("member_user_id", user.id)
+        .eq("status", "active")
+        .maybeSingle()
+  const canObserve = isOwner || ((membership?.permissions ?? []) as string[]).includes("add_observation")
 
   const { data } = await supabase
     .from("learner_records")
@@ -92,7 +104,7 @@ export default async function LearnerProfilePage(
             ) : (
               <p className="text-sm text-muted-foreground">{t("journey.profile.none", {}, lang)}</p>
             )}
-            {isOwner && (
+            {canObserve && (
               <details className="rounded-lg border p-4">
                 <summary className="cursor-pointer font-medium">{current ? t("journey.profile.update", {}, lang) : t("journey.profile.write", {}, lang)}</summary>
                 <div className="mt-4">
@@ -152,6 +164,15 @@ export default async function LearnerProfilePage(
                   education_context: learner.education_context ?? null,
                 }}
               />
+            </section>
+          )}
+
+          {isOwner && (
+            <section aria-labelledby="delete-heading" className="space-y-3">
+              <h2 id="delete-heading" className="text-2xl font-semibold">
+                Delete this person
+              </h2>
+              <DeleteLearner learnerId={learner.id} name={learner.name} />
             </section>
           )}
 

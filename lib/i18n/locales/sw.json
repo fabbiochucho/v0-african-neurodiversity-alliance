@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Muhtasari mfupi wa ukaguzi wake wa siku 30 zilizopita (wastani wa alama kwa kila lengo na kama unapanda au unashuka)",
  "companion.consent.sent.3": "Pale tu unapoomba mpango ulioandaliwa na AI: wasifu wa msaada ulioandika (uwezo, changamoto, kinachosaidia, mawasiliano, mahitaji ya hisi, mazingira ya shule)",
  "companion.consent.notSharedList": "Jina la ukoo, Umri au tarehe ya kuzaliwa, Jinsia, Nchi, Maeneo ya msaada au utambuzi wa kitaalamu uliochagua, Tathmini au ripoti za wataalamu zilizopakiwa, Maelezo ya ukaguzi, Ripoti.",
- "companion.consent.recipient.cloudflare": "Cloudflare, inayoendesha modeli huria ya AI (Llama ya Meta) inayotumiwa na msaidizi",
+ "companion.consent.recipient.cloudflare": "Cloudflare, inayoendesha modeli huria ya AI (Gemma ya Google) inayotumiwa na msaidizi",
  "companion.consent.recipient.anthropic": "Anthropic, kampuni inayotoa modeli ya AI inayotumiwa na msaidizi",
  "companion.consent.whyText": "Ili mapendekezo ya msaidizi, na mpango wowote ulioandaliwa na AI, yaweze kumfaa mhusika na malengo mnayoyafanyia kazi kwa kweli.",
  "companion.consent.storage.cloudflare": "ANDA haihifadhi mazungumzo yako. Cloudflare huchakata kila ujumbe ili kutoa jibu, na inasema haitumii maudhui ya wateja kufundisha modeli za AI.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "Mtaalamu wa ANDA amejibu swali ulilotuma kwenye tovuti. Ingia kwenye ANDA ili ulisome (Uliza swali → Maswali yako).",
  "tg.cmd.mine": "Maswali yako kwa mtaalamu",
  "tg.cmd.help": "Jinsi inavyofanya kazi",
- "tg.cmd.stop": "Tenganisha gumzo hili"
+ "tg.cmd.stop": "Tenganisha gumzo hili",
+ "export.introMore": "Faili pia lina vipengele vya mipango yao, pamoja na machapisho na majibu yako kwenye jumuiya.",
+ "export.table.plan_items": "vipengele vya mpango (CSV)",
+ "export.table.community_posts": "machapisho ya jumuiya (CSV)",
+ "export.table.community_replies": "majibu ya jumuiya (CSV)",
+ "nav.ask": "Uliza swali",
+ "state.tryAgain": "Pakia ukurasa upya",
+ "nav.check": "Ukaguzi wa dalili za mapema",
+ "donate.yourName": "Jina lako (si lazima)",
+ "donate.yourEmail": "Barua pepe yako (si lazima)",
+ "donate.detailsHint": "Toa taarifa hizi ikiwa ungependa mtoa huduma wa malipo akutumie risiti. Tunazihifadhi pamoja na rekodi ya malipo na hatuzitumii kwa jambo lingine lolote.",
+ "comm.crisisNotice": "Inaonekana huenda wewe au mtu mwingine yuko hatarini. Ikiwa mtu yeyote yuko katika hatari ya papo hapo, wasiliana na namba ya dharura ya eneo lako au nenda hospitali iliyo karibu zaidi sasa hivi. Unaweza kupata namba ya msaada wa dharura ya bure ya nchi yako kwenye findahelpline.com. Ujumbe wako bado haujachapishwa: machapisho hapa ni ya wazi kwa wote na yanaonyesha jina lako. Bofya kitufe tena ikiwa bado unataka kuuchapisha."
 }

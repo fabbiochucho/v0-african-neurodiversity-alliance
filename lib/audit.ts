@@ -42,3 +42,22 @@ export async function learnerIdForGoal(goalId: string): Promise<string | null> {
     return null
   }
 }
+
+/**
+ * How many times this person did `resource` in the last `hours`. For small
+ * daily caps on things that cost money or send email. Returns 0 if the log
+ * can't be read, so a missing table never blocks the feature.
+ */
+export async function recentAuditCount(actorId: string, resource: string, hours = 24): Promise<number> {
+  try {
+    const { count } = await createServiceClient()
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_id", actorId)
+      .eq("resource", resource)
+      .gte("created_at", new Date(Date.now() - hours * 60 * 60 * 1000).toISOString())
+    return count ?? 0
+  } catch {
+    return 0
+  }
+}

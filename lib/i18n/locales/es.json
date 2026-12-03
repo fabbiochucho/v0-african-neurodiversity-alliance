@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Un breve resumen de sus seguimientos de los últimos 30 días (valoración media por meta y si sube o baja)",
  "companion.consent.sent.3": "Solo cuando usted pide un plan redactado por IA: el perfil de apoyo que usted escribió (fortalezas, dificultades, lo que ayuda, comunicación, necesidades sensoriales, contexto escolar)",
  "companion.consent.notSharedList": "Apellido, Edad o fecha de nacimiento, Género, País, Áreas de apoyo o diagnósticos que usted seleccionó, Evaluaciones o informes profesionales subidos, Notas de los seguimientos, Informes.",
- "companion.consent.recipient.cloudflare": "Cloudflare, que ejecuta el modelo abierto de IA (Llama, de Meta) con el que funciona el acompañante",
+ "companion.consent.recipient.cloudflare": "Cloudflare, que ejecuta el modelo abierto de IA (Gemma, de Google) con el que funciona el acompañante",
  "companion.consent.recipient.anthropic": "Anthropic, la empresa que proporciona el modelo de IA con el que funciona el acompañante",
  "companion.consent.whyText": "Para que las sugerencias del acompañante, y cualquier plan redactado por IA, se ajusten a la persona y a las metas en las que realmente están trabajando.",
  "companion.consent.storage.cloudflare": "ANDA no guarda sus conversaciones. Cloudflare procesa cada mensaje para producir una respuesta y afirma que no usa el contenido de sus clientes para entrenar modelos de IA.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "Una persona experta de ANDA ha respondido a la pregunta que envió en el sitio web. Inicie sesión en ANDA para leerla (Hacer una pregunta → Sus preguntas).",
  "tg.cmd.mine": "Sus preguntas para una persona experta",
  "tg.cmd.help": "Cómo funciona",
- "tg.cmd.stop": "Desvincular este chat"
+ "tg.cmd.stop": "Desvincular este chat",
+ "export.introMore": "El archivo también incluye los elementos de su plan y las publicaciones y respuestas de usted en la comunidad.",
+ "export.table.plan_items": "elementos del plan (CSV)",
+ "export.table.community_posts": "publicaciones en la comunidad (CSV)",
+ "export.table.community_replies": "respuestas en la comunidad (CSV)",
+ "nav.ask": "Hacer una pregunta",
+ "state.tryAgain": "Recargar la página",
+ "nav.check": "Detección de señales tempranas",
+ "donate.yourName": "Su nombre (opcional)",
+ "donate.yourEmail": "Su correo electrónico (opcional)",
+ "donate.detailsHint": "Indíquelos si desea que el proveedor de pagos le envíe un recibo. Los guardamos con el registro del pago y no los usamos para nada más.",
+ "comm.crisisNotice": "Parece que usted u otra persona puede estar en peligro. Si alguien está en peligro inmediato, contacte ahora con el número de emergencias de su localidad o vaya al hospital más cercano. Puede encontrar una línea de crisis gratuita de su país en findahelpline.com. Su mensaje todavía no se ha publicado: las publicaciones aquí son públicas y muestran su nombre. Vuelva a pulsar el botón si aún quiere publicarlo."
 }

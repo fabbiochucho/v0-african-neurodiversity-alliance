@@ -40,6 +40,7 @@ export function BulkImport({ remaining, limit }: { remaining: number; limit: num
     <div className="space-y-5 text-sm">
       <ol className="list-decimal ps-5 space-y-1">
         <li>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download from an API route, not a page */}
           <a href="/api/learners/bulk" className="text-primary hover:underline">
             {tr("import.download")}
           </a>{" "}

@@ -46,8 +46,10 @@ function LoginForm() {
       // the federation "Connect account" handshake can send a signed-out
       // user to log in and land back where they started. Only relative paths
       // are honored to avoid an open redirect.
-      const redirectTo = searchParams.get("redirect")
-      router.push(redirectTo && redirectTo.startsWith("/") ? redirectTo : "/dashboard")
+      // Most pages send ?redirectTo=, the federation handshake sends ?redirect=.
+      // "//host" and "/\host" leave the site, so only a single leading slash counts.
+      const redirectTo = searchParams.get("redirectTo") ?? searchParams.get("redirect")
+      router.push(redirectTo && /^\/(?![/\\])/.test(redirectTo) ? redirectTo : "/dashboard")
     } catch (err) {
       setError(tr("auth.genericError"))
       setLoading(false)

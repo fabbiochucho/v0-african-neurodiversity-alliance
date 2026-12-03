@@ -12,23 +12,17 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
-    # Real credentials, pulled from this repo's GitHub Actions secrets
-    # (Settings > Secrets and variables > Actions). These are the actual
-    # production Supabase project, Flutterwave, Resend, and federation
-    # values — CI only runs typecheck/build/unit tests against them (no e2e,
-    # no live network calls), but treat this workflow file with the same
-    # care as production config since real secrets flow through it.
+    # No server secrets here: no service-role, payment or email key. Every step
+    # in this job runs dependency code (install, build, tests), and none of it
+    # needs them; Dependabot PRs, which get no secrets at all, pass the same
+    # steps. The public Supabase URL and anon key are the ones the browser
+    # already receives. The accessibility step reads public pages from that project.
     env:
       # Dependabot PRs don't receive Actions secrets; fall back to the public
       # (browser-shipped) Supabase URL and anon key so they can still build.
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://exhgecucrtbzjrpnqtht.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4aGdlY3VjcnRiempycG5xdGh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzOTg1OTMsImV4cCI6MjA5ODk3NDU5M30.dr0tndfJsw_wD7aMl4Kxs6DXC_CBjh8kH3uA9A36M1E' }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      FLUTTERWAVE_SECRET_KEY: ${{ secrets.FLUTTERWAVE_SECRET_KEY }}
-      FLUTTERWAVE_SECRET_HASH: ${{ secrets.FLUTTERWAVE_SECRET_HASH }}
       NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
-      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-      RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
       # Phase 1 cross-app federation (see lib/federation/). Federation is
       # opt-in and gated on NEXT_PUBLIC_NEURAFIKI_APP_URL being set. The
       # federation keypair here is a CI-only pair, deliberately separate
@@ -116,9 +110,7 @@ jobs:
           supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
           supabase status -o env | sed -n 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p; s/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p; s/^SERVICE_ROLE_KEY=/SUPABASE_SERVICE_ROLE_KEY=/p' | tr -d '"' >> "$GITHUB_ENV"
 
-      # ponytail: scripts/ isn't strictly ordered (001 references 002's table),
-      # so apply each file in its own transaction and retry the failures until
-      # a pass makes no progress. Replace with ordered migrations if that grows.
+      # The same script the owner runs against production (scripts/apply.sh).
       - name: Apply migrations
         run: |
           db="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
@@ -126,18 +118,10 @@ jobs:
           # 001's organization FK in a copy so both can be created.
           mkdir -p /tmp/mig && cp scripts/*.sql /tmp/mig/
           sed -i 's/ references public.organizations(id)//' /tmp/mig/001_create_profiles.sql
-          pending=$(ls /tmp/mig/*.sql)
-          while [ -n "$pending" ]; do
-            failed=""
-            for f in $pending; do
-              psql "$db" -v ON_ERROR_STOP=1 -q --single-transaction -f "$f" > /tmp/mig.log 2>&1 || { failed="$failed $f"; cp /tmp/mig.log "/tmp/$(basename $f).log"; }
-            done
-            if [ "$(echo $failed)" = "$(echo $pending)" ]; then
-              for f in $failed; do echo "::error::$f"; cat "/tmp/$(basename $f).log"; done
-              exit 1
-            fi
-            pending=$(echo $failed)
-          done
+          MIG_DIR=/tmp/mig bash scripts/apply.sh "$db"
+          # Everything is recorded: a second run must apply nothing.
+          MIG_DIR=/tmp/mig bash scripts/apply.sh "$db" | tee /tmp/second.log
+          if grep -q "^applied" /tmp/second.log; then echo "::error::apply.sh applied a file twice"; exit 1; fi
 
       - name: Database checks
         run: |

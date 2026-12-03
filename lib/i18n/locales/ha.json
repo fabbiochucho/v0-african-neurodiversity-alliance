@@ -1726,7 +1726,7 @@
  "companion.consent.sent.2": "Gajeriyar taƙaitawar dubawarsu ta kwanaki 30 da suka wuce (matsakaicin maki na kowane buri da ko yana hawa ko sauka)",
  "companion.consent.sent.3": "Sai kawai idan kuka nemi tsarin da AI ta rubuta daftarinsa: bayanin tallafin da kuka rubuta (ƙarfi, wahalhalu, abin da ke taimakawa, sadarwa, buƙatun sensory, yanayin makaranta)",
  "companion.consent.notSharedList": "Sunan mahaifi, Shekaru ko ranar haihuwa, Jinsi, Ƙasa, Fannonin tallafi ko ganewar asali (diagnoses) da kuka zaɓa, Tantancewa ko rahotannin ƙwararru da aka ɗora, Bayanan dubawa, Rahotanni.",
- "companion.consent.recipient.cloudflare": "Cloudflare, wadda ke gudanar da buɗaɗɗen samfurin AI (Llama na Meta) da ke bayan abokin taimako",
+ "companion.consent.recipient.cloudflare": "Cloudflare, wadda ke gudanar da buɗaɗɗen samfurin AI (Gemma na Google) da ke bayan abokin taimako",
  "companion.consent.recipient.anthropic": "Anthropic, kamfanin da ke samar da samfurin AI da ke bayan abokin taimako",
  "companion.consent.whyText": "Domin shawarwarin abokin taimako, da duk wani tsari da AI ta rubuta daftarinsa, su dace da mutumin da burukan da kuke aiki a kai a zahiri.",
  "companion.consent.storage.cloudflare": "ANDA ba ta adana hirarrakinku. Cloudflare tana sarrafa kowane saƙo don samar da amsa, kuma ta ce ba ta amfani da abubuwan da kwastomomi suka rubuta don horar da samfuran AI.",
@@ -2222,5 +2222,16 @@
  "tg.repliedOnSite": "Ƙwararre na ANDA ya amsa tambayar da kuka aiko a shafin yanar gizo. Ku shiga ANDA don karanta ta (Yi tambaya → Tambayoyinku).",
  "tg.cmd.mine": "Tambayoyinku ga ƙwararre",
  "tg.cmd.help": "Yadda wannan ke aiki",
- "tg.cmd.stop": "Cire haɗin wannan hira"
+ "tg.cmd.stop": "Cire haɗin wannan hira",
+ "export.introMore": "Fayil ɗin yana kuma ƙunshe da abubuwan tsarinsu, da saƙonninku da amsoshinku a cikin al'umma.",
+ "export.table.plan_items": "abubuwan tsari (CSV)",
+ "export.table.community_posts": "saƙonnin al'umma (CSV)",
+ "export.table.community_replies": "amsoshin al'umma (CSV)",
+ "nav.ask": "Yi tambaya",
+ "state.tryAgain": "Sake loda shafin",
+ "nav.check": "Binciken alamun farko",
+ "donate.yourName": "Sunanku (ba dole ba)",
+ "donate.yourEmail": "Imel ɗinku (ba dole ba)",
+ "donate.detailsHint": "Ku bayar da waɗannan idan kuna so mai ba da sabis na biyan kuɗi ya aiko muku da rasit. Muna ajiye su tare da bayanan biyan kuɗin, kuma ba ma amfani da su don wani abu dabam.",
+ "comm.crisisNotice": "Da alama ku ko wani kuna cikin haɗari. Idan wani yana cikin haɗari na gaggawa, ku tuntuɓi lambar gaggawa ta yankinku ko ku je asibiti mafi kusa yanzu. Kuna iya samun layin taimakon gaggawa na kyauta na ƙasarku a findahelpline.com. Ba a wallafa saƙonku ba tukuna: saƙonnin da ke nan kowa na iya ganin su, kuma suna nuna sunanku. Ku sake danna maɓallin idan har yanzu kuna so a wallafa shi."
 }
