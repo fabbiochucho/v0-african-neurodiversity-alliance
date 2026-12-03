@@ -29,6 +29,17 @@ function SubscriptionStatusBanner() {
     )
   }
 
+  // The money is taken or on its way: don't tell them to pay again.
+  if (error === "payment_pending" || error === "activation_delayed") {
+    return (
+      <div role="status" className="mb-6 p-4 bg-muted border rounded-lg text-sm">
+        {error === "payment_pending"
+          ? "Your payment is still being confirmed. Your plan will switch on when it goes through. You don't need to pay again."
+          : "We received your payment, but your plan isn't switched on yet. It should appear here within a few minutes. You don't need to pay again; contact us if it doesn't."}
+      </div>
+    )
+  }
+
   if (error) {
     return (
       <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive">

@@ -2,6 +2,7 @@ import { createServiceClient } from "@/lib/supabase/service"
 import {
   computePaystackSignature,
   finalizeSuccessfulPaystackPayment,
+  markPaymentFailed,
   signatureMatches,
   transactionMatchesRecord,
 } from "@/lib/payments/paystack"
@@ -55,10 +56,10 @@ export async function POST(request: Request) {
     )
 
     if (!isMatch || data.status !== "success") {
-      await service
-        .from("payment_transactions")
-        .update({ status: "failed", provider: "paystack", paystack_reference: String(data.reference) })
-        .eq("id", recordedTx.id)
+      await markPaymentFailed(service, recordedTx.id, data.status, {
+        provider: "paystack",
+        paystack_reference: String(data.reference),
+      })
 
       return NextResponse.json({ received: true, matched: false })
     }
