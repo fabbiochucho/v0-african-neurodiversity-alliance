@@ -18,6 +18,7 @@ import { getSiblingAppUrl } from "@/lib/federation/config"
 import { getActiveLink } from "@/lib/federation/remote"
 import { neuRafikiLinks } from "@/lib/federation/contract"
 import { t } from "@/lib/i18n"
+import { staffRole } from "@/lib/admin"
 
 // The unified, person-centred ANDA dashboard: one card per person being
 // supported, answering "how are they doing, what are we working on, what's
@@ -45,6 +46,7 @@ export default async function DashboardPage() {
       .neq("owner_id", user.id),
   ])
 
+  const staff = await staffRole()
   const team = (teamRows ?? []) as SupportTeamMember[]
   const invites = team.filter((m) => m.status === "pending")
   const sharedIds = team.filter((m) => m.status === "active" && m.member_user_id === user.id).map((m) => m.learner_id)
@@ -177,6 +179,11 @@ export default async function DashboardPage() {
             <Link href="/account" className="hover:underline">
               Account
             </Link>
+            {staff?.role && (
+              <Link href="/admin" className="hover:underline">
+                Admin
+              </Link>
+            )}
             <Link href="/people/new" className="hover:underline">
               Create support profile
             </Link>
