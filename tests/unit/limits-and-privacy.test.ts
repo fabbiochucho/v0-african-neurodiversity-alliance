@@ -52,6 +52,7 @@ describe("deleteAccountData", () => {
     const service = {
       storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
       from: (table: string) => ({
+        select: () => ({ eq: async () => ({ data: [] }) }),
         delete: () => ({ eq: async (col: string, v: string) => (deleted.push(`${table}.${col}=${v}`), { error: null }) }),
       }),
       auth: {
