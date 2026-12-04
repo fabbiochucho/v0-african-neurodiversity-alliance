@@ -82,6 +82,52 @@ async function refund(formData: FormData) {
   done(uid, "billing", await refundPayment(staff, field(formData, "tx"), field(formData, "amount"), field(formData, "confirm")))
 }
 
+const GRANT_TIERS = ["premium", "pro", "institutional"]
+
+// Give a plan without a payment, or end one (scripts/069). Super admin only.
+async function planGrant(formData: FormData) {
+  "use server"
+  const uid = field(formData, "uid")
+  const staff = await staffForAction("plans.grant")
+  if (!staff || !UUID.test(uid)) return
+  const db = createServiceClient()
+  let r: ActionResult = { ok: false, message: "Nothing changed." }
+  if (field(formData, "op") === "end") {
+    const grantId = field(formData, "grant")
+    const { data: before } = await db
+      .from("plan_grants")
+      .update({ ended_at: new Date().toISOString(), ended_by: staff.email })
+      .eq("id", grantId)
+      .eq("user_id", uid)
+      .is("ended_at", null)
+      .select("tier, reason, expires_at")
+      .maybeSingle()
+    if (before) {
+      await logAdminAction(staff, "plans.end", { type: "user", id: uid, before: { grant_id: grantId, ...before }, after: null })
+      r = { ok: true, message: `Ended the ${before.tier} plan given by staff.` }
+    }
+  } else {
+    const tier = field(formData, "tier")
+    const reason = field(formData, "reason").slice(0, 500)
+    const until = field(formData, "until")
+    // The plan lasts through the chosen day (UTC). Empty: until a super admin ends it.
+    const expires = until ? new Date(`${until}T23:59:59Z`) : null
+    if (!GRANT_TIERS.includes(tier)) r = { ok: false, message: "Choose a plan." }
+    else if (reason.length < 3) r = { ok: false, message: "Give a reason for giving this plan." }
+    else if (expires && !(expires.getTime() > Date.now())) r = { ok: false, message: "The end date must be in the future." }
+    else {
+      const expires_at = expires?.toISOString() ?? null
+      const { data, error } = await db.from("plan_grants").insert({ user_id: uid, tier, reason, granted_by: staff.email, expires_at }).select("id").single()
+      if (error) r = { ok: false, message: error.message }
+      else {
+        await logAdminAction(staff, "plans.grant", { type: "user", id: uid, after: { grant_id: data.id, tier, reason, expires_at } })
+        r = { ok: true, message: `Gave the ${tier} plan${until ? ` until ${until}` : ""}. No payment was taken.` }
+      }
+    }
+  }
+  done(uid, "billing", r)
+}
+
 async function notes(formData: FormData) {
   "use server"
   const uid = field(formData, "uid")
@@ -154,7 +200,7 @@ export default async function UserPage({
   const sp = await searchParams
   if (!UUID.test(id)) notFound()
   const tab: Tab = sp.tab && sp.tab in TABS ? (sp.tab as Tab) : "overview"
-  const can = allowed(staff, ["users.reveal_pii", "users.suspend", "users.manage", "users.view_as", "billing.read", "billing.refund", "support.notes", "features.edit", "audit.read"])
+  const can = allowed(staff, ["users.reveal_pii", "users.suspend", "users.manage", "users.view_as", "billing.read", "billing.refund", "plans.grant", "support.notes", "features.edit", "audit.read"])
   const reveal = sp.reveal === "1" && can.has("users.reveal_pii")
 
   const db = createServiceClient()
@@ -293,7 +339,7 @@ export default async function UserPage({
         </div>
       )}
 
-      {tab === "billing" && can.has("billing.read") && <BillingTab uid={id} email={user.email ?? ""} canRefund={can.has("billing.refund")} />}
+      {tab === "billing" && can.has("billing.read") && <BillingTab uid={id} email={user.email ?? ""} canRefund={can.has("billing.refund")} canGrant={can.has("plans.grant")} />}
       {tab === "activity" && can.has("audit.read") && <ActivityTab uid={id} />}
       {tab === "notes" && can.has("support.notes") && <NotesTab uid={id} tags={(tags ?? []).map((t) => t.tag)} />}
       {tab === "features" && <FeaturesTab uid={id} canEdit={can.has("features.edit")} />}
@@ -301,8 +347,14 @@ export default async function UserPage({
   )
 }
 
-async function BillingTab({ uid, email, canRefund }: { uid: string; email: string; canRefund: boolean }) {
+async function BillingTab({ uid, email, canRefund, canGrant }: { uid: string; email: string; canRefund: boolean; canGrant: boolean }) {
   const db = createServiceClient()
+  const { data: grants } = await db
+    .from("plan_grants")
+    .select("id, tier, reason, granted_by, created_at, expires_at, ended_at, ended_by")
+    .eq("user_id", uid)
+    .order("created_at", { ascending: false })
+  const now = new Date().toISOString()
   const { data: subs } = await db
     .from("subscriptions")
     .select("id, tier, status, amount_paid, payment_date, renewal_date, created_at")
@@ -317,6 +369,61 @@ async function BillingTab({ uid, email, canRefund }: { uid: string; email: strin
   const payments = [...(txs ?? []), ...(gifts ?? [])]
   return (
     <div className="space-y-6">
+      <Card>
+        <CardHeader><CardTitle className="text-lg">Plan given by staff</CardTitle></CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          <p className="text-muted-foreground">
+            A plan given here needs no payment and counts like a paid plan. If the account also has a paid plan, the higher one applies.
+          </p>
+          {!grants?.length ? <p className="text-muted-foreground">None.</p> : (
+            <ul className="divide-y">
+              {grants.map((g) => {
+                const current = !g.ended_at && (!g.expires_at || g.expires_at > now)
+                return (
+                  <li key={g.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      <span className="font-medium">{g.tier}</span> · {g.reason}
+                      <span className="block text-muted-foreground">
+                        given {g.created_at.slice(0, 10)} by {g.granted_by} ·{" "}
+                        {g.ended_at
+                          ? `ended ${g.ended_at.slice(0, 10)} by ${g.ended_by}`
+                          : g.expires_at
+                            ? `${current ? "ends" : "ended"} ${g.expires_at.slice(0, 10)}`
+                            : "no end date"}
+                      </span>
+                    </span>
+                    {canGrant && current && (
+                      <form action={planGrant}>
+                        <input type="hidden" name="uid" value={uid} />
+                        <input type="hidden" name="op" value="end" />
+                        <input type="hidden" name="grant" value={g.id} />
+                        <Button type="submit" size="sm" variant="outline">End now</Button>
+                      </form>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {canGrant && (
+            <form action={planGrant} className="flex flex-wrap gap-3 items-end">
+              <input type="hidden" name="uid" value={uid} />
+              <label htmlFor="pg-tier" className="space-y-1"><span className="block">Plan</span>
+                <select id="pg-tier" name="tier" defaultValue="pro" className={fieldClass}>
+                  {GRANT_TIERS.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
+              <label htmlFor="pg-until" className="space-y-1"><span className="block">Until (empty = until you end it)</span>
+                <Input id="pg-until" name="until" type="date" className="w-44" />
+              </label>
+              <label htmlFor="pg-reason" className="space-y-1"><span className="block">Reason</span>
+                <Input id="pg-reason" name="reason" required minLength={3} maxLength={500} className="w-64" />
+              </label>
+              <Button type="submit" size="sm">Give plan</Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader><CardTitle className="text-lg">Plan history</CardTitle></CardHeader>
         <CardContent>

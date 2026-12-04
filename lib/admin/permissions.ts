@@ -24,6 +24,7 @@ export const PERMISSIONS = [
   "users.manage", // password reset, revoke sessions, verify email, soft-delete and restore
   "billing.read",
   "billing.refund",
+  "plans.grant", // give or end a plan without a payment (scripts/069); super admin only
   "features.edit",
   "content.edit",
   "content.publish",
