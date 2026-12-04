@@ -134,6 +134,51 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "imoye",
+          heading: "IMOYE, the daily-learning app",
+          body: (
+            <>
+              <p>
+                IMOYE is a phone app for one learner&apos;s team (parents, teachers and caregivers). It uses your ANDA
+                account, and what the team records is stored with ANDA.
+              </p>
+              <ul>
+                <li>
+                  <strong>What it holds:</strong> daily reports and attendance, class updates, learning targets and
+                  how much help was needed, parents&apos; checks at home, weekly actions, photos and PDFs added to a
+                  report, messages between team members, and a record of who did what.
+                </li>
+                <li>
+                  <strong>Who sees it:</strong> only the people a parent has invited to that learner&apos;s team.
+                  Parents can read every chat about their child. The fee and parents&apos; private notes are seen by
+                  parents only. Team members can also read the records on this website; chats stay in the app.
+                </li>
+                <li>
+                  <strong>Your ANDA record stays yours:</strong> teachers and caregivers on an IMOYE team can&apos;t
+                  open the learner&apos;s ANDA record. The parent who holds it can choose, in the app, to show the
+                  team the approved goals of the support plan and how each is going, or the NeuRafiki screening
+                  summaries saved in ANDA, or both. Both are off until that parent turns them on, they can be turned
+                  off at any time, and each time a team member reads them it is recorded.
+                </li>
+                <li>
+                  <strong>Emails and phone notifications:</strong> they say only that there is an update. They never
+                  include a name or what was written. Phone notifications are sent only if you turn them on.
+                </li>
+                <li>
+                  <strong>NeuRafiki:</strong> if you have linked your NeuRafiki account, it can show you a short
+                  summary for learners whose ANDA record is yours: how many daily reports, attendance and learning
+                  targets. NeuRafiki asks for it when you open its Connections page and doesn&apos;t store it.
+                </li>
+                <li>
+                  <strong>Leaving and deleting:</strong> someone removed from a team loses access at once. Deleting a
+                  learner, or the account that holds them, deletes their IMOYE records and files. Reports written by
+                  a teacher stay with the family if that teacher deletes their own account.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: "newsletter",
           heading: "Newsletter",
           body: (
