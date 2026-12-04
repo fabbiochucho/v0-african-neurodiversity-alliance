@@ -72,6 +72,9 @@ export default async function DashboardPage() {
     loadJourneys(supabase, (shared ?? []) as LearnerProfile[]),
   ])
 
+  // Shown only to people on a learner's team in the IMOYE phone app.
+  const { data: imoyeLearners } = await supabase.rpc("imoye_my_learners")
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
@@ -172,6 +175,11 @@ export default async function DashboardPage() {
             <Link href="/team-dashboard" className="hover:underline">
               {t("dash.link.team", {}, lang)}
             </Link>
+            {imoyeLearners?.length ? (
+              <Link href="/imoye/records" className="hover:underline">
+                IMOYE records
+              </Link>
+            ) : null}
             <Link href="/learners/import" className="hover:underline">
               {t("dash.link.bulk", {}, lang)}
             </Link>
