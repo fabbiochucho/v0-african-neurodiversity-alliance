@@ -2,14 +2,16 @@ import { NextResponse } from "next/server"
 import { createServiceClient } from "@/lib/supabase/service"
 import { sendInviteEmail } from "@/lib/support-team-invite"
 import { appUrl } from "@/lib/app-url"
+import { sendPush } from "@/lib/imoye-push"
 
-// Email alerts for the IMOYE phone app (scripts/070). The email says only that
-// there is something new and to sign in: no learner name, no sender, no content.
+// Email and phone alerts for the IMOYE phone app (scripts/070, 072). Both say only
+// that there is something new and to sign in: no learner name, no sender, no content.
 //
 // The app calls this, with the person's own sign-in token, after it has saved
 // something. It emails the people the caller's own actions created
 // notifications for, and nobody else.
-//   POST {}                      alerts for the caller's un-emailed notifications
+//   POST {}                      alerts for the caller's un-emailed notifications, by email
+//                                and to the phones of people who turned notifications on
 //   POST { "invite_id": "..." }  tells an invited person how to join (once an hour at most)
 
 const page = (lines: string[]) =>
@@ -64,8 +66,13 @@ export async function POST(request: Request) {
   // Mark them first: a second call while these are being sent finds nothing to do.
   await admin.from("imoye_notifications").update({ emailed_at: new Date().toISOString() }).in("id", pending.map((n) => n.id))
 
+  const recipients = [...new Set(pending.map((n) => n.user_id))]
+  const { data: phones } = await admin.from("imoye_push_tokens").select("token").in("user_id", recipients)
+  const push = await sendPush((phones ?? []).map((p) => p.token))
+  if (push.dead.length) await admin.from("imoye_push_tokens").delete().in("token", push.dead)
+
   let sent = 0
-  for (const userId of new Set(pending.map((n) => n.user_id))) {
+  for (const userId of recipients) {
     // Someone already emailed who has not opened the app since does not get a second email.
     const { count } = await admin
       .from("imoye_notifications")
@@ -84,5 +91,5 @@ export async function POST(request: Request) {
       }))
     if (ok) sent++
   }
-  return NextResponse.json({ sent })
+  return NextResponse.json({ sent, pushed: push.sent })
 }

@@ -179,6 +179,12 @@ export default function PrivacyPage() {
                   Telegram app to reply in that language; we don&apos;t keep it. Unlinking (on Your account, or /stop
                   in the chat) stops it.
                 </li>
+                <li>
+                  <strong>Expo and Google (Firebase Cloud Messaging):</strong> only if you turn on phone notifications
+                  in the IMOYE app. They receive your phone&apos;s notification address and a message that says only
+                  that there is an update: no names and no details. Turning notifications off in the app removes the
+                  address.
+                </li>
               </ul>
               <p>
                 We don&apos;t sell personal information, and we don&apos;t use it for advertising. News, research,
