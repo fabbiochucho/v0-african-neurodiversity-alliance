@@ -33,7 +33,11 @@ const FUNNEL_STEPS: { key: keyof Stats["funnel"]; label: string }[] = [
 
 // Admin sections, each shown only to staff whose role has its permission.
 const SECTIONS: { href: string; label: string; permission: Permission }[] = [
+  { href: "/admin/analytics", label: "Analytics", permission: "dashboard.read" },
   { href: "/admin/users", label: "Users", permission: "users.read" },
+  { href: "/admin/plans", label: "Plans and revenue", permission: "billing.read" },
+  { href: "/admin/safeguarding", label: "Safeguarding", permission: "community.moderate" },
+  { href: "/admin/data-requests", label: "Data requests", permission: "privacy.requests" },
   { href: "/admin/payments", label: "Payments", permission: "billing.read" },
   { href: "/admin/content", label: "Blog, news and training", permission: "content.edit" },
   { href: "/admin/features", label: "Feature switches", permission: "features.edit" },

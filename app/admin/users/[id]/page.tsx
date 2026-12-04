@@ -336,6 +336,8 @@ export default async function UserPage({
               )}
             </CardContent>
           </Card>
+
+          <ConsentCard uid={id} />
         </div>
       )}
 
@@ -344,6 +346,44 @@ export default async function UserPage({
       {tab === "notes" && can.has("support.notes") && <NotesTab uid={id} tags={(tags ?? []).map((t) => t.tag)} />}
       {tab === "features" && <FeaturesTab uid={id} canEdit={can.has("features.edit")} />}
     </AdminPage>
+  )
+}
+
+// What this person agreed to and when, read from the records the product already keeps.
+async function ConsentCard({ uid }: { uid: string }) {
+  const db = createServiceClient()
+  const [{ data: ai }, { data: news }] = await Promise.all([
+    db.from("ai_learner_consent_events").select("id, learner_id, action, consent_version, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(20),
+    db.from("newsletter_subscribers").select("consent_text, consent_source, consented_at, unsubscribed_at").eq("user_id", uid).maybeSingle(),
+  ])
+  const at = (iso: string) => iso.slice(0, 16).replace("T", " ")
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader><CardTitle className="text-lg">Consent records</CardTitle></CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        <div>
+          <h3 className="font-medium">Newsletter</h3>
+          {!news ? <p className="text-muted-foreground">Never subscribed.</p> : (
+            <p>
+              Agreed {at(news.consented_at)} ({news.consent_source === "sign_up" ? "at sign-up" : "in their account"})
+              {news.unsubscribed_at ? `, unsubscribed ${at(news.unsubscribed_at)}` : ", still subscribed"}. They were shown: &quot;{news.consent_text}&quot;
+            </p>
+          )}
+        </div>
+        <div>
+          <h3 className="font-medium">AI companion, per learner (latest 20; the newest for a learner decides)</h3>
+          {!ai?.length ? <p className="text-muted-foreground">No consent given or withdrawn.</p> : (
+            <ul className="divide-y">
+              {ai.map((e) => (
+                <li key={e.id} className="py-1.5">
+                  {at(e.created_at)} · {e.action === "granted" ? "agreed" : "withdrew"} · consent text version {e.consent_version} · learner <span className="font-mono">{e.learner_id.slice(0, 8)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 
