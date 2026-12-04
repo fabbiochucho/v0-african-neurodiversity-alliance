@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   "billing.read",
   "billing.refund",
   "plans.grant", // give or end a plan without a payment (scripts/069); super admin only
+  "community.moderate", // reported community posts: keep or remove (scripts/071)
+  "privacy.requests", // the register of data requests (scripts/071)
   "features.edit",
   "content.edit",
   "content.publish",
@@ -47,7 +49,7 @@ const READ: Permission[] = ["dashboard.read", "users.read", "billing.read", "hea
 
 export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   super_admin: PERMISSIONS.filter((p) => p !== "clinical.approve"),
-  support: [...READ, "users.reveal_pii", "users.view_as", "users.suspend", "users.manage", "support.notes", "directory.moderate", "feeds.moderate", "answers.write"],
+  support: [...READ, "users.reveal_pii", "users.view_as", "users.suspend", "users.manage", "support.notes", "directory.moderate", "feeds.moderate", "answers.write", "community.moderate", "privacy.requests"],
   finance: [...READ, "billing.refund", "users.reveal_pii", "exports.run"],
   engineering: [...READ, "audit.read", "features.edit", "translations.manage"],
   clinical_reviewer: ["dashboard.read", "answers.write", "answers.approve", "clinical.approve"],
