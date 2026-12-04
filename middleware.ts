@@ -27,6 +27,7 @@ const SESSION_PATHS = [
   "/connect",
   "/admin",
   "/ask",
+  "/imoye/records",
 ]
 
 const needsSession = (path: string) => SESSION_PATHS.some((p) => path === p || path.startsWith(`${p}/`))
