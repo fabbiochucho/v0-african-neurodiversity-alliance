@@ -96,6 +96,7 @@ interface Post {
   likedByMe: boolean
   replyCount: number
   savedByMe: boolean
+  reportedByMe: boolean
 }
 
 interface PostRow {
@@ -170,6 +171,11 @@ export default function CommunityPage() {
     const { data: savedRows } = user
       ? await supabase.from("community_saved_posts").select("post_id")
       : { data: [] as { post_id: string }[] }
+    // Row-level security returns only this person's own reports (scripts/071).
+    const { data: reportRows } = user
+      ? await supabase.from("community_reports").select("post_id")
+      : { data: [] as { post_id: string }[] }
+    const reported = new Set((reportRows || []).map((r) => r.post_id))
 
     const replyCounts = new Map<string, number>()
     for (const row of replyRows || []) replyCounts.set(row.post_id, (replyCounts.get(row.post_id) || 0) + 1)
@@ -196,6 +202,7 @@ export default function CommunityPage() {
         likedByMe: likedByMe.has(row.id),
         replyCount: replyCounts.get(row.id) || 0,
         savedByMe: saved.has(row.id),
+        reportedByMe: reported.has(row.id),
       })),
     )
     setLoading(false)
@@ -234,6 +241,13 @@ export default function CommunityPage() {
     } else {
       await supabase.from("community_saved_posts").insert({ post_id: post.id, user_id: userId })
     }
+    load()
+  }
+
+  // One report per person per post, sent to the staff safeguarding queue. It can't be withdrawn.
+  async function handleReport(post: Post) {
+    if (!userId || post.reportedByMe) return
+    await createClient().from("community_reports").insert({ post_id: post.id, reporter_id: userId })
     load()
   }
 
@@ -572,6 +586,17 @@ export default function CommunityPage() {
                                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                                       </Button>
                                     )}
+                                    {userId ? (
+                                      <Button
+                                        size="sm"
+                                        variant={post.reportedByMe ? "default" : "ghost"}
+                                        aria-label={tr("comm.report")}
+                                        aria-pressed={post.reportedByMe}
+                                        onClick={() => handleReport(post)}
+                                      >
+                                        <Flag className="h-4 w-4" aria-hidden="true" />
+                                      </Button>
+                                    ) : (
                                     <Button size="sm" variant="ghost" asChild>
                                       <a
                                         aria-label={tr("comm.report")}
@@ -582,6 +607,7 @@ What's wrong:
                                         <Flag className="h-4 w-4" aria-hidden="true" />
                                       </a>
                                     </Button>
+                                    )}
                                   </div>
                                 </div>
                                 {openReplies === post.id && (
