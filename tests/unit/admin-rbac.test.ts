@@ -7,6 +7,8 @@ describe("admin permissions", () => {
     for (const p of PERMISSIONS) expect(can("super_admin", p)).toBe(p !== "clinical.approve")
 
     for (const r of STAFF_ROLES.filter((r) => r !== "super_admin")) expect(can(r, "staff.manage")).toBe(false)
+    // Giving a plan without a payment is the owner's call alone.
+    for (const r of STAFF_ROLES.filter((r) => r !== "super_admin")) expect(can(r, "plans.grant")).toBe(false)
   })
 
   it("keeps read-only staff from changing anything", () => {

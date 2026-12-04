@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Icons } from "@/lib/icons"
 import { createClient } from "@/lib/supabase/client"
 import { SUBSCRIPTION_TIERS } from "@/lib/constants/iep"
-import { effectiveTier, tierFeatureKeys, type SubscriptionRow } from "@/lib/entitlements"
+import { TIER_RANK, effectiveTier, isTier, tierFeatureKeys, type SubscriptionRow } from "@/lib/entitlements"
 import type { Subscription, SubscriptionTier } from "@/lib/types/iep"
 import { calmMessage } from "@/lib/calm"
 import { useLang, useT } from "@/components/language-provider"
@@ -64,6 +64,7 @@ export default function SubscriptionSettingsPage() {
   const lang = useLang()
   const [footerBefore, footerAfter] = tr("billing.footer").split("{link}")
   const [subscriptions, setSubscriptions] = useState<SubscriptionWithPayments[]>([])
+  const [entitled, setEntitled] = useState<SubscriptionTier>("free")
   const [loading, setLoading] = useState(true)
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -88,14 +89,19 @@ export default function SubscriptionSettingsPage() {
         .eq("status", "active")
         .order("created_at", { ascending: false })
 
+      // What the database counts, which includes a plan ANDA gave without a payment (scripts/069).
+      const { data: tier } = await supabase.rpc("entitled_tier", { p_user: user.id })
+
       setSubscriptions((data as SubscriptionWithPayments[]) || [])
+      if (isTier(tier)) setEntitled(tier)
       setLoading(false)
     }
     load()
   }, [router])
 
   // Same rule the server enforces: only a paid, unexpired, active row counts.
-  const currentTier: SubscriptionTier = effectiveTier(subscriptions)
+  const paidTier = effectiveTier(subscriptions)
+  const currentTier: SubscriptionTier = TIER_RANK[entitled] > TIER_RANK[paidTier] ? entitled : paidTier
   const subscription = subscriptions.find((s) => s.tier === currentTier) ?? null
 
   const handleUpgrade = async (tier: SubscriptionTier) => {

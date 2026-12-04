@@ -35,6 +35,15 @@ describe("SQL entitlement functions match lib/entitlements.ts", () => {
     expect(sql032).toMatch(/t\.status = 'successful'/)
   })
 
+  it("scripts/069 keeps the paid-plan rule and adds current staff grants", () => {
+    const sql069 = readFileSync("scripts/069_plan_grants.sql", "utf8")
+    expect(sql069).toMatch(/s\.status = 'active'/)
+    expect(sql069).toMatch(/s\.renewal_date > now\(\)/)
+    expect(sql069).toMatch(/t\.status = 'successful'/)
+    expect(sql069).toMatch(/g\.ended_at is null/)
+    expect(sql069).toMatch(/g\.expires_at is null or g\.expires_at > now\(\)/)
+  })
+
   it("every gated feature has a matching tier_allows() check in SQL, or is documented as app-only", () => {
     for (const [feature, tier] of Object.entries(FEATURE_MIN_TIER)) {
       const gated = new RegExp(`tier_allows\\(.*'${tier}'\\)\\s*--\\s*gate:${feature}\\b`).test(allSql)
