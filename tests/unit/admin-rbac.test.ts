@@ -11,6 +11,12 @@ describe("admin permissions", () => {
     for (const r of STAFF_ROLES.filter((r) => r !== "super_admin")) expect(can(r, "plans.grant")).toBe(false)
   })
 
+  it("gives the safeguarding queue and the data requests register to support and the super admin only", () => {
+    for (const p of ["community.moderate", "privacy.requests"] as const) {
+      for (const r of STAFF_ROLES) expect(can(r, p)).toBe(r === "super_admin" || r === "support")
+    }
+  })
+
   it("keeps read-only staff from changing anything", () => {
     expect(ROLE_PERMISSIONS.read_only.every((p) => p.endsWith(".read"))).toBe(true)
   })
