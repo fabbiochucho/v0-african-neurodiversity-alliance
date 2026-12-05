@@ -28,7 +28,7 @@ export default function ImoyeCaptchaPage() {
 
   return (
     <main id="main-content" className="p-2">
-      <h1 className="sr-only">Security check for the IMOYE app</h1>
+      <h1 className="sr-only">Security check for the ÌMÒYE app</h1>
       {TURNSTILE_SITE_KEY ? <Turnstile onToken={onToken} onError={onError} /> : <p className="text-sm">No security check is needed here.</p>}
       {problem ? <p role="alert" className="text-sm">The security check could not finish (code {problem}).</p> : null}
     </main>

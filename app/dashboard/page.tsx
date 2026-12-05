@@ -177,7 +177,7 @@ export default async function DashboardPage() {
             </Link>
             {imoyeLearners?.length ? (
               <Link href="/imoye/records" className="hover:underline">
-                IMOYE records
+                ÌMÒYE records
               </Link>
             ) : null}
             <Link href="/learners/import" className="hover:underline">

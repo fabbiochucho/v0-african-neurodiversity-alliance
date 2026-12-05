@@ -44,11 +44,11 @@ export async function POST(request: Request) {
       .maybeSingle()
     if (!invite) return NextResponse.json({ sent: 0 })
     const sent = await sendInviteEmail(invite.invited_email, {
-      subject: "You have been invited to IMOYE",
+      subject: "You have been invited to ÌMÒYE",
       html: page([
-        "You have been invited to join a learner's team in IMOYE.",
-        `IMOYE uses ANDA accounts. If you do not have one, create it with this email address at <a href="${appUrl()}/auth/sign-up">${appUrl()}/auth/sign-up</a>.`,
-        "Then install the IMOYE app (the person who invited you will send it to you) and sign in. Your invitation will be waiting.",
+        "You have been invited to join a learner's team in ÌMÒYE.",
+        `ÌMÒYE uses ANDA accounts. If you do not have one, create it with this email address at <a href="${appUrl()}/auth/sign-up">${appUrl()}/auth/sign-up</a>.`,
+        "Then install the ÌMÒYE app (the person who invited you will send it to you) and sign in. Your invitation will be waiting.",
         PRIVATE,
       ]),
     })
@@ -86,8 +86,8 @@ export async function POST(request: Request) {
     const ok =
       data?.user?.email &&
       (await sendInviteEmail(data.user.email, {
-        subject: "IMOYE: there is an update",
-        html: page(["There is an update for you in IMOYE.", "Open the IMOYE app and sign in to read it.", PRIVATE]),
+        subject: "ÌMÒYE: there is an update",
+        html: page(["There is an update for you in ÌMÒYE.", "Open the ÌMÒYE app and sign in to read it.", PRIVATE]),
       }))
     if (ok) sent++
   }

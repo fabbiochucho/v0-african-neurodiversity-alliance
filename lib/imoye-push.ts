@@ -2,7 +2,7 @@
 // service, which hands them to Google for Android phones. Like the email, the
 // message says only that there is something new: no learner, no sender, no content.
 
-export const PUSH_MESSAGE = { title: "IMOYE", body: "There is an update for you. Open the app to read it.", channelId: "updates" }
+export const PUSH_MESSAGE = { title: "ÌMÒYE", body: "There is an update for you. Open the app to read it.", channelId: "updates" }
 
 type Ticket = { status?: string; details?: { error?: string } }
 
