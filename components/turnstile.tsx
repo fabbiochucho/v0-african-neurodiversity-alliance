@@ -34,7 +34,8 @@ function loadScript(): Promise<void> {
 }
 
 // Remount (change `key`) after a failed attempt: each token works only once.
-export function Turnstile({ onToken }: { onToken: (token: string | null) => void }) {
+// onError gets Cloudflare's error code (for example "110200"), for pages that show or pass it on.
+export function Turnstile({ onToken, onError }: { onToken: (token: string | null) => void; onError?: (code: string) => void }) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -48,15 +49,21 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
           sitekey: TURNSTILE_SITE_KEY,
           callback: (t: string) => onToken(t),
           "expired-callback": () => onToken(null),
-          "error-callback": () => onToken(null),
+          "error-callback": (code?: unknown) => {
+            onError?.(String(code ?? "unknown"))
+            onToken(null)
+          },
         })
       })
-      .catch(() => onToken(null))
+      .catch(() => {
+        onError?.("script-not-loaded")
+        onToken(null)
+      })
     return () => {
       cancelled = true
       if (id && window.turnstile) window.turnstile.remove(id)
     }
-  }, [onToken])
+  }, [onToken, onError])
 
   if (!TURNSTILE_SITE_KEY) return null
   return <div ref={ref} className="min-h-[65px]" />
