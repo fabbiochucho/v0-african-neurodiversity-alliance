@@ -55,7 +55,28 @@ select exp_t.ok((select count(*) from public.imoye_expenses where learner_id = e
 delete from public.imoye_expenses where learner_id = exp_t.id('01');
 select exp_t.ok((select count(*) from public.imoye_expenses where learner_id = exp_t.id('01')) = 0, 'the parent removed it');
 
+-- Receipts (scripts/077): a parent stores one under the learner; a teacher cannot see or add one.
+insert into storage.objects (bucket_id, name, owner) values ('imoye-receipts', exp_t.id('01') || '/r1.jpg', exp_t.id('a1'));
+insert into public.imoye_expenses (learner_id, spent_on, amount, category, receipt_path) values (exp_t.id('01'), '2026-12-03', 500, 'books', exp_t.id('01') || '/r1.jpg');
+do $$
+begin
+  insert into public.imoye_expenses (learner_id, spent_on, amount, category, receipt_path) values (exp_t.id('01'), '2026-12-03', 500, 'books', exp_t.id('a3') || '/r9.jpg');
+  raise exception 'FAIL: an entry pointed at a receipt outside its learner''s folder';
+exception when check_violation then null;
+end $$;
+select exp_t.login('a2');
+select exp_t.ok((select count(*) from storage.objects where bucket_id = 'imoye-receipts') = 0, 'a teacher sees no receipt');
+do $$
+begin
+  insert into storage.objects (bucket_id, name, owner) values ('imoye-receipts', exp_t.id('01') || '/r2.jpg', exp_t.id('a2'));
+  raise exception 'FAIL: a teacher stored a receipt';
+exception when insufficient_privilege then null;
+end $$;
+select exp_t.login('a1');
+select exp_t.ok((select count(*) from storage.objects where bucket_id = 'imoye-receipts' and name like exp_t.id('01') || '/%') = 1, 'the parent sees the receipt');
+
 select exp_t.logout();
+delete from storage.objects where bucket_id = 'imoye-receipts' and name like exp_t.id('01') || '/%';
 delete from public.learner_profiles where id = exp_t.id('01');
 delete from auth.users where id in (select exp_t.id(u) from unnest(array['a1', 'a2', 'a3']) u);
 delete from public.imoye_audit_log where learner_id = exp_t.id('01');

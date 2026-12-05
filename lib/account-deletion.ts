@@ -24,11 +24,13 @@ export async function deleteAccountData(service: Service, uid: string): Promise<
     if (paths.length > 0) await service.storage.from(bucket).remove(paths)
   }
 
-  // IMOYE evidence files are stored under the learner's id (scripts/070).
+  // IMOYE evidence files and receipts are stored under the learner's id (scripts/070, 077).
   const { data: learners } = await service.from("learner_profiles").select("id").eq("user_id", uid)
   for (const learner of learners ?? []) {
-    const paths = await listAll(service, "imoye-evidence", learner.id).catch(() => [])
-    if (paths.length > 0) await service.storage.from("imoye-evidence").remove(paths)
+    for (const bucket of ["imoye-evidence", "imoye-receipts"]) {
+      const paths = await listAll(service, bucket, learner.id).catch(() => [])
+      if (paths.length > 0) await service.storage.from(bucket).remove(paths)
+    }
   }
 
   // 2. Learners and everything under them (IEPs, goals, check-ins,
