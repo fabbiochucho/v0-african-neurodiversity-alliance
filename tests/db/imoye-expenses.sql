@@ -76,6 +76,8 @@ select exp_t.login('a1');
 select exp_t.ok((select count(*) from storage.objects where bucket_id = 'imoye-receipts' and name like exp_t.id('01') || '/%') = 1, 'the parent sees the receipt');
 
 select exp_t.logout();
+-- Supabase refuses a plain delete here; this setting is its own switch for clean-up.
+select set_config('storage.allow_delete_query', 'true', false);
 delete from storage.objects where bucket_id = 'imoye-receipts' and name like exp_t.id('01') || '/%';
 delete from public.learner_profiles where id = exp_t.id('01');
 delete from auth.users where id in (select exp_t.id(u) from unnest(array['a1', 'a2', 'a3']) u);
