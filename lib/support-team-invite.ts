@@ -57,7 +57,8 @@ export async function sendInviteEmail(to: string, email: { subject: string; html
       subject: email.subject,
       html: email.html,
     })
-    if (error) console.error("invite email error:", error.name)
+    // The provider's reason (for example an unverified sending domain), with any email address left out.
+    if (error) console.error("invite email error:", error.name, String(error.message ?? "").replace(/\S+@\S+/g, "[email]").slice(0, 200))
     return !error
   } catch {
     console.error("invite email error")
