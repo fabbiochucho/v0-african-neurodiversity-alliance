@@ -118,7 +118,11 @@ export default async function ImoyePage(props: { searchParams: Promise<{ learner
           </p>
           <p className="text-muted-foreground">
             This is what the team has recorded in the IMOYE phone app. You can read it here; to add or change
-            anything, use the app. Chats stay in the app.
+            anything, use the app. Chats stay in the app.{" "}
+            <Link href={`/imoye/plan?learner=${learner.id}`} className="underline">
+              See the plan the team works from
+            </Link>
+            .
           </p>
           {learners.length > 1 ? (
             <nav aria-label="Choose a learner" className="flex flex-wrap gap-x-4 gap-y-2">
