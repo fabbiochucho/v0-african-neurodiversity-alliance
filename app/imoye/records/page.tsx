@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 // they see, exactly as in the app: only learners whose IMOYE team they are on.
 // Chats, the fee and parents' private notes stay in the app.
 
-export const metadata: Metadata = { title: "IMOYE records", robots: { index: false } }
+export const metadata: Metadata = { title: "ÌMÒYE records", robots: { index: false } }
 
 const CODE: Record<string, string> = {
   I: "Independent",
@@ -64,9 +64,9 @@ export default async function ImoyePage(props: { searchParams: Promise<{ learner
       <div className="min-h-screen bg-background">
         <Navigation />
         <main id="main-content" className="container mx-auto max-w-3xl space-y-4 px-4 py-12">
-          <h1 className="text-4xl font-bold">IMOYE records</h1>
+          <h1 className="text-4xl font-bold">ÌMÒYE records</h1>
           <p>
-            Nothing to show yet. This page shows what a learner&apos;s team records in the IMOYE phone app, once you
+            Nothing to show yet. This page shows what a learner&apos;s team records in the ÌMÒYE phone app, once you
             are on a team there.
           </p>
         </main>
@@ -110,14 +110,14 @@ export default async function ImoyePage(props: { searchParams: Promise<{ learner
       <Navigation />
       <main id="main-content" className="container mx-auto max-w-3xl space-y-6 px-4 py-12">
         <header className="space-y-2">
-          <h1 className="text-4xl font-bold">IMOYE records</h1>
+          <h1 className="text-4xl font-bold">ÌMÒYE records</h1>
           <p className="text-lg">
             {learner.name}
             {learner.year_group ? ` · ${learner.year_group}` : ""}
             {learner.curriculum ? ` · ${learner.curriculum}` : ""}
           </p>
           <p className="text-muted-foreground">
-            This is what the team has recorded in the IMOYE phone app. You can read it here; to add or change
+            This is what the team has recorded in the ÌMÒYE phone app. You can read it here; to add or change
             anything, use the app. Chats stay in the app.{" "}
             <Link href={`/imoye/plan?learner=${learner.id}`} className="underline">
               See the plan the team works from

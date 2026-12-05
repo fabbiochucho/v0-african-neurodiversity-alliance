@@ -18,12 +18,12 @@ export function ImoyePlanImport({ learnerId, learnerName }: { learnerId: string;
     setMsg(null)
     try {
       const plan = JSON.parse(await file.text())
-      if (!plan || typeof plan !== "object" || !("imoye_plan" in plan)) throw new Error("This is not an IMOYE plan file.")
+      if (!plan || typeof plan !== "object" || !("imoye_plan" in plan)) throw new Error("This is not an ÌMÒYE plan file.")
       const { data, error } = await createClient().rpc("anda_for_imoye_import_plan", { p_learner: learnerId, p: plan })
       if (error) throw new Error(error.message)
       setMsg({ ok: true, text: `Loaded: ${data.targets_added} new targets and ${data.items_added} new plan items. Refresh the page to see them. Anything already there was left as it was.` })
     } catch (e) {
-      setMsg({ ok: false, text: `Nothing was loaded. ${e instanceof SyntaxError ? "This is not an IMOYE plan file." : (e as Error).message}` })
+      setMsg({ ok: false, text: `Nothing was loaded. ${e instanceof SyntaxError ? "This is not an ÌMÒYE plan file." : (e as Error).message}` })
     }
     setBusy(false)
   }

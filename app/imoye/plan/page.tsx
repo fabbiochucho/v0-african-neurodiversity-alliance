@@ -14,7 +14,7 @@ import { ImoyePlanImport } from "@/components/imoye-plan-import"
 // IMOYE team they are on. Parents load a plan file here; changes after that
 // are made in the app.
 
-export const metadata: Metadata = { title: "IMOYE plan", robots: { index: false } }
+export const metadata: Metadata = { title: "ÌMÒYE plan", robots: { index: false } }
 
 type Learner = { id: string; name: string }
 type Item = { id: string; kind: string; target_id: string | null; code: string | null; title: string; starts_on: string | null; body: string; source: string | null; updated_at: string; created_at: string }
@@ -51,8 +51,8 @@ export default async function ImoyePlanPage(props: { searchParams: Promise<{ lea
       <div className="min-h-screen bg-background">
         <Navigation />
         <main id="main-content" className="container mx-auto max-w-3xl space-y-4 px-4 py-12">
-          <h1 className="text-4xl font-bold">IMOYE plan</h1>
-          <p>Nothing to show yet. This page shows a learner&apos;s plan once you are on their team in the IMOYE phone app.</p>
+          <h1 className="text-4xl font-bold">ÌMÒYE plan</h1>
+          <p>Nothing to show yet. This page shows a learner&apos;s plan once you are on their team in the ÌMÒYE phone app.</p>
         </main>
       </div>
     )
@@ -80,10 +80,10 @@ export default async function ImoyePlanPage(props: { searchParams: Promise<{ lea
       <Navigation />
       <main id="main-content" className="container mx-auto max-w-3xl space-y-6 px-4 py-12">
         <header className="space-y-2">
-          <h1 className="text-4xl font-bold">IMOYE plan</h1>
+          <h1 className="text-4xl font-bold">ÌMÒYE plan</h1>
           <p className="text-lg">{learner.name}</p>
           <p className="text-muted-foreground">
-            The plan the whole team works from. Parents change it in the IMOYE app as results and reviews come in; a
+            The plan the whole team works from. Parents change it in the ÌMÒYE app as results and reviews come in; a
             change shows here straight away.{" "}
             <Link href={`/imoye/records?learner=${learner.id}`} className="underline">
               See what the team has recorded

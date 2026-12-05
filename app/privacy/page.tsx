@@ -135,11 +135,11 @@ export default function PrivacyPage() {
         },
         {
           id: "imoye",
-          heading: "IMOYE, the daily-learning app",
+          heading: "ÌMÒYE, the daily-learning app",
           body: (
             <>
               <p>
-                IMOYE is a phone app for one learner&apos;s team (parents, teachers and caregivers). It uses your ANDA
+                ÌMÒYE is a phone app for one learner&apos;s team (parents, teachers and caregivers). It uses your ANDA
                 account, and what the team records is stored with ANDA.
               </p>
               <ul>
@@ -154,7 +154,7 @@ export default function PrivacyPage() {
                   parents only. Team members can also read the records on this website; chats stay in the app.
                 </li>
                 <li>
-                  <strong>Your ANDA record stays yours:</strong> teachers and caregivers on an IMOYE team can&apos;t
+                  <strong>Your ANDA record stays yours:</strong> teachers and caregivers on an ÌMÒYE team can&apos;t
                   open the learner&apos;s ANDA record. The parent who holds it can choose, in the app, to show the
                   team the approved goals of the support plan and how each is going, or the NeuRafiki screening
                   summaries saved in ANDA, or both. Both are off until that parent turns them on, they can be turned
@@ -171,7 +171,7 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Leaving and deleting:</strong> someone removed from a team loses access at once. Deleting a
-                  learner, or the account that holds them, deletes their IMOYE records and files. Reports written by
+                  learner, or the account that holds them, deletes their ÌMÒYE records and files. Reports written by
                   a teacher stay with the family if that teacher deletes their own account.
                 </li>
               </ul>
@@ -226,7 +226,7 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Expo and Google (Firebase Cloud Messaging):</strong> only if you turn on phone notifications
-                  in the IMOYE app. They receive your phone&apos;s notification address and a message that says only
+                  in the ÌMÒYE app. They receive your phone&apos;s notification address and a message that says only
                   that there is an update: no names and no details. Turning notifications off in the app removes the
                   address.
                 </li>
