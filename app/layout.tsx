@@ -64,7 +64,7 @@ export default async function RootLayout(
     <html lang={lang} dir={RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"} className={`${fraunces.variable} ${notoArabic.variable} ${notoEthiopic.variable} ${sourceSans.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies saved display preferences before first paint (no flash). */}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
         <a
