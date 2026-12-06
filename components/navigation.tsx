@@ -62,12 +62,12 @@ export function Navigation() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center gap-4 min-h-16 py-2">
           {/* Logo */}
-          <Link href="/" className="min-w-0 shrink xl:shrink-0">
+          <Link href="/" className="min-w-0 shrink">
             <AndaLogo />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center gap-x-6">
+          <div className="hidden xl:flex shrink-0 items-center gap-x-5 2xl:gap-x-6">
             {top("/about", "nav.about")}
 
             <DropdownMenu>
@@ -122,7 +122,7 @@ export function Navigation() {
           </div>
 
           {/* Desktop CTA Buttons */}
-          <div className="hidden xl:flex shrink-0 items-center gap-3">
+          <div className="hidden xl:flex shrink-0 items-center gap-2 2xl:gap-3">
             <LanguagePicker id="site-language" />
             <ThemeToggle />
             <Link
