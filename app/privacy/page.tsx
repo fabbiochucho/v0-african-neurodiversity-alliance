@@ -228,7 +228,9 @@ export default function PrivacyPage() {
                   <strong>Expo and Google (Firebase Cloud Messaging):</strong> only if you turn on phone notifications
                   in the ÌMÒYE app. They receive your phone&apos;s notification address and a message that says only
                   that there is an update: no names and no details. Turning notifications off in the app removes the
-                  address.
+                  address. Expo also hosts the files of the ÌMÒYE web app (the version opened in a browser). When you
+                  open it, Expo sees your internet address, as any website does; your sign-in and your records go
+                  straight from your browser to ANDA and never pass through Expo.
                 </li>
               </ul>
               <p>

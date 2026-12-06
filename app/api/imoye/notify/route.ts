@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service"
 import { sendInviteEmail } from "@/lib/support-team-invite"
 import { appUrl } from "@/lib/app-url"
 import { sendPush } from "@/lib/imoye-push"
+import { IMOYE_WEB_ORIGIN } from "@/lib/imoye-web"
 
 // Email and phone alerts for the IMOYE phone app (scripts/070, 072). Both say only
 // that there is something new and to sign in: no learner name, no sender, no content.
@@ -19,7 +20,23 @@ const page = (lines: string[]) =>
 
 const PRIVATE = "This email does not include any details, to keep them private."
 
+// The IMOYE web app calls this from a browser on another site. It is let in by name;
+// the caller is still known only by the sign-in token in the request, never by a cookie.
+const CORS = {
+  "Access-Control-Allow-Origin": IMOYE_WEB_ORIGIN,
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, content-type",
+  Vary: "Origin",
+}
+export const OPTIONS = () => new NextResponse(null, { status: 204, headers: CORS })
+
 export async function POST(request: Request) {
+  const response = await handle(request)
+  for (const [k, v] of Object.entries(CORS)) response.headers.set(k, v)
+  return response
+}
+
+async function handle(request: Request) {
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "")
   if (!token) return NextResponse.json({ error: "not signed in" }, { status: 401 })
   const admin = createServiceClient()
