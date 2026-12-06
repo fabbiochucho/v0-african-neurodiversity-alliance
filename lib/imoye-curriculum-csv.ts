@@ -8,7 +8,7 @@ export function parseCsv(text: string): string[][] {
   let row: string[] = []
   let cell = ""
   let quoted = false
-  const t = text.replace(/^﻿/, "")
+  const t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
   for (let i = 0; i < t.length; i++) {
     const c = t[i]
     if (quoted) {
