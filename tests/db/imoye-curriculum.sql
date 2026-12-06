@@ -5,7 +5,7 @@
 
 drop schema if exists cur_t cascade;
 create schema cur_t;
-grant usage on schema cur_t to authenticated;
+grant usage on schema cur_t to anon, authenticated;
 create function cur_t.id(p text) returns uuid language sql immutable as $$ select ('00000000-0000-4000-8000-0000007900' || p)::uuid $$;
 create function cur_t.login(p text) returns void language sql as $$
   select set_config('role', 'authenticated', false),
@@ -37,7 +37,7 @@ create function cur_t.file(p_name text) returns jsonb language sql immutable as 
     {"subject":"","title":"No subject"},
     {"subject":"English","title":" "}]'::jsonb)
 $$;
-grant execute on all functions in schema cur_t to authenticated;
+grant execute on all functions in schema cur_t to anon, authenticated;
 
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data)
 select cur_t.id(u), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cur' || u || '@imoye.example.invalid',
