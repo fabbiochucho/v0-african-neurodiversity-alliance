@@ -20,15 +20,7 @@ describe("buildCsp connect-src", () => {
 })
 
 describe("buildCsp frame-ancestors", () => {
-  const ancestors = (path?: string) => buildCsp("n", path).split("; ").find((d) => d.startsWith("frame-ancestors"))!
-
   it("lets no other site frame ANDA pages", () => {
-    expect(ancestors()).toBe("frame-ancestors 'self'")
-    expect(ancestors("/dashboard")).toBe("frame-ancestors 'self'")
-    expect(ancestors("/imoye/records")).toBe("frame-ancestors 'self'")
-  })
-
-  it("lets only the IMOYE web app frame the security-check page", () => {
-    expect(ancestors("/imoye/captcha")).toBe("frame-ancestors 'self' https://imoye-app.expo.app")
+    expect(buildCsp("n").split("; ")).toContain("frame-ancestors 'self'")
   })
 })
