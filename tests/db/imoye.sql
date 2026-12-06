@@ -57,6 +57,7 @@ from unnest(array['a1', 'a2', 'a3', 'a4', 'a5', 'b1', 'c1']) u;
 insert into public.learner_profiles (id, user_id, name) values
   (imoye_t.id('1a'), imoye_t.id('a1'), 'Learner A'),
   (imoye_t.id('1b'), imoye_t.id('b1'), 'Learner B');
+update public.learner_profiles set country = 'Nigeria' where id = imoye_t.id('1a');
 
 -- ---- Turning IMOYE on: the learner's owner only -------------------------------------
 select imoye_t.login('b1');
@@ -91,6 +92,7 @@ set role anon;
 select imoye_t.refused($$select count(*) from imoye_learners$$, 'a signed-out visitor reading IMOYE learners');
 select imoye_t.refused($$select count(*) from imoye_daily_reports$$, 'a signed-out visitor reading reports');
 select imoye_t.refused($$select imoye_role(imoye_t.id('1a'))$$, 'a signed-out visitor calling a function');
+select imoye_t.refused($$select imoye_learner_country(imoye_t.id('1a'))$$, 'a signed-out visitor asking for a learner''s country');
 reset role;
 
 -- ---- Invitations (no plan needed in the pilot: a1 is on the free plan) --------------
@@ -119,6 +121,8 @@ select imoye_t.refused($$select imoye_invite(imoye_t.id('1a'), 'c1@imoye.example
 select imoye_t.login('a3');
 select imoye_t.ok((select name from imoye_my_learners()) = 'Learner A', 'class teacher gets the learner''s name through IMOYE');
 select imoye_t.ok((select count(*) from learner_profiles where id = imoye_t.id('1a')) = 0, 'but cannot read the ANDA learner profile');
+select imoye_t.ok(imoye_learner_country(imoye_t.id('1a')) = 'Nigeria', 'class teacher gets the learner''s country for public holidays (script 078)');
+select imoye_t.ok(imoye_learner_country(imoye_t.id('1b')) is null, 'but not the country of a learner in another family');
 select imoye_t.ok(not has_permission(imoye_t.id('1a'), 'view'), 'and has no ANDA permission on the learner');
 
 -- ---- The fee and parent notes: parents only -----------------------------------------
