@@ -357,3 +357,13 @@ html[data-visual="vibrant"] { --texture: color-mix(in srgb, var(--thread-charcoa
 html.dark[data-visual="vibrant"] { --texture: color-mix(in srgb, #f3ede4 12%, transparent); }
 /* High contrast: decoration steps back so text stays the strongest signal. */
 html[data-contrast="high"] .afro-texture { display: none; }
+
+/* ---- Celebration days (components/season.tsx) ------------------------------
+   Pieces that fall down the screen once. Decoration only: they show only when
+   motion is welcome, and never in the calm look. */
+.season-fall { display: none; position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.season-fall span { position: absolute; top: -3rem; animation: season-fall 3.6s linear both; }
+@keyframes season-fall { to { transform: translateY(75vh) rotate(40deg); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]):not([data-visual="calm"]) .season-fall { display: block; }
+}

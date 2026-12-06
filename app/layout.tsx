@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Fraunces, Noto_Sans_Arabic, Noto_Sans_Ethiopic, Source_Sans_3 } from "next/font/google"
 import { Analytics } from "@/components/analytics"
+import { Season } from "@/components/season"
 import { Suspense } from "react"
 import { headers } from "next/headers"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -76,6 +77,7 @@ export default async function RootLayout(
         {/* System preference by default; the header toggle persists light/dark/system. */}
         <ThemeProvider nonce={nonce} attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <LanguageProvider lang={lang}>
+            <Season />
             <Suspense fallback={null}>{children}</Suspense>
             <SiteFooter lang={lang} />
           </LanguageProvider>
