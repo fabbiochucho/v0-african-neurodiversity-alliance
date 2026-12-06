@@ -1,5 +1,6 @@
 "use client"
 
+import { AndaLogo } from "@/components/anda-logo"
 import type React from "react"
 
 import { Suspense, useState } from "react"
@@ -61,9 +62,9 @@ function LoginForm() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-4">
-            <div className="text-4xl font-bold text-primary">
-              ANDA
-            </div>
+            <Link href="/" className="rounded-md text-start">
+              <AndaLogo />
+            </Link>
           </div>
           <h1 className="text-3xl font-bold text-foreground">{tr("auth.welcomeBack")}</h1>
           <p className="text-muted-foreground">{tr("auth.signInIntro")}</p>
