@@ -6,6 +6,7 @@ import { Navigation } from "@/components/navigation"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { ImoyePlanImport } from "@/components/imoye-plan-import"
+import { ImoyeCurriculumImport } from "@/components/imoye-curriculum-import"
 
 // A learner's written plan in IMOYE (scripts/075): the detail behind each
 // target, the term plan week by week, guidance, review dates and the reports
@@ -58,12 +59,16 @@ export default async function ImoyePlanPage(props: { searchParams: Promise<{ lea
     )
   }
 
-  const [parent, plan, domains, targets] = await Promise.all([
+  const [parent, plan, domains, targets, curricula, lines] = await Promise.all([
     supabase.rpc("imoye_is_parent", { p_learner: learner.id }),
     supabase.from("imoye_plan_items").select("*").eq("learner_id", learner.id).order("sort_order"),
     supabase.from("imoye_domains").select("id, name").eq("learner_id", learner.id).order("sort_order"),
     supabase.from("imoye_targets").select("id, domain_id, title, status").eq("learner_id", learner.id).order("created_at"),
+    // Empty, not an error, until scripts/079 is run.
+    supabase.from("imoye_curricula").select("id, name, year_group, chosen_at").eq("learner_id", learner.id).order("created_at"),
+    supabase.from("imoye_curriculum_items").select("id, curriculum_id, subject, term, week, code, title, body").eq("learner_id", learner.id).order("sort_order").limit(4000),
   ])
+  const allLines = (lines.data ?? []) as { id: string; curriculum_id: string; subject: string; term: string | null; week: number | null; code: string | null; title: string; body: string }[]
   const items = (plan.data ?? []) as Item[]
   const of = (kind: string) => items.filter((i) => i.kind === kind)
   const byDate = (a: Item, b: Item) => (a.starts_on ?? "9999").localeCompare(b.starts_on ?? "9999")
@@ -191,6 +196,50 @@ export default async function ImoyePlanPage(props: { searchParams: Promise<{ lea
           <Card>
             <CardContent className="pt-6">
               <ImoyePlanImport learnerId={learner.id} learnerName={learner.name} />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {(curricula.data ?? []).map((c) => {
+          const mine = allLines.filter((l) => l.curriculum_id === c.id)
+          const subjects = [...new Set(mine.map((l) => l.subject))]
+          return (
+            <Card key={c.id}>
+              <CardHeader>
+                <h2 data-slot="card-title" className="font-semibold leading-none">
+                  Curriculum: {c.name} {c.chosen_at ? <Badge>The one {learner.name} follows</Badge> : <Badge variant="secondary">Loaded, not chosen</Badge>}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {[c.year_group, `${mine.length} lines`].filter(Boolean).join(" · ")}. A parent chooses or removes a curriculum in the ÌMÒYE app, on the Learning tab.
+                </p>
+              </CardHeader>
+              <CardContent>
+                {subjects.map((s) => (
+                  <details key={s} className="border-t py-2 first:border-t-0">
+                    <summary className="cursor-pointer font-semibold">
+                      {s} <span className="font-normal text-muted-foreground">· {mine.filter((l) => l.subject === s).length}</span>
+                    </summary>
+                    <ul className="list-disc space-y-1 pl-5 pt-2">
+                      {mine.filter((l) => l.subject === s).map((l) => (
+                        <li key={l.id}>
+                          {[l.term, l.week ? `week ${l.week}` : null, l.code].filter(Boolean).join(" · ")}
+                          {l.term || l.week || l.code ? ": " : ""}
+                          {l.title}
+                          {l.body ? <span className="text-muted-foreground">: {l.body}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </CardContent>
+            </Card>
+          )
+        })}
+
+        {parent.data === true && !curricula.error ? (
+          <Card>
+            <CardContent className="pt-6">
+              <ImoyeCurriculumImport learnerId={learner.id} learnerName={learner.name} />
             </CardContent>
           </Card>
         ) : null}
