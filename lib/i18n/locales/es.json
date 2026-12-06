@@ -2233,5 +2233,15 @@
  "donate.yourName": "Su nombre (opcional)",
  "donate.yourEmail": "Su correo electrónico (opcional)",
  "donate.detailsHint": "Indíquelos si desea que el proveedor de pagos le envíe un recibo. Los guardamos con el registro del pago y no los usamos para nada más.",
- "comm.crisisNotice": "Parece que usted u otra persona puede estar en peligro. Si alguien está en peligro inmediato, contacte ahora con el número de emergencias de su localidad o vaya al hospital más cercano. Puede encontrar una línea de crisis gratuita de su país en findahelpline.com. Su mensaje todavía no se ha publicado: las publicaciones aquí son públicas y muestran su nombre. Vuelva a pulsar el botón si aún quiere publicarlo."
+ "comm.crisisNotice": "Parece que usted u otra persona puede estar en peligro. Si alguien está en peligro inmediato, contacte ahora con el número de emergencias de su localidad o vaya al hospital más cercano. Puede encontrar una línea de crisis gratuita de su país en findahelpline.com. Su mensaje todavía no se ha publicado: las publicaciones aquí son públicas y muestran su nombre. Vuelva a pulsar el botón si aún quiere publicarlo.",
+ "season.newYear": "Feliz Año Nuevo. Le damos la bienvenida a {year}.",
+ "season.newYearEve": "Feliz Nochevieja. Gracias por todo lo que hizo en {year}.",
+ "season.christmas": "Feliz Navidad. Le deseamos a usted y a su familia un día lleno de alegría.",
+ "season.christmasComing": "Se acerca la Navidad: faltan {n} días.",
+ "season.christmasTomorrow": "Se acerca la Navidad: es mañana.",
+ "season.holidays": "Felices fiestas. Disfrute de los días festivos.",
+ "season.easter": "Feliz Pascua. Le deseamos a usted y a su familia un día lleno de alegría.",
+ "season.easterMonday": "Feliz Lunes de Pascua. Disfrute del día festivo.",
+ "season.national": "{day} ({country}): feliz celebración para todas y todos.",
+ "season.hide": "Ocultar este mensaje"
 }

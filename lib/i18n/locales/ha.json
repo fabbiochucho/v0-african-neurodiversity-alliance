@@ -2233,5 +2233,15 @@
  "donate.yourName": "Sunanku (ba dole ba)",
  "donate.yourEmail": "Imel ɗinku (ba dole ba)",
  "donate.detailsHint": "Ku bayar da waɗannan idan kuna so mai ba da sabis na biyan kuɗi ya aiko muku da rasit. Muna ajiye su tare da bayanan biyan kuɗin, kuma ba ma amfani da su don wani abu dabam.",
- "comm.crisisNotice": "Da alama ku ko wani kuna cikin haɗari. Idan wani yana cikin haɗari na gaggawa, ku tuntuɓi lambar gaggawa ta yankinku ko ku je asibiti mafi kusa yanzu. Kuna iya samun layin taimakon gaggawa na kyauta na ƙasarku a findahelpline.com. Ba a wallafa saƙonku ba tukuna: saƙonnin da ke nan kowa na iya ganin su, kuma suna nuna sunanku. Ku sake danna maɓallin idan har yanzu kuna so a wallafa shi."
+ "comm.crisisNotice": "Da alama ku ko wani kuna cikin haɗari. Idan wani yana cikin haɗari na gaggawa, ku tuntuɓi lambar gaggawa ta yankinku ko ku je asibiti mafi kusa yanzu. Kuna iya samun layin taimakon gaggawa na kyauta na ƙasarku a findahelpline.com. Ba a wallafa saƙonku ba tukuna: saƙonnin da ke nan kowa na iya ganin su, kuma suna nuna sunanku. Ku sake danna maɓallin idan har yanzu kuna so a wallafa shi.",
+ "season.newYear": "Barka da Sabuwar Shekara. Barka da zuwa shekarar {year}.",
+ "season.newYearEve": "Barka da jajibirin Sabuwar Shekara. Mun gode da duk abin da kuka yi a shekarar {year}.",
+ "season.christmas": "Barka da Kirsimeti. Muna yi muku da iyalinku fatan rana mai farin ciki.",
+ "season.christmasComing": "Kirsimeti na gabatowa: saura kwana {n}.",
+ "season.christmasTomorrow": "Kirsimeti na gabatowa: gobe ne.",
+ "season.holidays": "Barka da bukukuwa. Ku ji daɗin hutun.",
+ "season.easter": "Barka da Ista. Muna yi muku da iyalinku fatan rana mai farin ciki.",
+ "season.easterMonday": "Barka da Litinin ɗin Ista. Ku ji daɗin hutun.",
+ "season.national": "{day} ({country}): barka da biki ga kowa.",
+ "season.hide": "Ɓoye wannan gaisuwa"
 }

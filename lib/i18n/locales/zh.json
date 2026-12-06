@@ -2233,5 +2233,15 @@
  "donate.yourName": "您的姓名（可选）",
  "donate.yourEmail": "您的电子邮箱（可选）",
  "donate.detailsHint": "如果您希望支付服务商给您发送收据，请填写这些信息。我们会把它们与付款记录一起保存，不作其他用途。",
- "comm.crisisNotice": "听起来您或其他人可能处于危险之中。如果有人面临紧迫的危险，请现在就拨打您当地的紧急求助电话，或前往最近的医院。您可以在 findahelpline.com 查找您所在国家的免费危机热线。您的消息尚未发布：这里的帖子是公开的，并会显示您的姓名。如果您仍想发布，请再次点击按钮。"
+ "comm.crisisNotice": "听起来您或其他人可能处于危险之中。如果有人面临紧迫的危险，请现在就拨打您当地的紧急求助电话，或前往最近的医院。您可以在 findahelpline.com 查找您所在国家的免费危机热线。您的消息尚未发布：这里的帖子是公开的，并会显示您的姓名。如果您仍想发布，请再次点击按钮。",
+ "season.newYear": "新年快乐。欢迎来到 {year} 年。",
+ "season.newYearEve": "除夕快乐。感谢您在 {year} 年所做的一切。",
+ "season.christmas": "圣诞快乐。祝您和家人度过愉快的一天。",
+ "season.christmasComing": "圣诞节快到了：还有 {n} 天。",
+ "season.christmasTomorrow": "圣诞节快到了：就在明天。",
+ "season.holidays": "节日快乐。祝您假期愉快。",
+ "season.easter": "复活节快乐。祝您和家人度过愉快的一天。",
+ "season.easterMonday": "复活节星期一快乐。祝您假日愉快。",
+ "season.national": "{day}（{country}）：祝大家节日快乐。",
+ "season.hide": "隐藏这条问候"
 }

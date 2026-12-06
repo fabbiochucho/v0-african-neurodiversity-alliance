@@ -87,6 +87,17 @@ export const en = {
   "askmine.status.closed": "Closed",
   "askmine.sent": "Sent {date}",
   "askmine.expertReply": "Expert reply:",
+  // Celebration days (components/season.tsx). {day} and {country} are names and stay in English.
+  "season.newYear": "Happy New Year. Welcome to {year}.",
+  "season.newYearEve": "Happy New Year's Eve. Thank you for everything you did in {year}.",
+  "season.christmas": "Merry Christmas. Wishing you and your family a joyful day.",
+  "season.christmasComing": "Christmas is coming: {n} days to go.",
+  "season.christmasTomorrow": "Christmas is coming: it is tomorrow.",
+  "season.holidays": "Season's greetings. Enjoy the holidays.",
+  "season.easter": "Happy Easter. Wishing you and your family a joyful day.",
+  "season.easterMonday": "Happy Easter Monday. Enjoy the holiday.",
+  "season.national": "Happy {day}. Celebrating with everyone in {country}.",
+  "season.hide": "Hide this greeting",
 }
 
 type Draft = Partial<Record<keyof typeof en, string>>
@@ -173,6 +184,17 @@ export const fr: Draft = {
   "askmine.status.closed": "Fermée",
   "askmine.sent": "Envoyée le {date}",
   "askmine.expertReply": "Réponse de l'expert :",
+  // Celebration days
+  "season.newYear": "Bonne année. Bienvenue en {year}.",
+  "season.newYearEve": "Bon réveillon. Merci pour tout ce que vous avez fait en {year}.",
+  "season.christmas": "Joyeux Noël. Nous vous souhaitons, à vous et à votre famille, une belle journée.",
+  "season.christmasComing": "Noël approche : plus que {n} jours.",
+  "season.christmasTomorrow": "Noël approche : c'est demain.",
+  "season.holidays": "Joyeuses fêtes. Profitez bien de ces jours de fête.",
+  "season.easter": "Joyeuses Pâques. Nous vous souhaitons, à vous et à votre famille, une belle journée.",
+  "season.easterMonday": "Bon lundi de Pâques. Profitez bien de ce jour férié.",
+  "season.national": "{day} ({country}) : bonne fête à toutes et à tous.",
+  "season.hide": "Masquer ce message",
 }
 
 export const pt: Draft = {
@@ -256,4 +278,15 @@ export const pt: Draft = {
   "askmine.status.closed": "Fechada",
   "askmine.sent": "Enviada em {date}",
   "askmine.expertReply": "Resposta do especialista:",
+  // Celebration days
+  "season.newYear": "Feliz Ano Novo. Boas-vindas a {year}.",
+  "season.newYearEve": "Feliz véspera de Ano Novo. Obrigado por tudo o que fez em {year}.",
+  "season.christmas": "Feliz Natal. Desejamos-lhe a si e à sua família um dia cheio de alegria.",
+  "season.christmasComing": "O Natal está a chegar: faltam {n} dias.",
+  "season.christmasTomorrow": "O Natal está a chegar: é amanhã.",
+  "season.holidays": "Boas Festas. Aproveite os feriados.",
+  "season.easter": "Feliz Páscoa. Desejamos-lhe a si e à sua família um dia cheio de alegria.",
+  "season.easterMonday": "Feliz segunda-feira de Páscoa. Aproveite o feriado.",
+  "season.national": "{day} ({country}): boa festa a todas e a todos.",
+  "season.hide": "Ocultar esta mensagem",
 }

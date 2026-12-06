@@ -2233,5 +2233,15 @@
  "donate.yourName": "Your name (if you want)",
  "donate.yourEmail": "Your email (if you want)",
  "donate.detailsHint": "Give dem if you want make di payment company send you receipt. We dey keep dem with di payment record and we no dey use dem for any other thing.",
- "comm.crisisNotice": "E be like say you or another person fit dey for danger. If anybody dey for immediate danger, contact your local emergency number or go di nearest hospital now. You fit find free crisis line for your kontri for findahelpline.com. Your message never post yet: posts for here na public and dem dey show your name. Press di button again if you still want post am."
+ "comm.crisisNotice": "E be like say you or another person fit dey for danger. If anybody dey for immediate danger, contact your local emergency number or go di nearest hospital now. You fit find free crisis line for your kontri for findahelpline.com. Your message never post yet: posts for here na public and dem dey show your name. Press di button again if you still want post am.",
+ "season.newYear": "Happy New Year. Welcome to {year}.",
+ "season.newYearEve": "Happy New Year's Eve. Thank you for everything wey you do for {year}.",
+ "season.christmas": "Merry Christmas. We wish you and your family better enjoyment today.",
+ "season.christmasComing": "Christmas dey come: e remain {n} days.",
+ "season.christmasTomorrow": "Christmas dey come: na tomorrow.",
+ "season.holidays": "Compliments of di season. Enjoy di holidays.",
+ "season.easter": "Happy Easter. We wish you and your family better enjoyment today.",
+ "season.easterMonday": "Happy Easter Monday. Enjoy di holiday.",
+ "season.national": "Happy {day}. We dey celebrate with everybody for {country}.",
+ "season.hide": "Hide dis greeting"
 }

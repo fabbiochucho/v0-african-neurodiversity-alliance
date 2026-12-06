@@ -2233,5 +2233,15 @@
  "donate.yourName": "Aha gị (ọ bụghị iwu)",
  "donate.yourEmail": "Email gị (ọ bụghị iwu)",
  "donate.detailsHint": "Nye ihe ndị a ma ọ bụrụ na ị chọrọ ka ụlọ ọrụ na-anabata ịkwụ ụgwọ zitere gị risiti. Anyị na-edebe ha na ndekọ ịkwụ ụgwọ ahụ, anyị anaghị eji ha eme ihe ọ bụla ọzọ.",
- "comm.crisisNotice": "Ọ dị ka gị ma ọ bụ onye ọzọ nwere ike ịnọ n'ihe ize ndụ. Ọ bụrụ na onye ọ bụla nọ n'ihe ize ndụ ozugbo, kpọọ nọmba mberede nke obodo gị ma ọ bụ gaa n'ụlọ ọgwụ kacha nso ugbu a. Ị nwere ike ịchọta nọmba enyemaka n'efu maka oge nsogbu, maka mba gị, na findahelpline.com. E bipụtabeghị ozi gị: onye ọ bụla nwere ike ịhụ ihe e bipụtara ebe a, ha na-egosikwa aha gị. Pịa bọtịnụ ahụ ọzọ ma ọ bụrụ na ị ka chọrọ ibipụta ya."
+ "comm.crisisNotice": "Ọ dị ka gị ma ọ bụ onye ọzọ nwere ike ịnọ n'ihe ize ndụ. Ọ bụrụ na onye ọ bụla nọ n'ihe ize ndụ ozugbo, kpọọ nọmba mberede nke obodo gị ma ọ bụ gaa n'ụlọ ọgwụ kacha nso ugbu a. Ị nwere ike ịchọta nọmba enyemaka n'efu maka oge nsogbu, maka mba gị, na findahelpline.com. E bipụtabeghị ozi gị: onye ọ bụla nwere ike ịhụ ihe e bipụtara ebe a, ha na-egosikwa aha gị. Pịa bọtịnụ ahụ ọzọ ma ọ bụrụ na ị ka chọrọ ibipụta ya.",
+ "season.newYear": "Obi ụtọ Afọ Ọhụrụ. Nnọọ n'afọ {year}.",
+ "season.newYearEve": "Obi ụtọ mgbede Afọ Ọhụrụ. Daalụ maka ihe niile i mere n'afọ {year}.",
+ "season.christmas": "Obi ụtọ Ekeresimesi. Anyị na-achọrọ gị na ezinụlọ gị ụbọchị ọṅụ.",
+ "season.christmasComing": "Ekeresimesi na-abịa: ọ fọdụrụ ụbọchị {n}.",
+ "season.christmasTomorrow": "Ekeresimesi na-abịa: ọ bụ echi.",
+ "season.holidays": "Obi ụtọ ememme. Nwee ọṅụ n'ezumike a.",
+ "season.easter": "Obi ụtọ Ista. Anyị na-achọrọ gị na ezinụlọ gị ụbọchị ọṅụ.",
+ "season.easterMonday": "Obi ụtọ Mọnde Ista. Nwee ọṅụ n'ezumike a.",
+ "season.national": "{day} ({country}): obi ụtọ ememme nye onye ọ bụla.",
+ "season.hide": "Zoo ekele a"
 }
