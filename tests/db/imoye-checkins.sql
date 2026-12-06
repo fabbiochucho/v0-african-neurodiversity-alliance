@@ -74,20 +74,35 @@ insert into public.imoye_checkins (id, learner_id, author_id, view, period, peri
 values (chk_t.id('c3'), chk_t.id('01'), chk_t.id('a2'), 'support', 'day', current_date, '{"attention":3}');
 insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings)
 values (chk_t.id('c4'), chk_t.id('01'), chk_t.id('a2'), 'support', 'week', chk_t.monday(1), format('{"attention":0,"t:%s":2}', chk_t.id('99'))::jsonb);
+-- A caregiver takes part only while a parent allows it, and only a parent can allow it.
 select chk_t.login('a4');
-select chk_t.refused($$insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings) values (chk_t.id('e9'), chk_t.id('01'), chk_t.id('a4'), 'home', 'day', current_date, '{"attention":1}')$$, 'a caregiver writing a check-in');
+select chk_t.refused($$insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings) values (chk_t.id('e9'), chk_t.id('01'), chk_t.id('a4'), 'care', 'day', current_date, '{"attention":1}')$$, 'a caregiver writing a check-in before a parent allows it');
+select chk_t.refused($$insert into public.imoye_checkin_caregivers (learner_id, allowed_by) values (chk_t.id('01'), chk_t.id('a4'))$$, 'a caregiver allowing themselves');
+select chk_t.login('a1');
+insert into public.imoye_checkin_caregivers (learner_id, allowed_by) values (chk_t.id('01'), chk_t.id('a1'));
+select chk_t.login('a4');
+insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings)
+values (chk_t.id('c6'), chk_t.id('01'), chk_t.id('a4'), 'care', 'day', current_date, '{"mood":3}');
+select chk_t.refused($$insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings) values (chk_t.id('ea'), chk_t.id('01'), chk_t.id('a4'), 'home', 'day', current_date, '{"attention":1}')$$, 'a caregiver writing in the home view');
+select chk_t.ok((select array_agg(id) from public.imoye_checkins) = array[chk_t.id('c6')], 'the caregiver reads only their own');
+select chk_t.login('a2');
+select chk_t.refused($$insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings) values (chk_t.id('eb'), chk_t.id('01'), chk_t.id('a2'), 'care', 'day', current_date, '{"attention":1}')$$, 'a teacher writing in the caregiver view');
+select chk_t.login('a1');
+delete from public.imoye_checkin_caregivers where learner_id = chk_t.id('01');
+select chk_t.login('a4');
+select chk_t.refused($$insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings) values (chk_t.id('ec'), chk_t.id('01'), chk_t.id('a4'), 'care', 'day', current_date, '{"attention":1}')$$, 'a caregiver writing after the parent stopped it');
 select chk_t.login('a1');
 insert into public.imoye_checkins (id, learner_id, author_id, view, period, period_start, ratings)
 values (chk_t.id('c5'), chk_t.id('01'), chk_t.id('a1'), 'home', 'day', current_date, '{"attention":2}');
 
 -- ---- Reading: your own; everything, for the parent ----
-select chk_t.ok((select count(*) from public.imoye_checkins where learner_id = chk_t.id('01')) = 5, 'the parent reads all five');
+select chk_t.ok((select count(*) from public.imoye_checkins where learner_id = chk_t.id('01')) = 6, 'the parent reads all six');
 select chk_t.login('a5');
 select chk_t.ok((select array_agg(id order by id) from public.imoye_checkins) = array[chk_t.id('c1'), chk_t.id('c2')], 'the class teacher reads only their own');
 select chk_t.login('a2');
 select chk_t.ok((select array_agg(id order by id) from public.imoye_checkins) = array[chk_t.id('c3'), chk_t.id('c4')], 'the support teacher reads only their own');
 select chk_t.login('a4');
-select chk_t.ok((select count(*) from public.imoye_checkins) = 0, 'a caregiver reads none');
+select chk_t.ok((select count(*) from public.imoye_checkins) = 1, 'a caregiver still reads only their own');
 select chk_t.login('a3');
 select chk_t.ok((select count(*) from public.imoye_checkins) = 0 and (select count(*) from public.imoye_checkin_shares) = 0, 'an outsider reads none');
 select chk_t.logout();
@@ -96,7 +111,7 @@ select chk_t.refused($$select count(*) from public.imoye_checkins$$, 'a signed-o
 reset role;
 
 -- Only the parents are told; the other teacher is not.
-select chk_t.ok((select count(*) from public.imoye_notifications where kind = 'checkins' and user_id = chk_t.id('a1')) = 4, 'the parent is told of the four check-ins by the teachers');
+select chk_t.ok((select count(*) from public.imoye_notifications where kind = 'checkins' and user_id = chk_t.id('a1')) = 5, 'the parent is told of the five check-ins by the teachers and the caregiver');
 select chk_t.ok((select count(*) from public.imoye_notifications where kind = 'checkins' and user_id in (chk_t.id('a2'), chk_t.id('a5'), chk_t.id('a4'))) = 0, 'nobody else is told');
 
 -- ---- Sharing a week ----
@@ -111,7 +126,7 @@ select chk_t.ok((select array_agg(id order by id) from public.imoye_checkins) = 
 delete from public.imoye_checkin_shares where learner_id = chk_t.id('01');
 select chk_t.ok((select count(*) from public.imoye_checkin_shares where learner_id = chk_t.id('01')) = 1, 'a teacher cannot close a shared week');
 select chk_t.login('a4');
-select chk_t.ok((select count(*) from public.imoye_checkins) = 0, 'a caregiver still reads none');
+select chk_t.ok((select count(*) from public.imoye_checkins) = 1, 'a shared week opens nothing more to a caregiver');
 select chk_t.login('a1');
 delete from public.imoye_checkin_shares where learner_id = chk_t.id('01') and week_start = chk_t.monday(1);
 select chk_t.login('a2');
