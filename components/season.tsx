@@ -15,12 +15,14 @@ const THREADS: Record<Exclude<SeasonKey, "national">, string[]> = {
   christmas: ["#1f6b3a", "#a3271f", "#a3271f", "#1f6b3a"],
   newyear: ["#3b4a8c", "#e8b966", "#2b2420", "#3b4a8c"],
   easter: ["#8e7cc3", "#f3c6d3", "#6b579e", "#5e8a4a"],
+  eid: ["#1f6b3a", "#d4a23c", "#2f8674", "#1f6b3a"],
 }
-const ICON: Record<SeasonKey, string> = { christmas: "🎄", newyear: "🎆", easter: "🐣", national: "🎉" }
+const ICON: Record<SeasonKey, string> = { christmas: "🎄", newyear: "🎆", easter: "🐣", eid: "🌙", national: "🎉" }
 const FALLING: Record<SeasonKey, string[]> = {
   christmas: ["🎄", "⭐", "🎁", "❄️", "🎄", "⭐", "🎁"],
   newyear: ["🎆", "✨", "🎉", "🎇", "✨", "🎊", "🎆"],
   easter: ["🥚", "🐣", "🥚", "🌷", "🥚", "🐥", "🥚"],
+  eid: ["🌙", "⭐", "✨", "🌙", "⭐", "✨", "🌙"],
   national: ["🎉", "🎊", "🎉", "✨", "🎊", "🎉", "🎊"],
 }
 

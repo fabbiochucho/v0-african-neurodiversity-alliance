@@ -96,6 +96,8 @@ export const en = {
   "season.holidays": "Season's greetings. Enjoy the holidays.",
   "season.easter": "Happy Easter. Wishing you and your family a joyful day.",
   "season.easterMonday": "Happy Easter Monday. Enjoy the holiday.",
+
+  "season.eid": "Eid Mubarak. Wishing you and your family a blessed day.",
   "season.national": "Happy {day}. Celebrating with everyone in {country}.",
   "season.hide": "Hide this greeting",
 }
@@ -193,6 +195,8 @@ export const fr: Draft = {
   "season.holidays": "Joyeuses fêtes. Profitez bien de ces jours de fête.",
   "season.easter": "Joyeuses Pâques. Nous vous souhaitons, à vous et à votre famille, une belle journée.",
   "season.easterMonday": "Bon lundi de Pâques. Profitez bien de ce jour férié.",
+
+  "season.eid": "Aïd Moubarak. Nous vous souhaitons, à vous et à votre famille, une journée bénie.",
   "season.national": "{day} ({country}) : bonne fête à toutes et à tous.",
   "season.hide": "Masquer ce message",
 }
@@ -287,6 +291,8 @@ export const pt: Draft = {
   "season.holidays": "Boas Festas. Aproveite os feriados.",
   "season.easter": "Feliz Páscoa. Desejamos-lhe a si e à sua família um dia cheio de alegria.",
   "season.easterMonday": "Feliz segunda-feira de Páscoa. Aproveite o feriado.",
+
+  "season.eid": "Eid Mubarak. Desejamos-lhe a si e à sua família um dia abençoado.",
   "season.national": "{day} ({country}): boa festa a todas e a todos.",
   "season.hide": "Ocultar esta mensagem",
 }

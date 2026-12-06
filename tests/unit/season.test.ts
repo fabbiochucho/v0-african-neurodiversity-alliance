@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { COUNTRIES, countryFromText, easter, FLAGS, season } from "@/lib/season"
+import { COUNTRIES, countryFromText, easter, eid, FLAGS, season } from "@/lib/season"
 
 const msg = (day: string, country: string | null = "NG") => season(day, country)?.message ?? null
 
@@ -34,6 +34,17 @@ describe("celebration days", () => {
     expect(season("2026-05-01", "KE")?.vars.day).toBe("Workers' Day")
     expect(msg("2026-05-01", "US")).toBeNull()
     expect(msg("2026-10-01", "XX")).toBeNull()
+  })
+
+  it("greets Eid by the Islamic calendar, where it is a public holiday", () => {
+    // Eid al-Fitr and Eid al-Adha as kept in 2025 and 2026
+    for (const day of ["2025-03-30", "2025-06-06", "2026-03-20", "2026-05-27"]) expect(eid(day)).toBe(true)
+    expect(eid("2026-03-19")).toBe(false)
+    expect(eid("2026-05-28")).toBe(false)
+    expect(msg("2026-03-20", "NG")).toBe("season.eid")
+    expect(msg("2026-05-27", "KE")).toBe("season.eid")
+    expect(msg("2026-03-20", "ZA")).toBeNull()
+    expect(msg("2026-03-20", null)).toBeNull()
   })
 
   it("reads a typed country, and has flag colours for every country", () => {

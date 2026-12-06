@@ -72,4 +72,4 @@ Drafted by one machine pass, with no second check, in Spanish, Chinese, Russian,
 
 ## Celebration-day greetings (6 December 2026)
 
-Ten short strings, keys starting `season.`, shown at the top of the page on New Year, Christmas, Easter and a country's own days. All twelve languages are a single machine pass. `{day}` and `{country}` are names (for example "Independence Day", "Nigeria") and stay in English; the sentence around them was written so it does not need a preposition before the country.
+Eleven short strings, keys starting `season.`, shown at the top of the page on New Year, Christmas, Easter and a country's own days. All twelve languages are a single machine pass. `{day}` and `{country}` are names (for example "Independence Day", "Nigeria") and stay in English; the sentence around them was written so it does not need a preposition before the country.

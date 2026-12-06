@@ -3,9 +3,9 @@
 // the date and a two-letter country; nothing is stored or sent. The same idea as
 // the IMOYE app's src/lib/season.ts, with the days listed here instead of fetched.
 //
-// ponytail: a fixed list of fixed-date days for the countries below. Days set by
-// the moon or announced late (Eid, for one) are not here: they need a holiday
-// feed, which is a new vendor (DPA register, privacy page) when someone wants it.
+// ponytail: a fixed list of fixed-date days for the countries below. Eid is
+// worked out from the Islamic calendar (see eid() below). No holiday feed: the
+// free one (date.nager.at) lists Eid for Egypt only, checked 6 December 2026.
 
 export const COUNTRIES: Record<string, string> = {
   NG: "Nigeria", GH: "Ghana", KE: "Kenya", ZA: "South Africa", UG: "Uganda", TZ: "Tanzania", RW: "Rwanda",
@@ -62,11 +62,11 @@ export const FLAGS: Record<string, string[]> = {
   US: ["#B22234", "#FFFFFF", "#3C3B6E"], CA: ["#FF0000", "#FFFFFF", "#FF0000"],
 }
 
-export type SeasonKey = "newyear" | "christmas" | "easter" | "national"
+export type SeasonKey = "newyear" | "christmas" | "easter" | "eid" | "national"
 export type SeasonDay = {
   key: SeasonKey
   /** the message key of the greeting, and what goes in its {placeholders} */
-  message: "season.newYear" | "season.newYearEve" | "season.christmas" | "season.christmasComing" | "season.christmasTomorrow" | "season.holidays" | "season.easter" | "season.easterMonday" | "season.national"
+  message: "season.newYear" | "season.newYearEve" | "season.christmas" | "season.christmasComing" | "season.christmasTomorrow" | "season.holidays" | "season.easter" | "season.easterMonday" | "season.eid" | "season.national"
   vars: Record<string, string | number>
 }
 
@@ -78,6 +78,22 @@ export function easter(year: number): string {
   const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451)
   const month = Math.floor((h + l - 7 * m + 114) / 31), dayOfMonth = ((h + l - 7 * m + 114) % 31) + 1
   return `${year}-${String(month).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}`
+}
+
+// Where Eid is a public holiday.
+const EID = "NG GH KE UG TZ RW CM SN CI BJ TG SL GM MW ET EG".split(" ")
+const hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric", day: "numeric" })
+
+/**
+ * Whether a day (YYYY-MM-DD) is Eid al-Fitr (1 Shawwal) or Eid al-Adha (10 Dhu al-Hijjah),
+ * by the Umm al-Qura calendar that browsers and Node carry.
+ * ponytail: the calculated date. Where the day waits for a local moon sighting it can
+ * be kept one day later; an announced-dates source is the upgrade if that matters.
+ */
+export function eid(day: string): boolean {
+  const parts = hijri.formatToParts(new Date(day + "T12:00:00Z"))
+  const md = `${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`
+  return md === "10-1" || md === "12-10"
 }
 
 /**
@@ -103,6 +119,7 @@ export function season(day: string, country: string | null): SeasonDay | null {
   }
 
   if (!country || !COUNTRIES[country]) return null
+  if (EID.includes(country) && eid(day)) return make("eid", "season.eid")
   const own = OWN[country]?.find(([d]) => d === md)?.[1] ?? (md === "05-01" && WORKERS.includes(country) ? "Workers' Day" : null)
   return own ? make("national", "season.national", { day: own, country: COUNTRIES[country] }) : null
 }
