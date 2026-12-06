@@ -36,7 +36,7 @@ export async function middleware(request: NextRequest) {
   // Every page gets a fresh nonce; Next.js reads it from this request header
   // and stamps its own scripts with it.
   const nonce = btoa(crypto.randomUUID())
-  const csp = buildCsp(nonce, request.nextUrl.pathname)
+  const csp = buildCsp(nonce)
   request.headers.set("x-nonce", nonce)
   request.headers.set("Content-Security-Policy", csp)
 
