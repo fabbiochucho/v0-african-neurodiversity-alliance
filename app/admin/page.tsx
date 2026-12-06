@@ -40,6 +40,7 @@ const SECTIONS: { href: string; label: string; permission: Permission }[] = [
   { href: "/admin/data-requests", label: "Data requests", permission: "privacy.requests" },
   { href: "/admin/payments", label: "Payments", permission: "billing.read" },
   { href: "/admin/content", label: "Blog, news and training", permission: "content.edit" },
+  { href: "/admin/curricula", label: "Curriculum library (IMOYE)", permission: "content.publish" },
   { href: "/admin/features", label: "Feature switches", permission: "features.edit" },
   { href: "/admin/health", label: "System health", permission: "health.read" },
   { href: "/admin/submissions", label: "Directory suggestions", permission: "directory.moderate" },
