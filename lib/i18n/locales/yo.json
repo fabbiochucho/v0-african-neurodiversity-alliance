@@ -2233,5 +2233,16 @@
  "donate.yourName": "Orúkọ yín (kò pọn dandan)",
  "donate.yourEmail": "Ímeèlì yín (kò pọn dandan)",
  "donate.detailsHint": "Ẹ fún wa ní ìwọ̀nyí tí ẹ bá fẹ́ kí ilé-iṣẹ́ ìsanwó fi rìsíìtì ránṣẹ́ sí yín. A máa ń tọ́jú wọn pẹ̀lú àkọsílẹ̀ ìsanwó náà, a kò sì lò wọ́n fún nǹkan mìíràn.",
- "comm.crisisNotice": "Ó jọ pé ẹ̀yin tàbí ẹlòmíràn lè wà nínú ewu. Tí ẹnikẹ́ni bá wà nínú ewu lójú ẹsẹ̀, ẹ kàn sí nọ́ńbà pàjáwìrì àdúgbò yín tàbí kí ẹ lọ sí ilé ìwòsàn tó súnmọ́ yín jù lọ nísinsìnyí. Ẹ lè rí nọ́ńbà ìrànlọ́wọ́ pàjáwìrì ọ̀fẹ́ fún orílẹ̀-èdè yín ní findahelpline.com. A kò tíì fi ọ̀rọ̀ yín síta: gbogbo ènìyàn ló lè rí ohun tí a bá fi síbí, ó sì ń fi orúkọ yín hàn. Ẹ tẹ bọ́tìnnì náà lẹ́ẹ̀kan sí i tí ẹ bá ṣì fẹ́ fi í síta."
+ "comm.crisisNotice": "Ó jọ pé ẹ̀yin tàbí ẹlòmíràn lè wà nínú ewu. Tí ẹnikẹ́ni bá wà nínú ewu lójú ẹsẹ̀, ẹ kàn sí nọ́ńbà pàjáwìrì àdúgbò yín tàbí kí ẹ lọ sí ilé ìwòsàn tó súnmọ́ yín jù lọ nísinsìnyí. Ẹ lè rí nọ́ńbà ìrànlọ́wọ́ pàjáwìrì ọ̀fẹ́ fún orílẹ̀-èdè yín ní findahelpline.com. A kò tíì fi ọ̀rọ̀ yín síta: gbogbo ènìyàn ló lè rí ohun tí a bá fi síbí, ó sì ń fi orúkọ yín hàn. Ẹ tẹ bọ́tìnnì náà lẹ́ẹ̀kan sí i tí ẹ bá ṣì fẹ́ fi í síta.",
+ "season.newYear": "Ẹ kú ọdún tuntun. Ẹ káàbọ̀ sí ọdún {year}.",
+ "season.newYearEve": "Ẹ kú àìsùn ọdún tuntun. A dúpẹ́ fún gbogbo ohun tí ẹ ṣe ní ọdún {year}.",
+ "season.christmas": "Ẹ kú ọdún Kérésìmesì. A fẹ́ kí ẹ̀yin àti ẹbí yín ní ọjọ́ ayọ̀.",
+ "season.christmasComing": "Kérésìmesì ń bọ̀: ó ku ọjọ́ {n}.",
+ "season.christmasTomorrow": "Kérésìmesì ń bọ̀: ọ̀la ni.",
+ "season.holidays": "Ẹ kú ọdún. Ẹ gbádùn ìsinmi náà.",
+ "season.easter": "Ẹ kú ọdún Àjíǹde. A fẹ́ kí ẹ̀yin àti ẹbí yín ní ọjọ́ ayọ̀.",
+ "season.easterMonday": "Ẹ kú ọjọ́ Ajé Àjíǹde. Ẹ gbádùn ìsinmi náà.",
+ "season.national": "{day} ({country}): ẹ kú ọdún, gbogbo yín.",
+ "season.hide": "Fi ìkíni yìí pamọ́",
+ "season.eid": "Eid Mubarak, ẹ kú ọdún. A fẹ́ kí ẹ̀yin àti ẹbí yín ní ọjọ́ ìbùkún."
 }

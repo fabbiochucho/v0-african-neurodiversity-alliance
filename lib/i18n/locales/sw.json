@@ -2233,5 +2233,16 @@
  "donate.yourName": "Jina lako (si lazima)",
  "donate.yourEmail": "Barua pepe yako (si lazima)",
  "donate.detailsHint": "Toa taarifa hizi ikiwa ungependa mtoa huduma wa malipo akutumie risiti. Tunazihifadhi pamoja na rekodi ya malipo na hatuzitumii kwa jambo lingine lolote.",
- "comm.crisisNotice": "Inaonekana huenda wewe au mtu mwingine yuko hatarini. Ikiwa mtu yeyote yuko katika hatari ya papo hapo, wasiliana na namba ya dharura ya eneo lako au nenda hospitali iliyo karibu zaidi sasa hivi. Unaweza kupata namba ya msaada wa dharura ya bure ya nchi yako kwenye findahelpline.com. Ujumbe wako bado haujachapishwa: machapisho hapa ni ya wazi kwa wote na yanaonyesha jina lako. Bofya kitufe tena ikiwa bado unataka kuuchapisha."
+ "comm.crisisNotice": "Inaonekana huenda wewe au mtu mwingine yuko hatarini. Ikiwa mtu yeyote yuko katika hatari ya papo hapo, wasiliana na namba ya dharura ya eneo lako au nenda hospitali iliyo karibu zaidi sasa hivi. Unaweza kupata namba ya msaada wa dharura ya bure ya nchi yako kwenye findahelpline.com. Ujumbe wako bado haujachapishwa: machapisho hapa ni ya wazi kwa wote na yanaonyesha jina lako. Bofya kitufe tena ikiwa bado unataka kuuchapisha.",
+ "season.newYear": "Heri ya Mwaka Mpya. Karibu mwaka {year}.",
+ "season.newYearEve": "Heri ya mkesha wa Mwaka Mpya. Asante kwa yote uliyofanya mwaka {year}.",
+ "season.christmas": "Heri ya Krismasi. Tunakutakia wewe na familia yako siku yenye furaha.",
+ "season.christmasComing": "Krismasi inakaribia: zimebaki siku {n}.",
+ "season.christmasTomorrow": "Krismasi inakaribia: ni kesho.",
+ "season.holidays": "Heri ya sikukuu. Furahia mapumziko.",
+ "season.easter": "Heri ya Pasaka. Tunakutakia wewe na familia yako siku yenye furaha.",
+ "season.easterMonday": "Heri ya Jumatatu ya Pasaka. Furahia sikukuu.",
+ "season.national": "{day} ({country}): heri ya sikukuu kwa wote.",
+ "season.hide": "Ficha salamu hii",
+ "season.eid": "Eid Mubarak. Tunakutakia wewe na familia yako siku yenye baraka."
 }
