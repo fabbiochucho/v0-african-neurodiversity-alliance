@@ -342,11 +342,8 @@ export default function CommunityPage() {
       <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="secondary" className="mb-6">
-              {tr("comm.badge")}
-            </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold text-balance mb-6">
-              {tr("comm.heroA")} <span className="text-primary">{tr("comm.heroB")}</span>
+              {tr("comm.heroA")} <span>{tr("comm.heroB")}</span>
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto">
               {tr("comm.heroText")}
@@ -359,28 +356,6 @@ export default function CommunityPage() {
                 </Button>
               )}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Community Stats */}
-      <section className="py-8 bg-background border-b">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { label: tr("comm.statCategories"), value: cats.length, icon: MessageCircle },
-              { label: tr("comm.statPosts"), value: posts.length, icon: Users },
-              { label: tr("comm.statCountries"), value: 54, icon: Globe },
-              { label: tr("comm.statModerators"), value: 0, icon: Shield },
-            ].map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="flex items-center justify-center mb-2">
-                  <stat.icon className="h-6 w-6 text-primary" />
-                </div>
-                <div className="text-2xl font-bold text-primary">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

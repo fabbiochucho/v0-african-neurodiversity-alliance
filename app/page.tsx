@@ -75,7 +75,7 @@ export default async function HomePage() {
           <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 grid gap-10 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center">
             <div className="max-w-xl min-w-0">
               <h1 id="hero-heading" className="text-5xl sm:text-6xl xl:text-[4.25rem] font-semibold leading-[1.02] text-balance">
-                {tr("home.heroTitle")} <span className="text-primary">{tr("home.heroTitleAccent")}</span>
+                {tr("home.heroTitle")} <span className="block text-primary">{tr("home.heroTitleAccent")}</span>
               </h1>
               <p className="mt-6 text-xl text-muted-foreground text-pretty leading-relaxed">
                 {tr("home.heroText")}

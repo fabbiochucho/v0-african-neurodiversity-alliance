@@ -248,11 +248,8 @@ export default function AppsToolsPage() {
       <section className="page-hero py-16 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="secondary" className="mb-6">
-              {tr("apps.badge")}
-            </Badge>
             <h1 className="text-4xl sm:text-5xl font-bold text-balance mb-6">
-              {titleBefore}<span className="text-primary">{tr("apps.titleHighlight")}</span>{titleAfter}
+              {titleBefore}<span>{tr("apps.titleHighlight")}</span>{titleAfter}
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto">
               {tr("apps.intro")}

@@ -4,11 +4,13 @@ import { KenteStrip } from "@/components/afro/kente-strip"
 import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { AndaLogo } from "@/components/anda-logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Icons } from "@/lib/icons"
 import { DraftTranslationNotice, LanguagePicker, useT } from "@/components/language-provider"
+import type { MessageKey } from "@/lib/i18n"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 export function Navigation() {
@@ -26,6 +28,20 @@ export function Navigation() {
     await createClient().auth.signOut()
     window.location.assign("/")
   }
+  const pathname = usePathname()
+  const here = (href: string) => pathname === href || pathname.startsWith(href + "/")
+  // A top-level link; the page you are on is marked for the eye and for screen readers.
+  const top = (href: string, key: MessageKey) => (
+    <Link
+      href={href}
+      aria-current={here(href) ? "page" : undefined}
+      className={`whitespace-nowrap transition-colors hover:text-primary ${here(href) ? "font-semibold text-primary" : "text-foreground"}`}
+    >
+      {tr(key)}
+    </Link>
+  )
+  const menuTrigger = (hrefs: string[]) =>
+    `flex items-center whitespace-nowrap transition-colors hover:text-primary ${hrefs.some(here) ? "font-semibold text-primary" : "text-foreground"}`
   const account = signedIn ? (
     <>
       <Button variant="outline" asChild>
@@ -51,13 +67,11 @@ export function Navigation() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-            <Link href="/about" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.about")}
-            </Link>
+          <div className="hidden xl:flex shrink-0 items-center gap-x-5 2xl:gap-x-6">
+            {top("/about", "nav.about")}
 
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center text-foreground hover:text-primary transition-colors">
+              <DropdownMenuTrigger className={menuTrigger(["/ask", "/check", "/self-test", "/iep", "/directory", "/apps-tools"])}>
                 {tr("nav.resources")} <Icons.ChevronDown className="ms-1 h-4 w-4" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -82,33 +96,33 @@ export function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link href="/learning" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.learning")}
-            </Link>
+            {/* Eight links did not fit on one row, so the four reading ones share a menu (the footer's "Learn"). */}
+            <DropdownMenu>
+              <DropdownMenuTrigger className={menuTrigger(["/learning", "/research", "/news", "/blog"])}>
+                {tr("footer.learn")} <Icons.ChevronDown className="ms-1 h-4 w-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link href="/learning">{tr("nav.learning")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/research">{tr("nav.research")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/news">{tr("nav.news")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/blog">{tr("nav.blog")}</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
-            <Link href="/community" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.community")}
-            </Link>
-
-            <Link href="/advocacy" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.advocacy")}
-            </Link>
-
-            <Link href="/research" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.research")}
-            </Link>
-
-            <Link href="/news" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.news")}
-            </Link>
-
-            <Link href="/blog" className="text-foreground hover:text-primary transition-colors">
-              {tr("nav.blog")}
-            </Link>
+            {top("/community", "nav.community")}
+            {top("/advocacy", "nav.advocacy")}
           </div>
 
           {/* Desktop CTA Buttons */}
-          <div className="hidden lg:flex shrink-0 items-center gap-3">
+          <div className="hidden xl:flex shrink-0 items-center gap-2 2xl:gap-3">
             <LanguagePicker id="site-language" />
             <ThemeToggle />
             <Link
@@ -126,7 +140,7 @@ export function Navigation() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="lg:hidden">
+          <div className="xl:hidden">
             <Button
               variant="ghost"
               size="sm"
@@ -146,80 +160,80 @@ export function Navigation() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="lg:hidden" id="mobile-nav-menu">
+          <div className="xl:hidden" id="mobile-nav-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 border-t">
               <Link
                 href="/about"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.about")}
               </Link>
-              <Link href="/ask" className="block px-3 py-2 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+              <Link href="/ask" className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
                 {tr("nav.ask")}
               </Link>
-              <Link href="/check" className="block px-3 py-2 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+              <Link href="/check" className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
                 {tr("nav.check")}
               </Link>
               <Link
                 href="/self-test"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.selfTest")}
               </Link>
               <Link
                 href="/iep"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.iep")}
               </Link>
               <Link
                 href="/directory"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.findSupport")}
               </Link>
               <Link
                 href="/learning"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.learning")}
               </Link>
               <Link
                 href="/community"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.community")}
               </Link>
               <Link
                 href="/advocacy"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.advocacy")}
               </Link>
               <Link
                 href="/research"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.research")}
               </Link>
               <Link
                 href="/news"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.news")}
               </Link>
               <Link
                 href="/blog"
-                className="block px-3 py-2 text-foreground hover:text-primary transition-colors"
+                className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {tr("nav.blog")}

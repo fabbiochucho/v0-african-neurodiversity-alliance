@@ -22,11 +22,8 @@ export default async function IEPTrackerPage() {
       <section className="page-hero overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
           <div className="max-w-4xl mx-auto text-center">
-            <Badge variant="secondary" className="mb-6 text-sm font-medium">
-              {t("iep.badge", {}, lang)}
-            </Badge>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance mb-6">
-              ANDA <span className="text-primary">NeuroCare</span>
+              ANDA <span>NeuroCare</span>
             </h1>
             <p className="text-xl text-muted-foreground text-pretty mb-8 max-w-3xl mx-auto leading-relaxed">
               {t("iep.intro", {}, lang)}
