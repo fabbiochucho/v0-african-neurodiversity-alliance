@@ -196,6 +196,9 @@ export function Navigation() {
               >
                 {tr("nav.findSupport")}
               </Link>
+              <Link href="/apps-tools" className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors" onClick={() => setIsOpen(false)}>
+                {tr("nav.appsTools")}
+              </Link>
               <Link
                 href="/learning"
                 className="block px-3 py-2.5 text-foreground hover:text-primary transition-colors"
