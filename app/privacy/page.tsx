@@ -165,6 +165,14 @@ export default function PrivacyPage() {
                   it, or object to it, by writing to our Data Protection Officer.
                 </li>
                 <li>
+                  <strong>Handing a record over:</strong> the person who holds a learner&apos;s record can offer it to
+                  another ANDA account, for example to a young person when they turn 18, or to an adult who takes
+                  over their own record. Nothing moves until the other person accepts. Then the learner, their
+                  plans, reports, files and the ÌMÒYE record, with its private notes, belong to that account. The
+                  person who handed it over stays on the team with full access until the new holder removes them. We
+                  keep a record of who offered and who accepted.
+                </li>
+                <li>
                   <strong>Your ANDA record stays yours:</strong> teachers and caregivers on an ÌMÒYE team can&apos;t
                   open the learner&apos;s ANDA record. The parent who holds it can choose, in the app, to show the
                   team the approved goals of the support plan and how each is going, or the NeuRafiki screening
