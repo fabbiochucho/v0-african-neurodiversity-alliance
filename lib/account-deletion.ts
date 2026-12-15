@@ -17,15 +17,38 @@ async function listAll(service: Service, bucket: string, prefix: string): Promis
   return out
 }
 
+// Which learner files go with an account. A learner that was handed over (scripts/086) keeps
+// its files in the folder of the account that uploaded them, so the folder alone does not say
+// whose they are: the learner's record rows do.
+export function learnerFilesToDelete(inOwnFolder: string[], ofOwnLearners: string[], ofOtherLearners: string[]): string[] {
+  const keep = new Set(ofOtherLearners)
+  return [...new Set([...inOwnFolder, ...ofOwnLearners])].filter((path) => !keep.has(path))
+}
+
 export async function deleteAccountData(service: Service, uid: string): Promise<void> {
+  const { data: learners } = await service.from("learner_profiles").select("id").eq("user_id", uid)
+  const learnerIds = (learners ?? []).map((l) => l.id as string)
+
   // 1. Files in Storage (not covered by database cascades).
-  for (const bucket of ["learner-files", "branding"]) {
-    const paths = await listAll(service, bucket, uid).catch(() => [])
-    if (paths.length > 0) await service.storage.from(bucket).remove(paths)
-  }
+  const branding = await listAll(service, "branding", uid).catch(() => [])
+  if (branding.length > 0) await service.storage.from("branding").remove(branding)
+
+  const inOwnFolder = await listAll(service, "learner-files", uid).catch(() => [])
+  const records = () => service.from("learner_records").select("file_path, learner_id").not("file_path", "is", null)
+  const inFolder = await records().like("file_path", `${uid}/%`)
+  const ofLearners = await records().in("learner_id", learnerIds)
+  // Without the rows we cannot tell which files belong to a learner someone else now holds.
+  if (inFolder.error) throw inFolder.error
+  if (ofLearners.error) throw ofLearners.error
+  const mine = new Set(learnerIds)
+  const learnerFiles = learnerFilesToDelete(
+    inOwnFolder,
+    (ofLearners.data ?? []).map((r) => r.file_path as string),
+    (inFolder.data ?? []).filter((r) => !mine.has(r.learner_id)).map((r) => r.file_path as string),
+  )
+  if (learnerFiles.length > 0) await service.storage.from("learner-files").remove(learnerFiles)
 
   // IMOYE evidence files and receipts are stored under the learner's id (scripts/070, 077).
-  const { data: learners } = await service.from("learner_profiles").select("id").eq("user_id", uid)
   for (const learner of learners ?? []) {
     for (const bucket of ["imoye-evidence", "imoye-receipts"]) {
       const paths = await listAll(service, bucket, learner.id).catch(() => [])

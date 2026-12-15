@@ -52,7 +52,11 @@ describe("deleteAccountData", () => {
     const service = {
       storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
       from: (table: string) => ({
-        select: () => ({ eq: async () => ({ data: [] }) }),
+        select: () => ({
+          eq: async () => ({ data: [] }),
+          // The file rows of learner_records (lib/account-deletion.ts).
+          not: () => ({ like: async () => ({ data: [], error: null }), in: async () => ({ data: [], error: null }) }),
+        }),
         delete: () => ({ eq: async (col: string, v: string) => (deleted.push(`${table}.${col}=${v}`), { error: null }) }),
       }),
       auth: {
