@@ -139,8 +139,9 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                ÌMÒYE is a phone app for one learner&apos;s team (parents, teachers and caregivers). It uses your ANDA
-                account, and what the team records is stored with ANDA.
+                ÌMÒYE is a phone app for one learner&apos;s team (parents, teachers and caregivers). The learner is
+                usually a child, and can also be an adult. It uses your ANDA account, and what the team records is
+                stored with ANDA.
               </p>
               <ul>
                 <li>
@@ -152,6 +153,16 @@ export default function PrivacyPage() {
                   <strong>Who sees it:</strong> only the people a parent has invited to that learner&apos;s team.
                   Parents can read every chat about their child. The fee and parents&apos; private notes are seen by
                   parents only. Team members can also read the records on this website; chats stay in the app.
+                </li>
+                <li>
+                  <strong>Records for adults:</strong> an adult can keep their own record. They agree for themselves,
+                  choose who is invited and can remove anyone. Another person can hold a record for an adult only if
+                  that adult has agreed or, when they cannot decide for themselves at present, their family has
+                  agreed. The holder says which when the record is made; the answer is kept with the record and
+                  can&apos;t be changed. In these records the owner or holder has what a parent has in a child&apos;s
+                  record. The holder can give the adult their own sign-in: with it the adult reads their record, sees
+                  who has access and can message the team. If a record is held about you, you can ask to see all of
+                  it, or object to it, by writing to our Data Protection Officer.
                 </li>
                 <li>
                   <strong>Your ANDA record stays yours:</strong> teachers and caregivers on an ÌMÒYE team can&apos;t
