@@ -1,6 +1,7 @@
 -- Access checks for scripts/085 (a seat for the learner in an adult's held record).
 -- Any failure raises 'FAIL: ...' and stops the run.
--- a1 = the record holder, a2 = the adult the record is about, a3 = a second person, a4 = a support teacher.
+-- a1 = the record holder, a2 = the adult the record is about, a3 = a parent with a child's record,
+-- a4 = a support teacher who also has their own record. One learner each: the free plan allows no more.
 \set ON_ERROR_STOP on
 
 drop schema if exists seat_t cascade;
@@ -35,18 +36,22 @@ select seat_t.id(u), '00000000-0000-0000-0000-000000000000', 'authenticated', 'a
        '{"first_name":"CI","last_name":"seat"}'::jsonb
 from unnest(array['a1', 'a2', 'a3', 'a4']) u;
 insert into public.learner_profiles (id, user_id, name) values
-  (seat_t.id('01'), seat_t.id('a1'), 'Adult H'), (seat_t.id('02'), seat_t.id('a1'), 'Child H'), (seat_t.id('03'), seat_t.id('a1'), 'Self H');
+  (seat_t.id('01'), seat_t.id('a1'), 'Adult H'), (seat_t.id('02'), seat_t.id('a3'), 'Child H'), (seat_t.id('03'), seat_t.id('a4'), 'Self H');
 
 select seat_t.login('a1');
 insert into public.imoye_learners (learner_id, record_for, held_because) values (seat_t.id('01'), 'adult', 'family_agreed');
-insert into public.imoye_learners (learner_id) values (seat_t.id('02'));
-insert into public.imoye_learners (learner_id, record_for) values (seat_t.id('03'), 'self');
 insert into public.imoye_domains (id, learner_id, name) values (seat_t.id('d1'), seat_t.id('01'), 'Daily living');
 insert into public.imoye_parent_private (learner_id, parent_notes) values (seat_t.id('01'), 'holders only');
 
 -- ---- Where the seat exists ----
-select seat_t.refused($$select public.imoye_invite(seat_t.id('02'), 'seata2@imoye.example.invalid', 'learner')$$, 'a learner seat in a child''s record');
+select seat_t.login('a3');
+insert into public.imoye_learners (learner_id) values (seat_t.id('02'));
+select seat_t.ok(public.imoye_invite(seat_t.id('02'), 'seata2@imoye.example.invalid', 'caregiver') is not null, 'the owner of a child''s record can invite');
+select seat_t.refused($$select public.imoye_invite(seat_t.id('02'), 'seata1@imoye.example.invalid', 'learner')$$, 'a learner seat in a child''s record');
+select seat_t.login('a4');
+insert into public.imoye_learners (learner_id, record_for) values (seat_t.id('03'), 'self');
 select seat_t.refused($$select public.imoye_invite(seat_t.id('03'), 'seata2@imoye.example.invalid', 'learner')$$, 'a learner seat in a person''s own record');
+select seat_t.login('a1');
 select public.imoye_invite(seat_t.id('01'), 'seata2@imoye.example.invalid', 'learner');
 select seat_t.refused($$select public.imoye_invite(seat_t.id('01'), 'seata3@imoye.example.invalid', 'learner')$$, 'a second learner seat');
 select public.imoye_invite(seat_t.id('01'), 'seata4@imoye.example.invalid', 'support_teacher');
