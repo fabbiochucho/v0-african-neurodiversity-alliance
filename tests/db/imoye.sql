@@ -132,6 +132,8 @@ select imoye_t.ok((select count(*) from imoye_audit_log) = 0, 'class teacher can
 select imoye_t.ok((select count(invited_email) from imoye_team(imoye_t.id('1a'))) = 0, 'class teacher sees team names but no email addresses');
 select imoye_t.ok((select count(*) from imoye_team(imoye_t.id('1a'))) = 4, 'class teacher sees active members only');
 select imoye_t.no_effect($$update imoye_learners set year_group = 'x'$$, 'a teacher changing the learner''s IMOYE details');
+select imoye_t.ok((select record_for from imoye_learners where learner_id = imoye_t.id('1a')) = 'child', 'a team member can read who the record is for, and old rows are a child''s');
+select imoye_t.no_effect($$update imoye_learners set record_for = 'self'$$, 'a teacher changing who the record is for');
 select imoye_t.login('a4');
 select imoye_t.ok((select count(*) from imoye_parent_private) = 0, 'support teacher cannot read their own fee record or parent notes');
 select imoye_t.login('a2');
@@ -268,9 +270,6 @@ delete from auth.users where id = imoye_t.id('a4');
 select imoye_t.ok((select count(*) from imoye_daily_reports where author_id is null) = 2, 'reports stay when their author''s account is deleted');
 
 -- ---- Who the record is for (scripts/084) --------------------------------------------
-select imoye_t.login('a3');
-select imoye_t.ok((select record_for from imoye_learners where learner_id = imoye_t.id('1a')) = 'child', 'a team member can read who the record is for, and old rows are a child''s');
-select imoye_t.no_effect($$update imoye_learners set record_for = 'self'$$, 'a teacher changing who the record is for');
 select imoye_t.login('a1');
 select imoye_t.refused($$update imoye_learners set record_for = 'self'$$, 'the owner changing who the record is for afterwards');
 select imoye_t.refused($$update imoye_learners set held_because = null$$, 'the owner changing why they hold the record');
