@@ -267,6 +267,33 @@ select imoye_t.logout();
 delete from auth.users where id = imoye_t.id('a4');
 select imoye_t.ok((select count(*) from imoye_daily_reports where author_id is null) = 2, 'reports stay when their author''s account is deleted');
 
+-- ---- Who the record is for (scripts/084) --------------------------------------------
+select imoye_t.login('a3');
+select imoye_t.ok((select record_for from imoye_learners where learner_id = imoye_t.id('1a')) = 'child', 'a team member can read who the record is for, and old rows are a child''s');
+select imoye_t.no_effect($$update imoye_learners set record_for = 'self'$$, 'a teacher changing who the record is for');
+select imoye_t.login('a1');
+select imoye_t.refused($$update imoye_learners set record_for = 'self'$$, 'the owner changing who the record is for afterwards');
+select imoye_t.refused($$update imoye_learners set held_because = null$$, 'the owner changing why they hold the record');
+select imoye_t.logout();
+do $$
+declare bad text[] := array[
+  $q$update public.imoye_learners set record_for = 'adult'$q$,
+  $q$update public.imoye_learners set held_because = 'person_agreed'$q$,
+  $q$update public.imoye_learners set record_for = 'adult', held_because = 'because'$q$,
+  $q$update public.imoye_learners set record_for = 'pet'$q$];
+  s text;
+begin
+  foreach s in array bad loop
+    begin
+      execute s;
+    exception when check_violation then continue;
+    end;
+    raise exception 'FAIL: the table allowed: %', s;
+  end loop;
+  update public.imoye_learners set record_for = 'adult', held_because = 'family_agreed' where learner_id = imoye_t.id('1b');
+  update public.imoye_learners set record_for = 'self', held_because = null where learner_id = imoye_t.id('1b');
+end $$;
+
 -- ---- Erasing a learner (ANDA does this with the service role) ------------------------
 delete from learner_profiles where id = imoye_t.id('1a');
 select imoye_t.ok((select count(*) from imoye_daily_reports) + (select count(*) from imoye_messages) + (select count(*) from imoye_parent_private)
