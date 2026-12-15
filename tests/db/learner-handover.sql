@@ -153,6 +153,8 @@ select ho_t.ok((select record_for from public.imoye_learners where learner_id = 
   and (select held_because from public.imoye_learners where learner_id = ho_t.id('02')) = 'person_agreed', 'handed on by that person, it is held with their agreement');
 select ho_t.logout();
 
+-- Supabase refuses a direct delete of file rows unless this is set; these rows have no file behind them.
+select set_config('storage.allow_delete_query', 'true', false);
 delete from storage.objects where bucket_id = 'learner-files' and name like ho_t.id('a1')::text || '/%';
 delete from public.learner_profiles where id in (ho_t.id('01'), ho_t.id('02'));
 delete from public.imoye_audit_log where learner_id in (ho_t.id('01'), ho_t.id('02'));
